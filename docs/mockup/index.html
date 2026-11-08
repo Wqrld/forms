@@ -1,0 +1,1309 @@
+<title>Forms Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+<style>
+/* Layout: La Suite app shell (header + left panel + content + right panel), cloned from Drive; the editor
+   follows Docs (document page + outline). Tokens: ui-components "dsfr-light" / "dsfr-dark" contextual tokens.
+   Font: Marianne is reserved for French State services, so this third-party prototype uses Inter,
+   the next font in La Suite's own font stack. State deployments would get Marianne from the DSFR theme. */
+:root{
+  --font:"Marianne",Inter,"Roboto Flex",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#FFFFFF; --surface2:#F8F8F9; --surface3:#F0F0F3; --hover:rgba(27,27,35,.05);
+  --border:#DFE2EA; --border-strong:#C1C7D3;
+  --fg:#222631; --fg2:#555E74; --fg3:#626A80;
+  --brand:#3E5DE7; --brand-hover:#2845C1; --brand-press:#223E9E; --on-brand:#EDF0FF;
+  --brand-tint:#EDF0FF; --brand-tint2:#DAE2FF; --brand-text:#223E9E; --selected:rgba(27,27,35,.05);
+  --success:#2B695A; --success-tint:#DEF7E6; --warning:#984800; --warning-tint:#FFEEDF;
+  --error:#BD0F23; --error-tint:#FFEDEB; --info:#265EAA; --info-tint:#E7F2FF;
+  --logo1:#2845C1; --logo2:#C83F49; --backdrop:rgba(24,27,36,.45);
+  --shadow:0 1px 2px rgba(24,27,36,.06),0 4px 12px rgba(24,27,36,.08);
+  --radius:4px; --radius-lg:4px; --radius-modal:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#222631; --surface2:#181B24; --surface3:#2B303D; --hover:rgba(248,248,249,.05); --selected:rgba(248,248,249,.08);
+  --border:#363B4C; --border-strong:#4A5267;
+  --fg:#EEF0F4; --fg2:#B2B9C7; --fg3:#8891A4;
+  --brand:#3E5DE7; --brand-hover:#2845C1; --brand-press:#223E9E; --on-brand:#EDF0FF;
+  --brand-tint:#1B2E5F; --brand-tint2:#1F367D; --brand-text:#A2B6FF;
+  --success:#85C6A7; --success-tint:#1B2826; --warning:#F3A35B; --warning-tint:#3A2410;
+  --error:#FF8A84; --error-tint:#3D1518; --info:#8DB7F0; --info-tint:#15243A;
+  --logo1:#95ABFF; --logo2:#E78087; --backdrop:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.4); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#222631; --surface2:#181B24; --surface3:#2B303D; --hover:rgba(248,248,249,.05); --selected:rgba(248,248,249,.08);
+  --border:#363B4C; --border-strong:#4A5267;
+  --fg:#EEF0F4; --fg2:#B2B9C7; --fg3:#8891A4;
+  --brand:#3E5DE7; --brand-hover:#2845C1; --brand-press:#223E9E; --on-brand:#EDF0FF;
+  --brand-tint:#1B2E5F; --brand-tint2:#1F367D; --brand-text:#A2B6FF;
+  --success:#85C6A7; --success-tint:#1B2826; --warning:#F3A35B; --warning-tint:#3A2410;
+  --error:#FF8A84; --error-tint:#3D1518; --info:#8DB7F0; --info-tint:#15243A;
+  --logo1:#95ABFF; --logo2:#E78087; --backdrop:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.4); color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.mi{font-family:"Material Icons";font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;text-transform:none;letter-spacing:normal;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";user-select:none;flex:none}
+.mi.sm{font-size:18px}.mi.xs{font-size:16px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app{height:100%;display:flex;flex-direction:column}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:var(--radius);border:1px solid transparent;background:none;cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn-primary{background:var(--brand);color:var(--on-brand)}
+.btn-primary:hover{background:var(--brand-hover)}.btn-primary:active{background:var(--brand-press)}
+.btn-primary:disabled{background:var(--surface3);color:var(--fg3);cursor:not-allowed}
+.btn-secondary{border-color:var(--border-strong);color:var(--brand-text);background:var(--bg)}
+.btn-secondary:hover{background:var(--brand-tint)}
+.btn-tertiary{color:var(--brand-text)}.btn-tertiary:hover{background:var(--brand-tint)}
+.btn-danger{background:var(--error);color:#fff}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--radius);border:none;background:none;color:var(--fg2);cursor:pointer}
+.icon-btn:hover{background:var(--hover);color:var(--fg)}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- header ---------- */
+.hdr{height:64px;flex:none;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:var(--bg);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--brand-text);font-weight:700;font-size:22px;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+.alpha{font-size:11px;font-weight:600;color:var(--logo2);background:color-mix(in srgb,var(--logo2) 14%,transparent);border-radius:10px;padding:1px 6px}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:4px}
+.hdr-link{display:inline-flex;align-items:center;gap:2px;border:none;background:none;color:var(--brand-text);font-size:13px;font-weight:500;padding:8px;border-radius:var(--radius);cursor:pointer}
+.hdr-link:hover{background:var(--brand-tint)}
+.burger{display:none}
+.proto-pill{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);border:1px dashed var(--border-strong);border-radius:12px;padding:2px 8px}
+
+/* ---------- shell ---------- */
+.shell{flex:1;display:flex;min-height:0}
+.lp{width:288px;flex:none;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:16px;padding:16px;overflow:auto;background:var(--bg)}
+.lp-actions{display:flex;gap:8px;align-items:center}
+.lp-actions .btn-primary{flex:1;justify-content:center}
+.nav{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0;padding:0}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:8px 10px;border:none;background:none;border-radius:var(--radius);cursor:pointer;color:var(--fg);text-align:left;font-weight:500}
+.nav button .mi{color:var(--fg2)}
+.nav button:hover{background:var(--hover)}
+.nav button[aria-current="page"]{background:var(--brand-tint);color:var(--brand-text)}
+.nav button[aria-current="page"] .mi{color:var(--brand-text)}
+.nav .count{margin-left:auto;font-size:12px;color:var(--fg3);font-variant-numeric:tabular-nums}
+.sep{height:1px;background:var(--border);border:none;margin:0}
+.lp-foot{margin-top:auto;font-size:12px;color:var(--fg3);line-height:1.5}
+.main{flex:1;min-width:0;overflow:auto;background:var(--surface2)}
+.rp{width:320px;flex:none;border-left:1px solid var(--border);overflow:auto;background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:16px}
+
+/* ---------- explorer ---------- */
+.ex{padding:24px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px;max-width:1200px}
+.ex-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ex-head h1{font-size:20px;margin:0;font-weight:600}
+.panel{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.grid-wrap{overflow-x:auto}
+table.grid{width:100%;border-collapse:collapse;font-size:14px}
+.grid th{font-size:12px;font-weight:600;color:var(--fg2);text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+.grid td{padding:10px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.grid tr:last-child td{border-bottom:none}
+.grid tbody tr{cursor:pointer}
+.grid tbody tr:hover{background:var(--hover)}
+.grid tbody tr[aria-selected="true"]{background:var(--brand-tint)}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.name-cell{display:flex;align-items:center;gap:12px;min-width:220px}
+.form-ico{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;flex:none;color:#fff}
+.name-cell b{font-weight:500}
+.meta{color:var(--fg2);font-size:13px;white-space:nowrap}
+.shared{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--brand-text);background:var(--brand-tint);border-radius:4px;padding:2px 6px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:12px;padding:2px 9px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-success{background:var(--success-tint);color:var(--success)}
+.b-neutral{background:var(--surface3);color:var(--fg2)}
+.b-info{background:var(--info-tint);color:var(--info)}
+.b-warning{background:var(--warning-tint);color:var(--warning)}
+.b-error{background:var(--error-tint);color:var(--error)}
+.b-plain::before{display:none}
+.empty{padding:48px 16px;text-align:center;color:var(--fg2);display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty .mi{font-size:48px;color:var(--border-strong)}
+.info-row{display:flex;flex-direction:column;gap:2px}
+.info-row span{font-size:12px;color:var(--fg3);font-weight:500}
+.rp h2{font-size:16px;margin:0;font-weight:600;text-wrap:balance}
+.rp-preview{height:120px;border-radius:var(--radius-lg);display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:600}
+
+/* ---------- editor ---------- */
+.ftb{flex:none;background:var(--bg);border-bottom:1px solid var(--border);
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:4px}
+.ftb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.crumb{display:flex;align-items:center;gap:4px;min-width:0;flex:1}
+.crumb a{color:var(--fg2);text-decoration:none;font-weight:500;white-space:nowrap;cursor:pointer;border:none;background:none;padding:6px 4px;border-radius:var(--radius)}
+.crumb a:hover{background:var(--hover);color:var(--fg)}
+.title-input{border:1px solid transparent;border-radius:var(--radius);padding:6px 8px;font-size:16px;font-weight:600;background:none;min-width:80px;width:28ch;max-width:100%}
+.title-input:hover{border-color:var(--border)}.title-input:focus{border-color:var(--brand);outline:none}
+.save{font-size:12px;color:var(--fg3);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ftb-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;justify-content:center;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 14px 12px;cursor:pointer;font-weight:500;color:var(--fg2);border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--brand-text);border-bottom-color:var(--brand)}
+.tab .cnt{font-variant-numeric:tabular-nums;font-size:12px;background:var(--surface3);border-radius:10px;padding:1px 7px;margin-left:4px;color:var(--fg2)}
+.outline{width:248px;flex:none;border-right:1px solid var(--border);background:var(--bg);overflow:auto;padding:16px 10px;display:flex;flex-direction:column;gap:8px}
+.outline h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin:0 6px;font-weight:600}
+.ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ol li{display:flex;align-items:center;gap:6px;padding:6px;border-radius:var(--radius);cursor:pointer;color:var(--fg2);font-size:13px}
+.ol li:hover{background:var(--hover);color:var(--fg)}
+.ol li[aria-current="true"]{background:var(--brand-tint);color:var(--brand-text)}
+.ol .n{font-variant-numeric:tabular-nums;width:18px;text-align:right;color:var(--fg3);font-size:12px}
+.ol .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ol .grip{cursor:grab;color:var(--fg3);font-size:16px}
+.ol li.drop{box-shadow:inset 0 2px 0 var(--brand)}
+.canvas{flex:1;min-width:0;overflow:auto;background:var(--surface2)}
+.col{max-width:760px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.col-row{display:flex;gap:12px;align-items:flex-start}
+.col-row>.cards{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.qgrip{display:flex;justify-content:center;color:var(--fg3);cursor:grab;padding-top:4px;height:18px}
+.qbody{padding:4px 24px 20px;display:flex;flex-direction:column;gap:12px}
+.qtop{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.qtitle{flex:1;min-width:200px;border:none;border-bottom:1px solid var(--border);background:var(--surface2);padding:12px;font-size:15px;font-weight:500;border-radius:var(--radius) var(--radius) 0 0}
+.qtitle:focus{outline:none;border-bottom:2px solid var(--brand)}
+.sel{height:44px;border:1px solid var(--border-strong);border-radius:var(--radius);padding:0 10px;background:var(--bg);min-width:200px}
+.qdesc{border:none;border-bottom:1px solid var(--border);background:none;padding:6px 0;color:var(--fg2);font-size:13px;width:100%}
+.qdesc:focus{outline:none;border-bottom-color:var(--brand)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:8px}
+.opt .mk{color:var(--fg3)}
+.opt input.ol-in{flex:1;min-width:0;border:none;border-bottom:1px solid transparent;background:none;padding:6px 0}
+.opt input.ol-in:hover{border-bottom-color:var(--border)}
+.opt input.ol-in:focus{outline:none;border-bottom-color:var(--brand)}
+.quota{width:64px;height:30px;border:1px solid var(--border-strong);border-radius:var(--radius);padding:0 6px;background:var(--bg);font-variant-numeric:tabular-nums}
+.quota-lbl{font-size:12px;color:var(--fg3);white-space:nowrap}
+.add-opt{display:flex;align-items:center;gap:8px;color:var(--fg3)}
+.add-opt button{border:none;background:none;color:var(--fg2);cursor:pointer;padding:6px 0;border-bottom:1px solid var(--border)}
+.add-opt button.lnk{color:var(--brand-text);border-bottom:none;font-weight:500}
+.qfoot{display:flex;align-items:center;justify-content:flex-end;gap:4px;border-top:1px solid var(--border);padding-top:10px;flex-wrap:wrap}
+.vsep{width:1px;height:28px;background:var(--border);margin:0 8px}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:500;user-select:none}
+.sw input{appearance:none;width:36px;height:20px;border-radius:10px;background:var(--border-strong);position:relative;cursor:pointer;transition:background .15s;margin:0;flex:none}
+.sw input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .15s}
+.sw input:checked{background:var(--brand)}.sw input:checked::after{transform:translateX(16px)}
+.preview-q{padding:16px 24px 20px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.preview-q .qt{font-weight:500;font-size:15px}
+.req{color:var(--error);margin-left:2px}
+.fake{display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:13px}
+.fake-line{border-bottom:1px dotted var(--border-strong);color:var(--fg3);padding:6px 0;max-width:60%;font-size:13px}
+.side-tools{position:sticky;top:16px;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:12px;padding:2px 8px;background:var(--surface3);color:var(--fg2);font-weight:500}
+.chip.full{background:var(--error-tint);color:var(--error)}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);font-size:13px}
+.alert.info{background:var(--info-tint);color:var(--info)}
+.alert.warning{background:var(--warning-tint);color:var(--warning)}
+.alert.error{background:var(--error-tint);color:var(--error)}
+.alert p{margin:0;color:var(--fg)}
+.alert b{color:inherit}
+
+/* ---------- responses ---------- */
+.rhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rhead h2{margin:0;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.rhead .grow{flex:1}
+.drive{display:flex;align-items:center;gap:14px;padding:14px 16px;flex-wrap:wrap}
+.drive .ico{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;background:var(--success-tint);color:var(--success);flex:none}
+.drive .txt{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
+.drive .txt b{font-weight:600}
+.drive .txt span{font-size:13px;color:var(--fg2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor;margin-right:4px}
+.spin{width:14px;height:14px;border:2px solid var(--border-strong);border-top-color:var(--brand);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.qsum{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.qsum h3{margin:0;font-size:15px;font-weight:600;text-wrap:balance}
+.qsum .sub{font-size:12px;color:var(--fg3);margin-top:-10px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(80px,180px) 1fr 84px;gap:10px;align-items:center;font-size:13px}
+.bar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .trk{height:22px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--brand);border-radius:3px}
+.bar .v{font-variant-numeric:tabular-nums;color:var(--fg2);text-align:right;white-space:nowrap}
+.hist{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px;border-bottom:1px solid var(--border)}
+.hist .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.hist .b{width:100%;max-width:56px;background:var(--brand);border-radius:3px 3px 0 0;min-height:2px}
+.hist .cv{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.hist-x{display:flex;gap:10px}.hist-x span{flex:1;text-align:center;font-size:12px;color:var(--fg3)}
+.texts{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.texts li{background:var(--surface2);border-radius:var(--radius);padding:8px 12px;font-size:13px}
+.pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:10px 16px;font-size:13px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.ind{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.ind dl{margin:0;display:flex;flex-direction:column;gap:14px}
+.ind dt{font-size:13px;color:var(--fg2);font-weight:500}
+.ind dd{margin:4px 0 0;font-size:15px}
+.trunc{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- settings ---------- */
+.set h3{margin:0;font-size:16px;font-weight:600}
+.set{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.srow{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.srow .l{flex:1;min-width:220px}
+.srow .l b{display:block;font-weight:500}
+.srow .l span{font-size:13px;color:var(--fg2)}
+.radios{display:flex;flex-direction:column;gap:8px}
+.radio{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.radio input{margin-top:3px;accent-color:var(--brand)}
+.radio small{display:block;color:var(--fg2);font-size:12px}
+textarea.ta,input.tx{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius);padding:10px 12px;background:var(--bg);resize:vertical}
+textarea.ta:focus,input.tx:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.p2{font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--fg3);border:1px solid var(--border-strong);border-radius:3px;padding:0 4px;vertical-align:1px}
+
+/* ---------- respond page ---------- */
+.rs{flex:1;overflow:auto;background:var(--surface3)}
+.rs-bar{background:var(--fg);color:var(--bg);font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.rs-bar button{border:1px solid currentColor;background:none;color:inherit;border-radius:var(--radius);padding:4px 10px;cursor:pointer;font-weight:500}
+.rs-col{max-width:680px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+
+.rs-head .in{padding:20px 24px;display:flex;flex-direction:column;gap:8px}
+.rs-head h1{margin:0;font-size:26px;font-weight:700;text-wrap:balance}
+.rs-head p{margin:0;color:var(--fg2)}
+.rs-head .who{font-size:13px;color:var(--fg2);border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+fieldset.rq{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg);margin:0;padding:20px 24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+fieldset.rq.err{border-color:var(--error)}
+fieldset.rq legend{float:left;width:100%;padding:0;font-weight:500;font-size:15px}
+fieldset.rq legend+*{clear:both}
+.rq .help{font-size:13px;color:var(--fg2);margin:-4px 0 0}
+.rq .lock{font-size:12px;color:var(--fg3);display:flex;align-items:center;gap:4px}
+.rq input[type=text],.rq input[type=email],.rq input[type=date],.rq input[type=number],.rq textarea,.rq select{border:1px solid var(--border-strong);border-radius:var(--radius);padding:10px 12px;background:var(--bg);max-width:100%;width:100%}
+.rq input:focus,.rq textarea:focus,.rq select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.rq input[readonly]{background:var(--surface2);color:var(--fg2)}
+.rq .choice{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;min-height:36px}
+.rq .choice input{width:18px;height:18px;accent-color:var(--brand);margin:0;flex:none}
+.rq .choice.dis{color:var(--fg3);cursor:not-allowed}
+.rq .ferr{color:var(--error);font-size:13px;display:flex;gap:4px;align-items:center}
+.scale{display:flex;align-items:flex-end;gap:4px;flex-wrap:wrap}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:44px;padding:4px}
+.scale label input{width:20px;height:20px;accent-color:var(--brand);margin:0}
+.scale .end{font-size:12px;color:var(--fg2);padding-bottom:8px;max-width:90px}
+.rs-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rs-foot{font-size:12px;color:var(--fg3);text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rs-foot a{color:inherit}
+.errsum{border:2px solid var(--error);background:var(--error-tint);border-radius:var(--radius-lg);padding:14px 18px}
+.errsum b{color:var(--error)}
+.errsum ul{margin:6px 0 0;padding-left:18px}
+.errsum a{color:var(--fg)}
+.done{padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.done h1{margin:0;font-size:24px}
+
+/* ---------- overlays ---------- */
+.backdrop{position:fixed;inset:0;background:var(--backdrop);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:var(--bg);border-radius:var(--radius-lg);box-shadow:var(--shadow);width:min(560px,100%);max-height:calc(100% - 32px);display:flex;flex-direction:column}
+.modal.sm{width:min(420px,100%)}
+.modal header{display:flex;align-items:center;gap:8px;padding:20px 24px 8px}
+.modal header h2{margin:0;font-size:18px;font-weight:600;flex:1;text-wrap:balance}
+.modal .body{padding:8px 24px 16px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.modal footer{display:flex;gap:8px;justify-content:flex-end;padding:12px 24px 20px;flex-wrap:wrap}
+.member{display:flex;align-items:center;gap:12px}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.member .who{flex:1;min-width:0}
+.member .who b{display:block;font-weight:500}
+.member .who span{font-size:12px;color:var(--fg2)}
+.linkbox{display:flex;gap:8px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--border-strong);border-radius:var(--radius);padding:0 12px;height:40px;background:var(--surface2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+pre.code{margin:0;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;overflow-x:auto;font-size:12px;white-space:pre}
+.menu{position:fixed;z-index:60;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:6px;min-width:220px;max-width:calc(100vw - 32px)}
+.menu button{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border:none;background:none;border-radius:var(--radius);cursor:pointer;text-align:left;color:var(--fg)}
+.menu button:hover{background:var(--hover)}
+.menu button .mi{color:var(--fg2)}
+.menu button.danger,.menu button.danger .mi{color:var(--error)}
+.menu hr{border:none;height:1px;background:var(--border);margin:4px 0}
+.menu .mh{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg3);padding:6px 10px 2px}
+.pop{width:320px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mail{border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:2px}
+.mail b{font-size:13px}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;gap:8px;width:min(520px,calc(100vw - 32px))}
+.toast{background:var(--fg);color:var(--bg);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);font-size:13px;animation:tin .2s ease-out}
+.toast button{margin-left:auto;background:none;border:none;color:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+@keyframes tin{from{transform:translateY(8px);opacity:.4}}
+.consent-box{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:8px 0}
+.consent-box .apps{display:flex;align-items:center;gap:12px}
+.consent-box .app{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:var(--surface3)}
+.consent-box ul{text-align:left;margin:0;padding-left:20px;color:var(--fg2);font-size:13px}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--surface2)}
+.sc{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:13px}
+
+
+/* ---------- La Suite alignment (overrides) ---------- */
+.nav button[aria-current="page"]{background:var(--selected);color:var(--fg)}
+.nav button[aria-current="page"] .mi{color:var(--fg)}
+.grid tbody tr[aria-selected="true"]{background:var(--selected)}
+.ol li[aria-current="true"]{background:var(--selected);color:var(--fg)}
+.badge{border-radius:var(--radius);font-weight:500;padding:2px 8px}
+.badge::before{display:none}
+.form-ico{background:var(--brand-tint);color:var(--brand-text);width:32px;height:32px;border-radius:var(--radius)}
+.rp-preview{background:var(--surface2);border:1px solid var(--border);color:var(--fg2);gap:8px;align-items:center;justify-content:center;font-weight:500}
+.rp-preview .mi{font-size:28px;color:var(--brand-text)}
+.modal,.menu{border-radius:var(--radius-modal)}
+.lnk{color:var(--brand-text);font-weight:500}
+.logo.sm{font-size:17px}.logo.sm svg{width:24px;height:24px}
+/* editor: Docs-like page */
+.doc-canvas{background:var(--bg)}
+.doc{max-width:820px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right,0px)) 96px max(56px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px}
+.doc>.alert{margin-bottom:12px}
+.doc-title{border:none;background:none;font-size:32px;font-weight:700;padding:4px 0;width:100%;color:var(--fg)}
+.doc-desc{border:none;background:none;resize:none;color:var(--fg2);font-size:15px;padding:4px 0;width:100%;margin-bottom:16px}
+.doc-title:focus,.doc-desc:focus{outline:none}
+.doc-title::placeholder,.doc-desc::placeholder{color:var(--fg3)}
+.blocks{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--border);padding-top:16px}
+.blk{position:relative;border:1px solid transparent;border-radius:var(--radius);padding:12px 16px;cursor:pointer}
+.blk:hover{background:var(--hover)}
+.blk.active{border-color:var(--border-strong);background:var(--bg);cursor:default}
+.blk.drop{box-shadow:0 -2px 0 var(--brand)}
+.gutter{position:absolute;left:-48px;top:10px;display:flex;gap:0;opacity:0;transition:opacity .1s}
+.blk:hover .gutter,.blk.active .gutter,.blk:focus-within .gutter{opacity:1}
+.g-btn{display:grid;place-items:center;width:24px;height:24px;border:none;background:none;color:var(--fg3);border-radius:var(--radius);cursor:pointer}
+.g-btn:hover{background:var(--hover);color:var(--fg)}
+.handle{cursor:grab}
+.blk-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.blk-q{display:flex;gap:8px;align-items:baseline;font-weight:500;font-size:15px}
+.qnum{color:var(--fg3);font-variant-numeric:tabular-nums;font-weight:500;flex:none}
+.blk-h{font-size:20px;font-weight:700}
+.blk .qtitle{flex:1;min-width:0;background:none;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:4px 0;font-size:15px;font-weight:500}
+.blk .qtitle:focus{border-bottom:1px solid var(--brand);outline:none}
+.blk .qdesc{border-bottom-color:transparent}
+.blk .qdesc:hover{border-bottom-color:var(--border)}
+.add-row{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.m-only{display:none}
+.props{gap:14px}
+.pfield{display:flex;flex-direction:column;gap:6px}
+.pfield>span,.info-row>span{font-size:12px;color:var(--fg2);font-weight:500}
+.prow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.prow b{display:block;font-weight:500;font-size:13px}
+.prow small{display:block;color:var(--fg2);font-size:12px}
+.prow.dim b{color:var(--fg2)}
+.pactions{display:flex;flex-wrap:wrap;gap:4px}
+.btn.danger{color:var(--error)}
+.btn.danger:hover{background:var(--error-tint)}
+.fake{color:var(--fg2)}
+/* editor previews use the respondent type scale (16px questions, 14px answers), with tighter spacing */
+.blk-q,.blk .qtitle{font-size:16px}
+.fake{color:var(--fg);font-size:14px;min-height:30px}
+.fake .mi,.opt .mk{font-size:18px;color:var(--fg3)}
+.fake-line{border:1px dashed var(--border-strong);border-radius:var(--radius);height:36px;padding:0 12px;display:flex;align-items:center;max-width:100%;font-size:14px;color:var(--fg3);background:none}
+.fake-line.tall{height:68px;align-items:flex-start;padding-top:8px}
+.fake-line.narrow{max-width:220px}
+.fake-scale{display:flex;align-items:flex-end;gap:4px;flex-wrap:wrap;font-size:14px}
+.fake-scale .sc{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:36px}
+.fake-scale .sc .mi{font-size:18px;color:var(--fg3)}
+.fake-scale .end{font-size:12px;color:var(--fg2);padding-bottom:2px;max-width:90px}
+/* respond page: La Suite page, no cards */
+.rs{background:var(--bg)}
+.rs-top{height:56px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);background:var(--bg);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rs-col{max-width:720px;gap:28px;padding-top:40px}
+.rs-head{display:flex;flex-direction:column;gap:8px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.rs-head h1{margin:0;font-size:32px;font-weight:700;text-wrap:balance}
+.rs-head p{margin:0;color:var(--fg2);font-size:15px;max-width:65ch}
+.rs-head .who{border:none;padding:0;margin-top:4px}
+fieldset.rq{border:none;border-radius:0;background:none;padding:0;gap:10px}
+fieldset.rq.err{border-left:3px solid var(--error);padding-left:16px}
+fieldset.rq legend{font-size:16px}
+.rs-text h2{margin:0 0 4px;font-size:20px}
+.rs-text p{margin:0}
+.rs-submit{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--border);padding-top:20px}
+.rs-foot{border-top:1px solid var(--border);padding-top:16px}
+.errsum{border-radius:var(--radius);border-width:1px;border-left-width:4px}
+.done{gap:12px;border-bottom:none}
+.done-ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--success-tint);color:var(--success)}
+.done-ico .mi{font-size:28px}
+
+/* iteration 2 */
+.set-wrap{border:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:12px}.set-wrap:disabled{opacity:.8}
+.blk.ro{cursor:default}.blk.ro:hover{background:none}
+.stats{display:flex;gap:32px;flex-wrap:wrap}.stats div{display:flex;flex-direction:column}.stats b{font-size:24px;font-variant-numeric:tabular-nums}.stats span{font-size:12px;color:var(--fg2)}
+.meta{white-space:normal}
+.grid td.meta{white-space:nowrap}
+.m-meta{display:none}
+@media (max-width:640px){.m-meta{display:block;font-size:12px}}
+.rs-col fieldset.rq{padding:0}
+.rs-col fieldset.rq.err{padding-left:16px}
+.rq legend .req{margin-left:0}
+.srow .sel{width:300px;max-width:100%}
+.bar{grid-template-columns:minmax(120px,260px) 1fr 76px 64px}
+.bar .q{display:flex;justify-content:flex-start}
+.bar .trk{height:16px}
+@media (max-width:640px){.bar{grid-template-columns:minmax(70px,110px) 1fr 64px;row-gap:2px}.bar .q{grid-column:2/4}.bar .q:empty{display:none}}
+
+.info-row{align-items:flex-start}
+.crumb{min-width:0;flex:1 1 auto}
+.crumb a{display:inline-flex;align-items:center;gap:4px}
+.crumb-sep{color:var(--fg3)}
+.ftb-title{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;max-width:42ch}
+.ftb-row{flex-wrap:nowrap}
+.ftb-actions{flex-wrap:nowrap;flex:none}
+.ftb .tabs{justify-content:flex-start}
+textarea.doc-title{resize:none;overflow:hidden;line-height:1.2;font-family:inherit}
+.blk textarea.qtitle{resize:none;overflow:hidden;line-height:1.35;font-family:inherit}
+.texts li{background:none;border-bottom:1px solid var(--border);border-radius:0;padding:8px 0}
+.texts li:last-child{border-bottom:none}
+.rq .choices{display:flex;flex-direction:column;gap:0}
+.rq .choice{min-height:36px;padding:2px 0}
+@media (max-width:640px){.quota-lbl{display:none}.quota{width:52px}.ftb-title{font-size:14px}.doc-title{font-size:26px}}
+@media (max-width:1023px){.m-only{display:flex}.doc{padding-left:max(16px,env(safe-area-inset-left,0px))}.gutter{display:none}}
+@media (max-width:1023px){
+  .burger{display:inline-grid}
+  .lp{position:fixed;top:64px;bottom:0;left:0;z-index:40;box-shadow:var(--shadow);transform:translateX(-105%);transition:transform .2s}
+  .lp.open{transform:none}
+  .outline,.rp,.hide-t{display:none}
+  .side-tools{position:fixed;flex-direction:row;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));top:auto;z-index:30}
+}
+@media (max-width:640px){
+  .hide-m{display:none!important}
+  .qbody,.preview-q,.qsum,.set,.ind{padding-left:16px;padding-right:16px}
+  fieldset.rq{padding:16px}
+  .bar{grid-template-columns:minmax(60px,110px) 1fr 70px}
+  .fhead .t,.rs-head h1{font-size:22px}
+  .title-input{width:16ch}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="overlay"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============ data ============ */
+const ACCENTS = {brand:"#3E5DE7",green:"#2B8A62",purple:"#7B4FD6",orange:"#C2610C",pink:"#C2407A",gray:"#5D6577"};
+const TYPES = [
+  ["short_text","short_text","Short answer"],["long_text","notes","Paragraph"],
+  ["single_choice","radio_button_checked","Multiple choice"],["multiple_choice","check_box","Checkboxes"],
+  ["dropdown","arrow_drop_down_circle","Dropdown"],["linear_scale","linear_scale","Linear scale"],
+  ["date","event","Date"],["number","pin","Number"],["email","alternate_email","Email"],["consent","verified_user","Consent"],
+  ["text_block","title","Title & description"]
+];
+const typeInfo = t => TYPES.find(x=>x[0]===t)||TYPES[0];
+const isChoice = t => ["single_choice","multiple_choice","dropdown"].includes(t);
+let uid = 100; const nid = p => p + (uid++);
+
+function seeded(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+const NOW = Date.now(); const MIN=60000, HOUR=3600000, DAY=86400000;
+const PEOPLE = ["camille.martin","lucas.bernard","lea.dubois","hugo.thomas","chloe.robert","louis.richard","emma.petit","jules.durand","manon.leroy","nathan.moreau","ines.simon","arthur.laurent","jade.lefebvre","paul.michel","lina.garcia","noah.david","sarah.bertrand","adam.roux","zoe.vincent","tom.fournier"];
+const COMMENTS = ["Looking forward to it!","Could the slides be shared afterwards?","Is there parking near the venue?","I will join remotely if that's possible.","Thanks for organising this.","Please add a session on open-source licensing.","I may arrive 15 minutes late.","Is lunch included?","Great initiative.","Can I bring a colleague from another ministry?"];
+
+const TEXTS = {
+  it:["My laptop is six years old and no longer receives security updates.","I now work two days a week from home and need a second screen.","The current headset has a broken microphone.","New team member starting on 1 December.","Screen flickers; IT ticket #4821 recommended a replacement.","Needed for accessibility (larger display recommended by occupational health)."],
+  good:["The practical exercises with real datasets.","Clear explanations of normalisation.","The weekly quizzes kept me on track.","Very responsive on the forum.","Recorded lectures were great for revision.","Good balance between theory and practice."],
+  change:["More time on query optimisation, less on history.","The project deadline clashed with other exams.","Slides could be shared before the lecture.","Some exercises were much harder than the exam.","Please add a session on NoSQL databases.","The pace in weeks 5–7 was too fast."]
+};
+function textPool(f,qq){if(f.id==="f5")return TEXTS.it;if(f.id==="f2")return /change/i.test(qq.title)?TEXTS.change:TEXTS.good;return COMMENTS}
+function q(type,title,extra={}){
+  const base={id:nid("q"),type,title,description:"",required:false};
+  if(isChoice(type)) base.options=[];
+  if(type==="linear_scale") Object.assign(base,{min:1,max:5,minLabel:"",maxLabel:""});
+  return Object.assign(base,extra);
+}
+const opts = (...labels) => labels.map(l=>typeof l==="string"?{id:nid("o"),label:l}:{id:nid("o"),...l});
+
+function makeForms(){
+  const f1 = {id:"f1",title:"Digital Commons Day — workshop registration",description:"Thursday 4 December 2026, Ségur building, Paris. Places are limited: register before 28 November.",
+    accent:"brand",status:"published",accepting:true,dirty:false,versions:[{n:1,at:NOW-9*DAY,by:"You",note:"First publication"},{n:2,at:NOW-4*DAY,by:"Marie Dupont",note:"Added dietary question"}],
+    owner:"You",modified:NOW-3*MIN,modifiedBy:"You",shared:3,created:NOW-12*DAY,
+    settings:{reach:"public",collect:"input",copy:"opt_in",one:false,accepting:true,closedMsg:"Registrations are closed. See you on 4 December!",confirm:"Thanks! Your registration is confirmed. You will receive practical information one week before the event.",another:true,privacy:"Your answers are processed by the Digital Directorate to organise the event and deleted 30 days after it."},
+    questions:[
+      q("short_text","Full name",{required:true,autofill:true}),
+      q("email","Work email",{required:true}),
+      q("single_choice","Which workshop would you like to attend?",{required:true,quota:true,description:"Each workshop runs 14:00–16:30.",
+        options:opts({label:"A · Publishing open data with data.gouv.fr",quota:20},{label:"B · Accessibility audits in practice (RGAA)",quota:20},{label:"C · Contributing to La Suite",quota:25})}),
+      q("multiple_choice","Dietary requirements",{options:opts("None","Vegetarian","Vegan","Gluten-free"),other:true}),
+      q("dropdown","How did you hear about the event?",{options:opts("Newsletter","Colleague","Intranet","Social media","Other")}),
+      q("linear_scale","How familiar are you with the workshop topic?",{min:1,max:5,minLabel:"Not at all",maxLabel:"Expert"}),
+      q("long_text","Anything we should know?"),
+      q("consent","Data processing",{required:true,consentText:"I agree that my answers are processed to organise this event."})
+    ]};
+  const f2 = {id:"f2",title:"Course feedback — Databases 101 (spring 2026)",description:"Your answers are anonymous and help us improve the course for next year. It takes about 3 minutes.",accent:"green",status:"published",accepting:false,dirty:false,versions:[{n:1,at:NOW-40*DAY,by:"Marie Dupont",note:"Copied from template “Course feedback” (copy 7 of 30)"}],
+    owner:"Marie Dupont",modified:NOW-2*DAY,modifiedBy:"Marie Dupont",shared:2,created:NOW-41*DAY,batch:"Course feedback · spring 2026 · copy 7 of 30",
+    settings:{reach:"authenticated",collect:"none",copy:"off",one:true,accepting:false,anonymous:true,minResults:5,closedMsg:"Feedback for this course is closed. Thank you!",confirm:"Thank you, your feedback has been recorded anonymously.",another:false,privacy:"Responses are anonymous: your identity is used only to check you answer once and is not stored with your answers."},
+    questions:[q("linear_scale","Overall, how would you rate this course?",{required:true,min:1,max:5,minLabel:"Poor",maxLabel:"Excellent"}),
+      q("linear_scale","How clear were the explanations?",{required:true,min:1,max:5,minLabel:"Unclear",maxLabel:"Very clear"}),
+      q("single_choice","The pace of the course was…",{required:true,options:opts("Too slow","About right","Too fast")}),
+      q("multiple_choice","Which materials did you use?",{options:opts("Slides","Recorded lectures","Exercises","Textbook")}),
+      q("long_text","What worked well?"),
+      q("long_text","What should change next year?")]};
+  const f3 = {id:"f3",title:"New staff onboarding quiz",description:"",accent:"purple",status:"draft",accepting:false,dirty:true,versions:[],
+    owner:"You",modified:NOW-7*DAY,modifiedBy:"You",shared:0,created:NOW-8*DAY,
+    settings:{reach:"authenticated",collect:"verified",copy:"always",one:true,accepting:true,closedMsg:"",confirm:"",another:false,privacy:""},
+    questions:[q("single_choice","Where do you file a leave request?",{required:true,options:opts("On the intranet","By email to HR","In the HR portal")}),
+      q("short_text","Name of your onboarding buddy")]};
+  const f4 = {id:"f4",title:"Summer BBQ 2026",description:"Friday 3 July from 18:00 in the courtyard. Bring your family! Tell us who's coming and what you'll bring.",accent:"orange",status:"published",accepting:true,dirty:false,versions:[{n:1,at:NOW-12*DAY,by:"You",note:"First publication"}],
+    owner:"You",modified:NOW-1*DAY,modifiedBy:"You",shared:1,created:NOW-14*DAY,
+    settings:{reach:"authenticated",collect:"verified",copy:"always",one:true,accepting:true,closedMsg:"Signups are closed — see you at the BBQ!",confirm:"Great, you're on the list! A calendar invite is in your confirmation email. You can change your answer until 1 July.",another:false,privacy:""},
+    questions:[q("short_text","Your name",{required:true,autofill:true}),
+      q("single_choice","Are you coming?",{required:true,options:opts("Yes","No, maybe next time")}),
+      q("number","How many guests are you bringing?",{description:"Partners, kids… not counting yourself.",min:0,max:6}),
+      q("single_choice","I'll bring…",{quota:true,description:"So we don't end up with twelve potato salads.",options:opts({label:"A salad",quota:6},{label:"A dessert",quota:6},{label:"Drinks",quota:10},{label:"Nothing, just me (and my appetite)"})}),
+      q("multiple_choice","Dietary requirements",{options:opts("None","Vegetarian","Vegan","Halal","Gluten-free"),other:true})]};
+  const f5 = {id:"f5",title:"IT equipment request",description:"Request a laptop, screen or accessories.",accent:"gray",status:"published",accepting:true,dirty:false,versions:[{n:1,at:NOW-90*DAY,by:"You",note:"First publication"}],
+    owner:"You",modified:NOW-5*HOUR,modifiedBy:"You",shared:2,created:NOW-95*DAY,
+    settings:{reach:"authenticated",collect:"verified",copy:"always",one:false,accepting:true,closedMsg:"",confirm:"Your request has been sent to the IT desk.",another:true,privacy:""},
+    questions:[q("multiple_choice","What do you need?",{required:true,options:opts("Laptop","External screen","Headset","Docking station")}),
+      q("long_text","Justification",{required:true}),q("date","Needed by")]};
+  const counts = {f1:56,f2:148,f3:0,f4:41,f5:61};
+  const forms=[f1,f2,f3,f4,f5];
+  forms.forEach((f,i)=>{f.responses=genResponses(f,counts[f.id],i+7);f.trashed=false;f.favorite=f.id==="f5";f.sheet=null;f.notif="each"});
+  f1.sheet=null; f5.sheet={status:"synced",format:"xlsx",folder:"My files › Forms",lastSync:NOW-6*MIN};
+  return forms;
+}
+function genResponses(f,n,seed){
+  const r=seeded(seed*97);const out=[];const used={};
+  for(let i=0;i<n;i++){
+    const at=NOW - Math.floor(r()*(f.id==="f1"?6*DAY:40*DAY)) - 20*MIN;
+    const who=PEOPLE[Math.floor(r()*PEOPLE.length)]; const email=who+"@example.org";
+    const a={};
+    f.questions.forEach(qq=>{
+      switch(qq.type){
+        case "short_text": a[qq.id]= qq.autofill? who.split(".").map(s=>s[0].toUpperCase()+s.slice(1)).join(" ") : (r()<.8?["Marion","Julien","Sophie"][Math.floor(r()*3)]:""); break;
+        case "email": a[qq.id]=email; break;
+        case "single_choice": case "dropdown": {
+          let pool=qq.options.filter(o=>!o.quota||((used[o.id]||0)<o.quota - (o.id===qq.options[0]?.id?2:0)));
+          if(!pool.length) pool=qq.options;
+          const w=pool.map((o,k)=>1+(pool.length-k)*.6+(k===1&&pool.length>2?1.5:0));const tot=w.reduce((s,x)=>s+x,0);let x=r()*tot,k=0;while(x>w[k]){x-=w[k];k++}
+          const o=pool[Math.min(k,pool.length-1)];used[o.id]=(used[o.id]||0)+1;a[qq.id]=o.id;break;}
+        case "multiple_choice": {const sel=qq.options.filter((o,k)=>r()<(k===0?.55:.22)).map(o=>o.id);a[qq.id]=sel.length?sel:[qq.options[0].id];break;}
+        case "linear_scale": {const v=Math.min(qq.max,Math.max(qq.min,Math.round(qq.min+(qq.max-qq.min)*(0.35+r()*0.5+ (r()-.5)*0.4))));a[qq.id]=v;break;}
+        case "long_text": {const pool=textPool(f,qq);a[qq.id]= r()<.55? pool[Math.floor(r()*pool.length)] : ""; break;}
+        case "number": a[qq.id]= r()<.85? Math.floor(r()*r()*4):""; break;
+        case "date": a[qq.id]= r()<.7? new Date(NOW+Math.floor(r()*30)*DAY).toISOString().slice(0,10):""; break;
+        case "consent": a[qq.id]=true; break;
+      }
+    });
+    out.push({at,email:f.settings.collect==="none"?"":email,answers:a});
+  }
+  out.sort((x,y)=>x.at-y.at); out.forEach((x,i)=>x.n=i+1);
+  // keep workshop B full: exactly 20
+  if(f.id==="f1"){const qq=f.questions[2];const b=qq.options[1];let c=out.filter(x=>x.answers[qq.id]===b.id).length;
+    out.forEach(x=>{if(c<20&&x.answers[qq.id]===qq.options[2].id){x.answers[qq.id]=b.id;c++}});}
+  return out;
+}
+
+/* ============ state ============ */
+const S = {
+  forms: makeForms(), view:"forms", nav:"mine", formId:"f1", selected:"f1", activeQ:null,
+  respTab:"summary", respIdx:0, tablePage:0, textMore:{}, save:"saved", undo:[], redo:[],
+  driveConnected:false, emails:[
+    {to:"you",subj:"New response to “IT equipment request” (#61)",at:NOW-5*HOUR}],
+  pendingToasts:[], lp:false, rp:true, respondErrors:null, lastSubmitted:null, confirmDelete:false
+};
+const F = () => S.forms.find(f=>f.id===S.formId);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ago(t){const d=NOW_()-t;if(d<MIN)return"just now";if(d<HOUR)return Math.floor(d/MIN)+" min ago";if(d<DAY)return Math.floor(d/HOUR)+" h ago";if(d<30*DAY)return Math.floor(d/DAY)+" d ago";return Math.floor(d/(30*DAY))+" mo ago"}
+function NOW_(){return Date.now()}
+function fmtDate(t){return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+const slugOf = f => "k7"+f.id+"xq2m";
+const respondUrl = f => "https://forms.example.org/f/"+slugOf(f);
+
+/* ============ icons / bits ============ */
+const I = (n,c="") => `<span class="mi ${c}" aria-hidden="true">${n}</span>`;
+const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3" fill="none" stroke="var(--logo1)" stroke-width="2.4"/><rect x="11" y="1" width="10" height="5" rx="1.5" fill="var(--logo1)"/><circle cx="11" cy="14" r="2" fill="var(--logo2)"/><rect x="15" y="13" width="8" height="2.2" rx="1.1" fill="var(--logo1)"/><circle cx="11" cy="21" r="2" fill="none" stroke="var(--logo1)" stroke-width="1.6"/><rect x="15" y="20" width="8" height="2.2" rx="1.1" fill="var(--logo1)"/></svg>`;
+function statusBadge(f){
+  if(f.status==="draft") return `<span class="badge b-info">Draft</span>`;
+  if(!f.settings.accepting) return `<span class="badge b-neutral">Closed</span>`;
+  return `<span class="badge b-success">Accepting responses</span>`;
+}
+function avatar(name,i){const cols=["#3E5DE7","#2B8A62","#C2610C","#7B4FD6","#C2407A"];const ini=name.split(" ").map(s=>s[0]).join("").slice(0,2).toUpperCase();return `<span class="avatar" style="background:${cols[i%cols.length]}">${esc(ini)}</span>`}
+
+/* ============ header ============ */
+function header(){
+  return `<header class="hdr">
+    <button class="icon-btn burger" data-act="burger" aria-label="Open menu">${I("menu")}</button>
+    <a class="logo" href="#forms" data-act="go-forms" aria-label="Forms home">${LOGO}<span>Forms</span><span class="alpha">α</span></a>
+    <span class="proto-pill hide-m">Unofficial prototype</span>
+    <div class="hdr-right">
+      <button class="hdr-link hide-t" data-act="help">${I("help_outline","sm")}<span>Help</span></button>
+      <button class="hdr-link hide-m" data-act="account">My account ${I("arrow_drop_down","sm")}</button>
+      <button class="hdr-link hide-m" data-act="lang">${I("translate","sm")} EN ${I("arrow_drop_down","sm")}</button>
+      ${themeBtn()}
+      <button class="icon-btn" data-act="gaufre" aria-label="La Suite apps">${I("apps")}</button>
+    </div>
+  </header>`;
+}
+
+/* ============ explorer ============ */
+const NAV = [["mine","description","My forms"],["shared","group","Shared with me"],["recent","schedule","Recent"],["fav","star_outline","Favorites"]];
+function navList(){
+  const c = k => listFor(k).length;
+  return `<ul class="nav">${NAV.map(([k,ic,l])=>`<li><button data-act="nav" data-k="${k}" ${S.view==="forms"&&S.nav===k?'aria-current="page"':""}>${I(ic)}${l}<span class="count">${c(k)}</span></button></li>`).join("")}</ul>
+    <hr class="sep"><ul class="nav"><li><button data-act="nav" data-k="trash" ${S.view==="forms"&&S.nav==="trash"?'aria-current="page"':""}>${I("delete_outline")}Trash<span class="count">${c("trash")}</span></button></li></ul>`;
+}
+function listFor(k){
+  const live=S.forms.filter(f=>!f.trashed);
+  if(k==="mine") return live.filter(f=>f.owner==="You");
+  if(k==="shared") return live.filter(f=>f.owner!=="You");
+  if(k==="recent") return [...live].sort((a,b)=>b.modified-a.modified).slice(0,5);
+  if(k==="fav") return live.filter(f=>f.favorite);
+  return S.forms.filter(f=>f.trashed);
+}
+function leftPanel(){
+  return `<aside class="lp ${S.lp?"open":""}" aria-label="Navigation">
+    <div class="lp-actions"><button class="btn btn-primary" data-act="new-form">${I("add")}New form</button>
+      <button class="icon-btn" data-act="new-menu" aria-label="More ways to create">${I("expand_more")}</button>
+      <button class="icon-btn" data-act="search" aria-label="Search forms">${I("search")}</button></div>
+    ${navList()}
+    <div class="lp-foot">Unofficial prototype: an independent proposal for La Suite numérique, not an official La Suite app.</div>
+  </aside>`;
+}
+function explorer(){
+  const list = listFor(S.nav); const title = S.nav==="trash"?"Trash":NAV.find(n=>n[0]===S.nav)[2];
+  const sel = S.forms.find(f=>f.id===S.selected && list.includes(f));
+  const rows = list.map(f=>`<tr data-act="row" data-id="${f.id}" aria-selected="${sel&&sel.id===f.id}" tabindex="0">
+      <td><div class="name-cell"><span class="form-ico">${I("list_alt","sm")}</span>
+        <div style="min-width:0"><b>${esc(f.title)}</b>${f.shared?` <span class="shared" title="Shared with ${f.shared} people">${I("group","xs")}${f.shared}</span>`:""}
+        <div class="meta m-meta">${S.nav==="trash"?"Deleted 2 days ago":`${f.status==="draft"?"Draft":f.settings.accepting?"Accepting":"Closed"} · ${f.responses.length} responses · ${ago(f.modified)}`}</div></div></div></td>
+      <td class="hide-m">${statusBadge(f)}</td>
+      <td class="num hide-m">${f.responses.length||"—"}</td>
+      <td class="meta hide-m">${ago(f.modified)} · ${esc(f.modifiedBy)}</td>
+      <td style="width:48px"><button class="icon-btn" data-act="row-menu" data-id="${f.id}" aria-label="Actions for ${esc(f.title)}">${I("more_horiz")}</button></td></tr>`).join("");
+  const body = list.length? `<div class="grid-wrap"><table class="grid"><thead><tr><th>Name</th><th class="hide-m">Status</th><th class="num hide-m">Responses</th><th class="hide-m">Last modified</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<div class="empty">${I(S.nav==="trash"?"delete_outline":"inventory_2")}<b>${S.nav==="trash"?"Trash is empty":"Nothing here yet"}</b>${S.nav==="trash"?"<span>Forms in the trash are deleted for good after 30 days.</span>":`<button class="btn btn-primary" data-act="new-form">${I("add")}Create a form</button>`}</div>`;
+  const rp = sel && S.rp ? `<aside class="rp" aria-label="Form information">
+      <div style="display:flex;align-items:flex-start;gap:8px"><h2 style="flex:1">${esc(sel.title)}</h2><button class="icon-btn" data-act="close-rp" aria-label="Close">${I("close")}</button></div>
+      <div class="rp-preview">${I("list_alt")}<span>${sel.questions.length} questions</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${isViewer(sel)?`<button class="btn btn-secondary sm" data-act="open-results" data-id="${sel.id}">${I("bar_chart","sm")}View results</button>`:`<button class="btn btn-secondary sm" data-act="open" data-id="${sel.id}">${I("edit","sm")}Open</button><button class="btn btn-tertiary sm" data-act="share" data-id="${sel.id}">${I("person_add","sm")}Share</button>`}</div>
+      <div class="info-row"><span>Status</span>${statusBadge(sel)}</div>
+      <div class="info-row"><span>Responses</span><b style="font-variant-numeric:tabular-nums">${sel.responses.length}</b>${sel.responses.length?`<small class="meta">Last ${ago(sel.responses[sel.responses.length-1].at)}</small>`:""}</div>
+      <div class="info-row"><span>Spreadsheet in Drive</span>${sel.sheet?`<a href="#" data-act="open-drive" style="color:var(--brand-text)">${esc(sel.title)} (responses).${sel.sheet.format} ↗</a>`:`<span class="meta">Not linked</span>`}</div>
+      <div class="info-row"><span>Who can respond</span>${({public:"Anyone with the link",authenticated:"Signed-in users",restricted:"Only invited people"})[sel.settings.reach]}</div>
+      <div class="info-row"><span>Owner</span>${esc(sel.owner)}</div>
+      <div class="info-row"><span>Created</span>${fmtDate(sel.created)}</div>
+    </aside>`:"";
+  return `<div class="shell">${leftPanel()}<main class="main" id="main"><div class="ex">
+      <div class="ex-head"><h1>${title}</h1><span class="meta">${list.length} form${list.length===1?"":"s"}</span><span style="flex:1"></span>
+      ${sel&&!S.rp?`<button class="icon-btn hide-t" data-act="open-rp" aria-label="Show information">${I("info_outline")}</button>`:""}</div>
+      <div class="panel">${body}</div></div></main>${rp}</div>`;
+}
+
+/* ============ editor shell ============ */
+function formToolbar(){
+  const f=F(); const canPub = f.status==="draft" || f.dirty;
+  const saveTxt = S.save==="saving"?`<span class="spin"></span>Saving…`:`${I("cloud_done","xs")}Saved`;
+  return `<div class="ftb"><div class="ftb-row">
+    <div class="crumb"><a data-act="go-forms" aria-label="Back to My forms">${I("arrow_back","sm")}<span class="hide-m">My forms</span></a><span class="crumb-sep hide-m">/</span>
+      <span class="ftb-title" id="ftitle" title="${esc(f.title)}">${esc(f.title||"Untitled form")}</span>
+      <span class="hide-m">${statusBadge(f)}</span> ${f.status!=="draft"&&f.dirty?`<span class="badge b-warning hide-t">Unpublished changes</span>`:""}
+      <span class="save hide-m" id="saveind">${saveTxt}</span></div>
+    <div class="ftb-actions">
+      ${isViewer(f)?"":`<button class="icon-btn hide-m" data-act="undo" aria-label="Undo" ${S.undo.length?"":"disabled"}>${I("undo")}</button>
+      <button class="icon-btn hide-m" data-act="redo" aria-label="Redo" ${S.redo.length?"":"disabled"}>${I("redo")}</button>`}
+      <button class="icon-btn" data-act="preview" aria-label="Preview as respondent" title="Preview">${I("visibility")}</button>
+      ${isViewer(f)?"":`<button class="btn btn-tertiary hide-m" data-act="share" data-id="${f.id}">${I("person_add","sm")}Share</button>`}
+      ${isViewer(f)?`<span class="badge b-neutral">${I("visibility","xs")}Viewer</span>`:f.status==="draft"?`<button class="btn btn-primary" data-act="publish">Publish</button>`
+        : f.dirty?`<button class="btn btn-secondary hide-m" data-act="send">${I("send","sm")}Send</button><button class="btn btn-primary" data-act="publish">Publish changes</button>`
+        : `<button class="btn btn-primary" data-act="send">${I("send","sm")}<span class="hide-m">Send</span></button>`}
+      <button class="icon-btn" data-act="form-menu" aria-label="More actions">${I("more_vert")}</button>
+    </div></div>
+    <div class="tabs" role="tablist">
+      ${[["editor","Questions"],["responses","Responses"],["form-settings","Settings"]].map(([v,l])=>`<button class="tab" role="tab" data-act="tab" data-v="${v}" aria-selected="${S.view===v}">${l}${v==="responses"?`<span class="cnt">${f.responses.length}</span>`:""}</button>`).join("")}
+    </div></div>`;
+}
+
+/* ============ editor (Docs-style page + Drive-style properties panel) ============ */
+function editor(){
+  const f=F();
+  const answerable = f.questions.filter(x=>x.type!=="text_block");
+  const outline = `<nav class="outline" aria-label="Outline"><h3>Outline</h3><ol class="ol">${f.questions.map((x,i)=>`<li ${isViewer(f)?"":'draggable="true"'} data-act="ol" data-qid="${x.id}" aria-current="${S.activeQ===x.id}">${isViewer(f)?"":I("drag_indicator","grip")}<span class="n">${i+1}</span><span class="t" data-oltitle="${x.id}">${esc(x.title||"Untitled question")}</span></li>`).join("")}</ol>
+    ${isViewer(f)?"":`<button class="btn btn-tertiary sm" data-act="add-menu">${I("add","sm")}Add question</button>`}</nav>`;
+  const warn = !isViewer(f)&&f.status!=="draft"&&f.responses.length ? `<div class="alert info">${I("info","sm")}<p><b>This form has ${f.responses.length} responses.</b> Changes apply to new responses after you publish them. Existing answers are kept.</p></div>`:"";
+  return `${formToolbar()}<div class="shell">${outline}<div class="canvas doc-canvas" id="canvas"><div class="doc">${warn}
+      <textarea class="doc-title autosize" id="fhtitle" rows="1" ${isViewer(f)?"readonly":""} aria-label="Form title" placeholder="Untitled form">${esc(f.title)}</textarea>
+      <textarea class="doc-desc" id="fhdesc" rows="2" ${isViewer(f)?"readonly":""} aria-label="Form description" placeholder="Add a description">${esc(f.description)}</textarea>
+      <div class="blocks">${f.questions.map((x,i)=>qblock(x,i)).join("")}</div>
+      <div class="add-row" ${isViewer(f)?"hidden":""}><button class="btn btn-secondary" data-act="add-menu">${I("add","sm")}Add question</button>
+        <span class="meta hide-m">${answerable.length} questions · <span class="kbd">?</span> shortcuts</span></div>
+    </div></div>${propsPanel()}</div>`;
+}
+function qblock(x,i){
+  const active = S.activeQ===x.id;
+  const gutter = `<div class="gutter"><button class="g-btn" data-act="add-after" data-qid="${x.id}" aria-label="Add a question below" title="Add below">${I("add","sm")}</button><span class="g-btn handle" title="Drag to reorder">${I("drag_indicator","sm")}</span></div>`;
+  const num = x.type==="text_block"?"":`<span class="qnum">${answerNumber(x)}</span>`;
+  if(isViewer(F())) return `<div class="blk ro"><div class="blk-body"><div class="blk-q">${num}<span>${esc(x.title)}${x.required?'<span class="req">*</span>':""}</span></div>${x.description?`<div class="meta">${esc(x.description)}</div>`:""}${fakeAnswer(x)}</div></div>`;
+  if(!active) return `<div class="blk" draggable="true" data-qid="${x.id}" data-act="activate" tabindex="0" aria-label="Question ${i+1}: ${esc(x.title)}">${gutter}
+    <div class="blk-body">${x.type==="text_block"?`<div class="blk-h">${esc(x.title)}</div><div class="meta">${esc(x.description)}</div>`:
+    `<div class="blk-q">${num}<span>${esc(x.title||"Untitled question")}${x.required?'<span class="req">*</span>':""}</span></div>${x.description?`<div class="meta">${esc(x.description)}</div>`:""}${fakeAnswer(x)}`}</div></div>`;
+  const types = TYPES.map(([k,,l])=>`<option value="${k}" ${k===x.type?"selected":""}>${l}</option>`).join("");
+  return `<div class="blk active" draggable="true" data-qid="${x.id}">${gutter}<div class="blk-body">
+      <div class="blk-q">${num}<textarea class="qtitle autosize" rows="1" data-field="title" data-qid="${x.id}" placeholder="${x.type==="text_block"?"Title":"Question"}" aria-label="Question title">${esc(x.title)}</textarea></div>
+      <input class="qdesc" data-field="description" data-qid="${x.id}" value="${esc(x.description)}" placeholder="Help text (optional)" aria-label="Help text">
+      ${editBody(x)}
+      <div class="qfoot m-only"><select class="sel" data-act="type" data-qid="${x.id}" aria-label="Question type">${types}</select><span style="flex:1"></span>
+        <button class="icon-btn" data-act="dup-q" data-qid="${x.id}" aria-label="Duplicate">${I("content_copy")}</button>
+        <button class="icon-btn" data-act="del-q" data-qid="${x.id}" aria-label="Delete">${I("delete_outline")}</button>
+        ${x.type!=="text_block"?`<label class="sw">Required<input type="checkbox" data-act="req" data-qid="${x.id}" ${x.required?"checked":""}></label>`:""}</div>
+    </div></div>`;
+}
+function answerNumber(x){return F().questions.filter(z=>z.type!=="text_block").indexOf(x)+1+"."}
+function propsPanel(){
+  const f=F(); const x=S.activeQ&&getQ(S.activeQ);
+  if(isViewer(f)) return `<aside class="rp props" aria-label="Form properties"><h2>Form</h2>
+    <div class="alert info">${I("visibility","sm")}<p><b>You can view this form and its responses.</b> ${esc(f.owner)} manages the questions and settings.</p></div>
+    <div class="info-row"><span>Status</span>${statusBadge(f)}</div>${f.batch?`<div class="info-row"><span>Part of</span>${esc(f.batch)}</div>`:""}
+    <div class="info-row"><span>Owner</span>${esc(f.owner)}</div></aside>`;
+  if(!x) return `<aside class="rp props" aria-label="Form properties"><h2>Form</h2>
+    <div class="info-row"><span>Status</span>${statusBadge(f)}</div>
+    <div class="info-row"><span>Questions</span><b>${f.questions.filter(z=>z.type!=="text_block").length}</b></div>
+    <div class="info-row"><span>Who can respond</span>${({public:"Anyone with the link",authenticated:"Signed-in users",restricted:"Only invited people"})[f.settings.reach]} <a href="#" data-act="tab" data-v="form-settings" class="lnk">Change</a></div>
+    <div class="info-row"><span>Versions</span><a href="#" data-act="history" class="lnk">${f.versions.length} published</a></div>
+    <p class="meta" style="margin:0">Select a question to edit its properties.</p></aside>`;
+  const types = TYPES.map(([k,,l])=>`<option value="${k}" ${k===x.type?"selected":""}>${l}</option>`).join("");
+  const sw=(act,label,on,help,dis)=>`<div class="prow"><div><b>${label}</b>${help?`<small>${help}</small>`:""}</div><label class="sw"><span class="vh">${label}</span><input type="checkbox" data-act="${act}" data-qid="${x.id}" ${on?"checked":""} ${dis?"disabled":""}></label></div>`;
+  const later=(label,help)=>`<div class="prow dim"><div><b>${label} <span class="p2">v0.2</span></b>${help?`<small>${help}</small>`:""}</div></div>`;
+  const choice=isChoice(x.type);
+  return `<aside class="rp props" aria-label="Question properties">
+    <div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">${x.type==="text_block"?"Text block":"Question "+answerNumber(x).replace(".","")}</h2><button class="icon-btn" data-act="deselect" aria-label="Close">${I("close")}</button></div>
+    <label class="pfield"><span>Type</span><select class="sel" data-act="type" data-qid="${x.id}" style="width:100%">${types}</select></label>
+    ${x.type!=="text_block"?sw("req","Required",x.required):""}
+    ${choice&&x.type!=="dropdown"?sw("other-toggle","“Other” option",x.other,"Respondents can type their own answer"):""}
+    ${choice&&x.type!=="multiple_choice"?sw("quota-toggle","Limit places per option",x.quota,"For registrations: an option closes when it's full"):""}
+    ${x.quota?`<label class="pfield"><span>When an option is full</span><select class="sel" style="width:100%"><option>Show it as full</option><option>Add people to a waitlist</option></select></label>`:""}
+    ${x.autofill?`<div class="alert info">${I("badge","sm")}<p>Filled from the respondent's profile (full name) when they're signed in.</p></div>`:""}
+    <hr class="sep">
+    ${later("Show only if…","For example only when “Are you coming?” is Yes")}
+    ${x.type==="short_text"||x.type==="email"?later("Fill from user profile","Name, email or organisation from sign-in")+later("Each answer must be unique","For example one registration per email"):""}
+    ${x.type==="short_text"||x.type==="long_text"?later("Response validation","Length, number, pattern"):""}
+    ${choice?later("Shuffle option order"):""}
+    <hr class="sep">
+    <div class="pactions">
+      <button class="btn btn-tertiary sm" data-act="move-up" data-qid="${x.id}">${I("arrow_upward","sm")}Move up</button>
+      <button class="btn btn-tertiary sm" data-act="move-down" data-qid="${x.id}">${I("arrow_downward","sm")}Move down</button>
+      <button class="btn btn-tertiary sm" data-act="dup-q" data-qid="${x.id}">${I("content_copy","sm")}Duplicate</button>
+      <button class="btn btn-tertiary sm danger" data-act="del-q" data-qid="${x.id}">${I("delete_outline","sm")}Delete</button>
+    </div></aside>`;
+}
+function fakeAnswer(x){
+  if(isChoice(x.type)) { const mk = x.type==="single_choice"?"radio_button_unchecked":x.type==="multiple_choice"?"check_box_outline_blank":null;
+    if(!mk) return `<div class="fake">${I("arrow_drop_down_circle","sm")}${x.options.length} options</div>`;
+    return x.options.slice(0,4).map(o=>`<div class="fake">${I(mk,"sm")}${esc(o.label)}${o.quota&&x.quota?` <span class="chip ${optCount(x,o)>=o.quota?"full":""}">${optCount(x,o)}/${o.quota}</span>`:""}</div>`).join("")+(x.options.length>4?`<div class="meta">+${x.options.length-4} more</div>`:"")+(x.other?`<div class="fake">${I(mk,"sm")}Other…</div>`:""); }
+  if(x.type==="linear_scale"){const r=[];for(let v=x.min;v<=x.max;v++)r.push(v);return `<div class="fake-scale">${x.minLabel?`<span class="end">${esc(x.minLabel)}</span>`:""}${r.map(v=>`<span class="sc">${v}${I("radio_button_unchecked")}</span>`).join("")}${x.maxLabel?`<span class="end">${esc(x.maxLabel)}</span>`:""}</div>`}
+  if(x.type==="consent") return `<div class="fake">${I("check_box_outline_blank","sm")}${esc(x.consentText||"")}</div>`;
+  const ph={short_text:"Short answer text",long_text:"Long answer text",email:"name@example.org",date:"dd / mm / yyyy",number:"Number"}[x.type]||"";
+  return `<div class="fake-line ${x.type==="long_text"?"tall":(x.type==="date"||x.type==="number")?"narrow":""}">${ph}</div>`;
+}
+function optCount(x,o){return F().responses.filter(r=>{const v=r.answers[x.id];return Array.isArray(v)?v.includes(o.id):v===o.id}).length}
+function editBody(x){
+  if(isChoice(x.type)){
+    const mk = x.type==="single_choice"?"radio_button_unchecked":x.type==="multiple_choice"?"check_box_outline_blank":null;
+    const rows = x.options.map((o,k)=>`<div class="opt">${mk?I(mk,"mk"):`<span class="mk" style="width:20px;text-align:right;font-variant-numeric:tabular-nums">${k+1}.</span>`}
+      <input class="ol-in" data-field="opt" data-qid="${x.id}" data-oid="${o.id}" value="${esc(o.label)}" aria-label="Option ${k+1}">
+      ${x.quota?`<span class="quota-lbl">${optCount(x,o)} /</span><input class="quota" type="number" min="1" data-field="quota" data-qid="${x.id}" data-oid="${o.id}" value="${o.quota||""}" placeholder="∞" aria-label="Places for option ${k+1}">`:""}
+      <button class="icon-btn" data-act="del-opt" data-qid="${x.id}" data-oid="${o.id}" aria-label="Remove option ${k+1}">${I("close","sm")}</button></div>`).join("");
+    return `<div class="opts">${rows}${x.other?`<div class="opt">${I(mk||"more_horiz","mk")}<span class="meta" style="flex:1">Other…</span><button class="icon-btn" data-act="del-other" data-qid="${x.id}" aria-label="Remove Other">${I("close","sm")}</button></div>`:""}
+      <div class="add-opt">${mk?I(mk):""}<button data-act="add-opt" data-qid="${x.id}">Add option</button>${x.type!=="dropdown"&&!x.other?`<span>or</span><button class="lnk" data-act="add-other" data-qid="${x.id}">add “Other”</button>`:""}</div>
+</div>`;
+  }
+  if(x.type==="linear_scale") return `<div class="opts"><div class="opt">From <select class="sel" style="min-width:70px" data-field="min" data-qid="${x.id}" aria-label="Minimum">${[0,1].map(v=>`<option ${v===x.min?"selected":""}>${v}</option>`).join("")}</select> to <select class="sel" style="min-width:70px" data-field="max" data-qid="${x.id}" aria-label="Maximum">${[3,4,5,6,7,8,9,10].map(v=>`<option ${v===x.max?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div class="opt"><span class="mk" style="width:24px">${x.min}</span><input class="ol-in" data-field="minLabel" data-qid="${x.id}" value="${esc(x.minLabel)}" placeholder="Label (optional)" aria-label="Minimum label"></div>
+    <div class="opt"><span class="mk" style="width:24px">${x.max}</span><input class="ol-in" data-field="maxLabel" data-qid="${x.id}" value="${esc(x.maxLabel)}" placeholder="Label (optional)" aria-label="Maximum label"></div></div>`;
+  if(x.type==="consent") return `<div class="opt">${I("check_box_outline_blank","mk")}<input class="ol-in" data-field="consentText" data-qid="${x.id}" value="${esc(x.consentText||"")}" aria-label="Consent text"></div><div class="meta">Responses store the time of consent and the exact text shown.</div>`;
+  if(x.type==="text_block") return "";
+  return fakeAnswer(x);
+}
+
+/* ============ responses ============ */
+function driveCard(){
+  const f=F(); const s=f.sheet;
+  let txt, actions;
+  if(!s && !S.driveConnected){ txt=`<b>Send responses to a spreadsheet in Drive</b><span>A file in your Drive, updated automatically with every new response.</span>`;
+    actions=`<button class="btn btn-secondary" data-act="drive-connect">${I("add_to_drive","sm")}Connect Drive</button>`;}
+  else if(!s){ txt=`<b>Send responses to a spreadsheet in Drive</b><span>Drive is connected. Choose where to create the file.</span>`;
+    actions=`<button class="btn btn-primary" data-act="drive-create">${I("add","sm")}Create spreadsheet</button>`;}
+  else {
+    const fname = `${esc(f.title)} (responses).${s.format}`;
+    const st = {syncing:`<span style="color:var(--brand-text)"><span class="spin"></span>Syncing…</span>`,
+      synced:`<span style="color:var(--success)"><span class="dot"></span>Synced ${ago(s.lastSync)}</span>`,
+      locked:`<span style="color:var(--warning)"><span class="dot"></span>Waiting: the file is open in the editor. Retrying in 2 min.</span>`,
+      error:`<span style="color:var(--error)"><span class="dot"></span>Sync paused: Drive access was revoked.</span>`}[s.status];
+    txt=`<b>${fname}</b><span>${esc(s.folder)} · ${st}</span>`;
+    actions = (s.status==="error"?`<button class="btn btn-secondary sm" data-act="drive-reconnect">Reconnect</button>`:"")+
+      `<a class="btn btn-tertiary sm" href="#" data-act="open-drive">${I("open_in_new","sm")}Open in Drive</a><button class="icon-btn" data-act="drive-menu" aria-label="Spreadsheet options">${I("more_vert")}</button>`;
+  }
+  return `<div class="card drive"><div class="ico">${I("table_chart")}</div><div class="txt">${txt}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${actions}</div></div>`;
+}
+function responses(){
+  const f=F(); const n=f.responses.length;
+  const head = `<div class="rhead"><h2>${n} response${n===1?"":"s"}</h2><span class="grow"></span>
+    ${isViewer(f)?statusBadge(f):`<label class="sw">Accepting responses<input type="checkbox" data-act="accepting" ${f.settings.accepting&&f.status!=="draft"?"checked":""} ${f.status==="draft"?"disabled":""}></label>`}
+    <button class="btn btn-secondary sm" data-act="download">${I("download","sm")}Download ${I("arrow_drop_down","sm")}</button>
+    <button class="icon-btn" data-act="notif" aria-label="Email notifications" title="Email notifications">${I(f.notif==="off"?"notifications_off":"notifications_active")}</button>
+    <button class="icon-btn" data-act="resp-menu" aria-label="More">${I("more_vert")}</button></div>`;
+  const sub = `<div class="subtabs" role="tablist">${[["summary","Summary"],["table","Table"],["individual","Individual"]].map(([k,l])=>`<button class="tab" role="tab" data-act="rtab" data-k="${k}" aria-selected="${S.respTab===k}">${l}</button>`).join("")}</div>`;
+  let body="";
+  if(!n) body=`<div class="card empty">${I("inbox")}<b>No responses yet</b><span>${f.status==="draft"?"Publish the form, then send the link to respondents.":"Share the respond link to start collecting answers."}</span>${f.status==="draft"?`<button class="btn btn-primary" data-act="publish">Publish</button>`:`<button class="btn btn-primary" data-act="send">${I("send","sm")}Send</button>`}</div>`;
+  else if(S.respTab==="summary") body=summary(f);
+  else if(S.respTab==="table") body=tableView(f);
+  else body=individual(f);
+  const anon = f.settings.anonymous?`<div class="alert info">${I("visibility_off","sm")}<p><b>Anonymous form.</b> Respondents signed in only to answer once; their identity isn't stored.${f.settings.minResults?` Text answers appear once there are ${f.settings.minResults} responses.`:""}${f.batch?` <span class="meta">${esc(f.batch)}</span>`:""}</p></div>`:"";
+  return `${formToolbar()}<div class="canvas"><div class="col" style="max-width:${S.respTab==="table"?1280:960}px">${head}${anon}${isViewer(f)?"":driveCard()}${sub}${body}</div></div>`;
+}
+function summary(f){
+  const ident = f.questions.filter(x=>x.autofill||x.type==="email");
+  const note = ident.length?`<div class="alert info">${I("table_rows","sm")}<p>Identity answers (${ident.map(x=>esc(x.title)).join(", ")}) aren't summarised. See them in <a href="#" class="lnk" data-act="rtab" data-k="table">Table</a>.</p></div>`:"";
+  return note + f.questions.filter(x=>x.type!=="text_block"&&!ident.includes(x)).map(x=>{
+    const vals = f.responses.map(r=>r.answers[x.id]);
+    const answered = vals.filter(v=>v!==""&&v!=null&&!(Array.isArray(v)&&!v.length)).length;
+    let viz="";
+    if(isChoice(x.type)){
+      const counts = x.options.map(o=>({o,c:vals.filter(v=>Array.isArray(v)?v.includes(o.id):v===o.id).length}));
+      const max = Math.max(1,...counts.map(c=>c.c));
+      viz = `<div class="bars">${counts.map(({o,c})=>`<div class="bar"><span class="lbl" title="${esc(o.label)}">${esc(o.label)}</span><div class="trk" role="img" aria-label="${c} responses"><div class="fill" style="width:${(c/max*100).toFixed(1)}%"></div></div><span class="v">${c} (${Math.round(c/Math.max(answered,1)*100)}%)</span><span class="q">${x.quota&&o.quota?`<span class="chip ${c>=o.quota?"full":""}">${c>=o.quota?"Full":(o.quota-c)+" left"}</span>`:""}</span></div>`).join("")}</div>`;
+    } else if(x.type==="linear_scale"){
+      const rng=[];for(let v=x.min;v<=x.max;v++)rng.push(v);
+      const counts=rng.map(v=>vals.filter(z=>z===v).length);const max=Math.max(1,...counts);
+      const mean=(vals.reduce((s,v)=>s+(+v||0),0)/Math.max(answered,1)).toFixed(1);
+      viz=`<div class="hist" role="img" aria-label="Distribution, mean ${mean}">${counts.map(c=>`<div class="c"><span class="cv">${c}</span><div class="b" style="height:${(c/max*100).toFixed(1)}%"></div></div>`).join("")}</div>
+        <div class="hist-x">${rng.map(v=>`<span>${v}</span>`).join("")}</div><div class="meta">Mean ${mean} / ${x.max} · ${esc(x.minLabel)} → ${esc(x.maxLabel)}</div>`;
+    } else if(x.type==="number"){
+      const nums=vals.filter(v=>v!==""&&v!=null).map(Number);const sum=nums.reduce((a,b)=>a+b,0);
+      viz=`<div class="stats"><div><b>${sum}</b><span>Total</span></div><div><b>${(sum/Math.max(nums.length,1)).toFixed(1)}</b><span>Mean</span></div><div><b>${nums.length?Math.min(...nums):0}–${nums.length?Math.max(...nums):0}</b><span>Range</span></div></div>${(()=>{const cq=f.questions.find(z=>z.title==="Are you coming?");if(!cq)return"";const yes=cq.options[0].id;const rs=f.responses.filter(r=>r.answers[cq.id]===yes);const g=rs.reduce((a,r)=>a+(+r.answers[x.id]||0),0);
+        return `<p class="meta" style="margin:0">${I("groups","xs")} ${rs.length} colleagues coming + ${g} guests = <b>${rs.length+g} people</b> to feed.</p>`})()}`;
+    } else if(x.type==="consent"){
+      viz=`<div class="meta">${I("verified_user","xs")} ${answered} respondents consented to: “${esc(x.consentText)}”</div>`;
+    } else {
+      const texts = vals.filter(v=>v); const lim=S.textMore[x.id]?12:3;
+      viz=`<ul class="texts">${[...texts].reverse().slice(0,lim).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${texts.length>lim?`<button class="btn btn-tertiary sm" style="align-self:flex-start" data-act="more-text" data-qid="${x.id}">Show more (${texts.length-lim})</button>`:""}`;
+    }
+    return `<section class="card qsum"><h3>${esc(x.title)}</h3><div class="sub">${answered} response${answered===1?"":"s"}</div>${viz}</section>`;
+  }).join("");
+}
+function answerText(x,v){
+  if(v==null||v==="") return "";
+  if(isChoice(x.type)){const ids=Array.isArray(v)?v:[v];return ids.map(id=>x.options.find(o=>o.id===id)?.label||(String(id).startsWith("other:")?"Other: "+String(id).slice(6):"")).join("; ")}
+  if(x.type==="consent") return v?"Accepted":"";
+  return String(v);
+}
+function isViewer(f){return f.owner!=="You"&&f.id==="f2"}
+function showEmailCol(f){return f.settings.collect!=="none"&&!f.questions.some(x=>x.type==="email")}
+function tableView(f){
+  const qs=f.questions.filter(x=>x.type!=="text_block"&&x.type!=="consent");
+  const rows=[...f.responses].reverse(); const per=10; const pages=Math.ceil(rows.length/per);
+  S.tablePage=Math.min(S.tablePage,pages-1); const page=rows.slice(S.tablePage*per,S.tablePage*per+per);
+  return `<div class="card"><div class="grid-wrap"><table class="grid"><thead><tr><th class="num">#</th><th>Submitted</th>${showEmailCol(f)?"<th>Email</th>":""}${qs.map(x=>`<th><span class="trunc" style="display:block" title="${esc(x.title)}">${esc(x.title)}</span></th>`).join("")}</tr></thead>
+    <tbody>${page.map(r=>`<tr data-act="open-resp" data-n="${r.n}" tabindex="0"><td class="num">${r.n}</td><td class="meta">${fmtDate(r.at)}</td>${showEmailCol(f)?`<td>${esc(r.email)}</td>`:""}${qs.map(x=>`<td><span class="trunc" style="display:block">${esc(answerText(x,r.answers[x.id]))||'<span class="meta">—</span>'}</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="pager">${S.tablePage*per+1}–${S.tablePage*per+page.length} of ${rows.length}<button class="icon-btn" data-act="tpage" data-d="-1" ${S.tablePage?"":"disabled"} aria-label="Previous page">${I("chevron_left")}</button><button class="icon-btn" data-act="tpage" data-d="1" ${S.tablePage<pages-1?"":"disabled"} aria-label="Next page">${I("chevron_right")}</button></div></div>`;
+}
+function individual(f){
+  const n=f.responses.length; S.respIdx=Math.max(0,Math.min(S.respIdx,n-1));
+  const r=f.responses[n-1-S.respIdx];
+  return `<div class="card ind"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="icon-btn" data-act="ipage" data-d="-1" ${S.respIdx?"":"disabled"} aria-label="Newer response">${I("chevron_left")}</button>
+      <b style="font-variant-numeric:tabular-nums">Response #${r.n}</b><span class="meta">${S.respIdx+1} of ${n}</span>
+      <button class="icon-btn" data-act="ipage" data-d="1" ${S.respIdx<n-1?"":"disabled"} aria-label="Older response">${I("chevron_right")}</button>
+      <span style="flex:1"></span>
+      ${S.confirmDelete?`<span class="meta">Delete this response?</span><button class="btn btn-secondary sm" data-act="del-cancel">Cancel</button><button class="btn btn-danger sm" data-act="del-resp">Delete</button>`
+        :`<button class="btn btn-tertiary sm" data-act="p2" data-what="PDF export">${I("picture_as_pdf","sm")}PDF</button><button class="btn btn-tertiary sm" data-act="del-ask">${I("delete_outline","sm")}Delete</button>`}</div>
+    <div class="meta">Submitted ${f.settings.anonymous?new Date(r.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):fmtDate(r.at)}${r.email?` · ${esc(r.email)}`:" · Anonymous"}</div>
+    <dl>${f.questions.filter(x=>x.type!=="text_block").map(x=>`<div><dt>${esc(x.title)}</dt><dd>${esc(answerText(x,r.answers[x.id]))||'<span class="meta">No answer</span>'}</dd></div>`).join("")}</dl></div>`;
+}
+
+/* ============ settings ============ */
+function settingsView(){
+  const f=F(),s=f.settings;
+  const radio=(name,val,label,help)=>`<label class="radio"><input type="radio" name="${name}" value="${val}" data-act="set" data-k="${name}" ${s[name]===val?"checked":""}><span>${label}${help?`<small>${help}</small>`:""}</span></label>`;
+  const sw=(k,label,help)=>`<div class="srow"><div class="l"><b>${label}</b>${help?`<span>${help}</span>`:""}</div><label class="sw"><span class="vh">${label}</span><input type="checkbox" data-act="set-bool" data-k="${k}" ${s[k]?"checked":""}></label></div>`;
+  return `${formToolbar()}<div class="canvas"><div class="col">${isViewer(f)?`<div class="alert info">${I("visibility","sm")}<p><b>View only.</b> ${esc(f.owner)} manages these settings.</p></div>`:""}<fieldset class="set-wrap" ${isViewer(f)?"disabled":""}>
+    <section class="card set"><h3>Responses</h3>
+      <div class="srow"><div class="l"><b>Who can respond</b><span>Separate from who can edit the form (see Share).</span></div></div>
+      <div class="radios">${radio("reach","public","Anyone with the link","No sign-in needed. Spam protection is on.")}${radio("reach","authenticated","Signed-in users","Anyone with an account on your identity provider.")}${radio("reach","restricted","Only invited people",'Email addresses or People teams. <span class="p2">v0.2</span>')}</div>
+      <hr class="sep">
+      <div class="srow"><div class="l"><b>Collect email addresses</b></div><select class="sel" data-act="set-sel" data-k="collect" aria-label="Collect email addresses">
+        ${[["none","Don't collect"],["verified","Verified (from sign-in)"],["input","Respondent types it"],["input_verified","Respondent types it, verified by code (v0.2)"]].map(([v,l])=>`<option value="${v}" ${s.collect===v?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="srow"><div class="l"><b>Send respondents a copy</b><span>Sent only to verified addresses, so a form can't be used to send email to anyone.</span></div><select class="sel" data-act="set-sel" data-k="copy" aria-label="Send respondents a copy">
+        ${[["off","Off"],["opt_in","When requested"],["always","Always"]].map(([v,l])=>`<option value="${v}" ${s.copy===v?"selected":""}>${l}</option>`).join("")}</select></div>
+      ${sw("one","Limit to one response","Signed-in respondents only. Best effort for anonymous forms.")}
+      ${sw("anonymous","Anonymous responses","Respondents sign in to answer once, but who answered isn't stored. Use for course and staff evaluations.")}
+      ${s.anonymous?`<div class="srow"><div class="l"><b>Hide text answers until</b><span>Protects respondents in small groups.</span></div><select class="sel" data-act="set-sel" data-k="minResults" aria-label="Minimum responses">${[0,3,5,10].map(v=>`<option value="${v}" ${+s.minResults===v?"selected":""}>${v?v+" responses":"Always show"}</option>`).join("")}</select></div>`:""}
+    </section>
+    <section class="card set"><h3>Availability</h3>
+      ${sw("accepting","Accepting responses","When off, respondents see the message below.")}
+      <label class="l"><b style="display:block;margin-bottom:6px">Message when closed</b><textarea class="ta" rows="2" data-act="set-text" data-k="closedMsg">${esc(s.closedMsg)}</textarea></label>
+      <div class="srow"><div class="l"><b>Open and close dates</b> <span class="p2">v0.2</span><span style="display:block">Schedule when the form accepts responses.</span></div></div>
+    </section>
+    <section class="card set"><h3>Presentation</h3>
+      <label class="l"><b style="display:block;margin-bottom:6px">Confirmation message</b><textarea class="ta" rows="2" data-act="set-text" data-k="confirm">${esc(s.confirm)}</textarea></label>
+      ${sw("another","Show “Submit another response”")}
+      <div class="srow"><div class="l"><b>Logo or header image</b> <span class="p2">v0.2</span><span style="display:block">Organisation defaults apply automatically.</span></div></div>
+    </section>
+    <section class="card set"><h3>Privacy</h3>
+      <label class="l"><b style="display:block;margin-bottom:6px">Privacy notice</b><span class="meta" style="display:block;margin-bottom:6px">Shown above the submit button.</span><textarea class="ta" rows="3" data-act="set-text" data-k="privacy">${esc(s.privacy)}</textarea></label>
+      <div class="srow"><div class="l"><b>Delete responses automatically</b> <span class="p2">v0.2</span><span style="display:block">For example, 30 days after the event.</span></div></div>
+    </section></fieldset></div></div>`;
+}
+
+/* ============ respond page ============ */
+function respondView(){
+  const f=F(),s=f.settings; const errs=S.respondErrors||{};
+  const bar = `<div class="rs-bar">${I("visibility","sm")}<span style="flex:1">Prototype: this is what respondents see at <b>${esc(respondUrl(f).replace("https://",""))}</b></span><button data-act="back-editor">Back to the editor</button></div>`;
+  const closed = f.status==="draft"?"This form hasn't been published yet. Respondents can't open it.":(!s.accepting?s.closedMsg||"This form is no longer accepting responses.":null);
+  const head = `<div class="rs-head"><h1>${esc(f.title)}</h1>${f.description?`<p>${esc(f.description)}</p>`:""}
+    <div class="who"><span>${s.reach==="public"?"":s.anonymous?`${I("visibility_off","xs")} Signed in to check you answer once. <b>Your answers are anonymous</b>: the author can't see who you are.`:`${I("account_circle","xs")} Signed in as camille.martin@example.org · <a href="#" data-act="noop" style="color:var(--brand-text)">Switch account</a>`}</span><span><span class="req">*</span> Required</span></div></div>`;
+  if(closed) return `${bar}${rsTop()}<div class="rs"><div class="rs-col">${head}<div class="alert info">${I("lock","sm")}<p>${esc(closed)}</p></div></div></div>`;
+  const ekeys=Object.keys(errs);
+  const sum = ekeys.length?`<div class="errsum" role="alert" tabindex="-1" id="errsum"><b>${ekeys.length} question${ekeys.length>1?"s need":" needs"} your attention</b><ul>${ekeys.map(k=>{const x=f.questions.find(z=>z.id===k);return `<li><a href="#" data-act="jump" data-qid="${k}">${esc(x.title)}: ${esc(errs[k])}</a></li>`}).join("")}</ul></div>`:"";
+  const qs = f.questions.map(x=>respondQ(x,errs[x.id])).join("");
+  const emailQ = s.collect==="input" && !f.questions.some(x=>x.type==="email") ? `<fieldset class="rq"><legend>Your email<span class="req">*</span></legend><input type="email" name="__email" id="r___email" autocomplete="email"></fieldset>`:"";
+  const copy = s.copy==="opt_in" ? `<label class="choice" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" name="__copy" id="r___copy" style="margin-top:3px;accent-color:var(--brand)"><span>Send me a copy of my responses<br><small class="meta">We'll first send a code to verify your address.</small></span></label>`:"";
+  return `${bar}${rsTop()}<div class="rs" id="rs"><form class="rs-col" id="rform" novalidate>${head}${sum}${emailQ}${qs}
+    <div class="rs-submit">${copy}${s.privacy?`<p class="meta" style="margin:0">${I("lock","xs")} ${esc(s.privacy)}</p>`:""}
+      <div class="rs-actions"><button class="btn btn-primary" type="submit">Submit</button><span style="flex:1"></span><button class="btn btn-tertiary" type="button" data-act="clear-form">Clear form</button></div></div>
+    <div class="rs-foot"><span>Made with Forms · unofficial proposal for La Suite</span><span>·</span><span>Never submit passwords through a form</span><span>·</span><a href="#" data-act="noop">Report abuse</a><span>·</span><a href="#" data-act="noop">Accessibility: compliant</a></div>
+  </form></div>`;
+}
+function respondQ(x,err){
+  const id="r_"+x.id; const req=x.required?'<span class="req" aria-hidden="true">*</span>':"";
+  const help = x.description?`<p class="help" id="${id}_h">${esc(x.description)}</p>`:"";
+  const e = err?`<div class="ferr" id="${id}_e">${I("error_outline","xs")}${esc(err)}</div>`:"";
+  const desc = [x.description?id+"_h":"",err?id+"_e":""].filter(Boolean).join(" ");
+  const aria = `${desc?`aria-describedby="${desc}"`:""} ${x.required?'aria-required="true"':""} ${err?'aria-invalid="true"':""}`;
+  let w="";
+  switch(x.type){
+    case "text_block": return `<div class="rs-text"><h2>${esc(x.title)}</h2><p class="meta">${esc(x.description)}</p></div>`;
+    case "short_text": w = x.autofill&&F().settings.reach!=="public"?`<input type="text" id="${id}" name="${x.id}" value="Camille Martin" readonly ${aria}><div class="lock">${I("lock","xs")}From your profile</div>`:`<input type="text" id="${id}" name="${x.id}" ${aria}>`; break;
+    case "email": w=`<input type="email" id="${id}" name="${x.id}" autocomplete="email" ${aria}>`; break;
+    case "long_text": w=`<textarea id="${id}" name="${x.id}" rows="3" ${aria}></textarea>`; break;
+    case "number": w=`<input type="number" inputmode="numeric" id="${id}" name="${x.id}" min="${x.min??""}" max="${x.max??""}" style="max-width:160px" ${aria}>`; break;
+    case "date": w=`<input type="date" id="${id}" name="${x.id}" style="max-width:220px" ${aria}>`; break;
+    case "dropdown": w=`<select id="${id}" name="${x.id}" style="max-width:360px" ${aria}><option value="">Choose</option>${x.options.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join("")}</select>`; break;
+    case "single_choice": case "multiple_choice": {
+      const t=x.type==="single_choice"?"radio":"checkbox";
+      w='<div class="choices">'+x.options.map((o,k)=>{const c=x.quota&&o.quota?optCount(x,o):0;const full=x.quota&&o.quota&&c>=o.quota;
+        const tag = x.quota&&o.quota?(full?` <span class="chip full">Full</span>`:(o.quota-c<=5?` <span class="chip">${o.quota-c} place${o.quota-c>1?"s":""} left</span>`:"")):"";
+        return `<label class="choice ${full?"dis":""}"><input type="${t}" name="${x.id}" value="${o.id}" ${k===0?`id="${id}"`:""} ${full?"disabled":""}><span>${esc(o.label)}${tag}</span></label>`}).join("")+(x.other?`<label class="choice"><input type="${t}" name="${x.id}" value="__other"><span>Other:</span><input type="text" name="${x.id}__other" aria-label="Other, please specify" style="max-width:260px;padding:6px 10px"></label>`:"")+'</div>';
+      break;}
+    case "linear_scale": {const r=[];for(let v=x.min;v<=x.max;v++)r.push(v);
+      w=`<div class="scale"><span class="end">${esc(x.minLabel)}</span>${r.map((v,k)=>`<label><span>${v}</span><input type="radio" name="${x.id}" value="${v}" ${k===0?`id="${id}"`:""}></label>`).join("")}<span class="end">${esc(x.maxLabel)}</span></div>`; break;}
+    case "consent": w=`<label class="choice" style="align-items:flex-start"><input type="checkbox" name="${x.id}" id="${id}" value="yes" style="margin-top:2px"><span>${esc(x.consentText)}</span></label>`; break;
+  }
+  return `<fieldset class="rq ${err?"err":""}" id="fs_${x.id}" ${aria}><legend>${esc(x.title)}${x.required?'<span class="req" aria-hidden="true">\u00a0*</span>':""}</legend>${help}${w}${e}</fieldset>`;
+}
+function rsTop(){return `<header class="rs-top"><span class="logo sm">${LOGO}<span>Forms</span></span><span style="flex:1"></span><button class="hdr-link" data-act="lang">${I("translate","sm")} EN ${I("arrow_drop_down","sm")}</button>${themeBtn()}</header>`}
+function doneView(){
+  const f=F(); const s=f.settings;
+  return `<div class="rs-bar">${I("visibility","sm")}<span style="flex:1">Prototype: response #${S.lastSubmitted} was submitted. The author is notified by email${f.sheet?" and the Drive spreadsheet updates":""}.</span><button data-act="see-responses">See it in Responses</button></div>
+  ${rsTop()}<div class="rs"><div class="rs-col"><div class="rs-head done">
+    <span class="done-ico">${I("check")}</span><h1>${esc(f.title)}</h1><p>${esc(s.confirm||"Your response has been recorded.")}</p>
+    ${S.copyRequested?`<div class="alert info">${I("mark_email_unread","sm")}<p>Check your inbox: we sent a code to confirm your address, then we'll send your copy.</p></div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${s.another?`<button class="btn btn-secondary" data-act="preview">Submit another response</button>`:""}</div></div>
+    <div class="rs-foot"><span>Made with Forms · unofficial proposal for La Suite</span><span>·</span><a href="#" data-act="go-forms">Create your own form</a></div></div></div>`;
+}
+
+/* ============ render ============ */
+function render(){
+  const app=document.getElementById("app");
+  let html="";
+  if(S.view==="respond") html=respondView();
+  else if(S.view==="done") html=doneView();
+  else {
+    html=header();
+    if(S.view==="forms") html+=explorer();
+    else html+=`<div style="flex:1;display:flex;flex-direction:column;min-height:0">${S.view==="editor"?editor():S.view==="responses"?responses():settingsView()}</div>`;
+  }
+  app.innerHTML=html;
+  document.querySelectorAll("textarea.autosize").forEach(autosize);
+  if(S.view!=="respond"&&S.view!=="done"&&S.pendingToasts.length){const t=S.pendingToasts.splice(0);t.forEach(x=>setTimeout(()=>toast(x.msg,x.ic),300))}
+}
+function setView(v,opts={}){
+  if(["editor","responses","form-settings","respond","done"].includes(v)&&!F()) v="forms";
+  S.view=v; S.lp=false; closeOverlay();
+  if(!opts.noHash){try{history.replaceState(null,"","#"+v)}catch(e){location.hash=v}}
+  render(); const m=document.querySelector(".canvas,.main,.rs"); if(m) m.scrollTop=0;
+}
+
+/* ============ overlays ============ */
+const ov=()=>document.getElementById("overlay");
+function closeOverlay(){ov().innerHTML="";S.menuFor=null}
+function modal(title,body,footer,cls=""){
+  ov().innerHTML=`<div class="backdrop" data-act="backdrop"><div class="modal ${cls}" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button class="icon-btn" data-act="close" aria-label="Close">${I("close")}</button></header><div class="body">${body}</div>${footer?`<footer>${footer}</footer>`:""}</div></div>`;
+  const f=ov().querySelector("input,select,button.btn,textarea"); (f||ov().querySelector("[data-act=close]")).focus();
+}
+function menu(anchor,items,extraCls=""){
+  const r=anchor.getBoundingClientRect();
+  ov().innerHTML=`<div class="menu ${extraCls}" role="menu">${items}</div>`;
+  const m=ov().firstElementChild; const w=m.offsetWidth,h=m.offsetHeight;
+  let left=Math.min(r.right-w, window.innerWidth-w-16); left=Math.max(16,left);
+  let top=r.bottom+4; if(top+h>window.innerHeight-16) top=Math.max(16,r.top-h-4);
+  m.style.left=left+"px"; m.style.top=top+"px";
+  (m.querySelector("button,input")||m).focus?.();
+}
+const mi=(act,ic,label,extra="",cls="")=>`<button role="menuitem" class="${cls}" data-act="${act}" ${extra}>${I(ic,"sm")}${label}</button>`;
+function toast(msg,ic="check_circle",undoFn){
+  const t=document.createElement("div");t.className="toast";t.innerHTML=`${I(ic,"sm")}<span>${msg}</span>${undoFn?"<button>Undo</button>":""}`;
+  if(undoFn) t.querySelector("button").onclick=()=>{undoFn();t.remove()};
+  document.getElementById("toasts").appendChild(t); setTimeout(()=>t.remove(),undoFn?7000:4500);
+}
+async function copyText(txt,inputEl){
+  try{await navigator.clipboard.writeText(txt);toast("Link copied")}catch(e){if(inputEl){inputEl.select();}toast("Press Ctrl+C to copy the selected link","content_copy")}
+}
+
+/* ============ editing helpers ============ */
+function snapshot(){S.undo.push(JSON.stringify(F().questions));if(S.undo.length>50)S.undo.shift();S.redo=[]}
+function touched(){const f=F();f.modified=NOW_();f.modifiedBy="You";if(f.status!=="draft")f.dirty=true;
+  S.save="saving";const el=document.getElementById("saveind");if(el)el.innerHTML=`<span class="spin"></span>Saving…`;
+  clearTimeout(S.saveT);S.saveT=setTimeout(()=>{S.save="saved";const e=document.getElementById("saveind");if(e)e.innerHTML=`${I("cloud_done","xs")}Saved`;
+    if(F().status!=="draft"&&F().dirty&&!document.querySelector('[data-act=publish]')&&S.view!=="respond"){const a=document.activeElement;const id=a&&a.id;const ds=a&&a.dataset&&a.dataset.field;const qid=a&&a.dataset&&a.dataset.qid;const pos=a&&a.selectionStart;
+      const tb=document.querySelector(".ftb");if(tb){tb.outerHTML=formToolbar();}
+      let el=id?document.getElementById(id):(ds&&qid?document.querySelector(`[data-field="${ds}"][data-qid="${qid}"]`):null);if(el&&el.focus){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}},700)}
+function autosize(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+function getQ(id){return F().questions.find(x=>x.id===id)}
+function moveQ(id,delta){const qs=F().questions;const i=qs.findIndex(x=>x.id===id);const j=i+delta;if(j<0||j>=qs.length)return;snapshot();[qs[i],qs[j]]=[qs[j],qs[i]];touched();render();focusQ(id)}
+function focusQ(id){requestAnimationFrame(()=>{const c=document.querySelector(`.blk[data-qid="${id}"]`);if(c){c.scrollIntoView({block:"nearest",behavior:"smooth"});const i=c.querySelector(".qtitle");if(i&&S.activeQ===id)i.focus({preventScroll:true})}})}
+function addQ(type="single_choice"){
+  snapshot();const f=F();const nq=q(type,type==="text_block"?"Section title":"",isChoice(type)?{options:opts("Option 1")}:type==="consent"?{required:true,consentText:"I agree that my answers are processed for this purpose."}:{});
+  const i=f.questions.findIndex(x=>x.id===S.activeQ);f.questions.splice(i<0?f.questions.length:i+1,0,nq);S.activeQ=nq.id;touched();render();focusQ(nq.id)}
+
+/* ============ sync simulation ============ */
+function syncSheet(f,quiet){
+  if(!f.sheet)return; f.sheet.status="syncing"; if(S.view==="responses"&&F()===f)render();
+  setTimeout(()=>{f.sheet.status="synced";f.sheet.lastSync=NOW_();if(S.view==="responses"&&F()===f)render();if(!quiet)toast("Spreadsheet in Drive updated","table_chart")},1800)
+}
+
+/* ============ events ============ */
+document.addEventListener("click",e=>{
+  if(ov().querySelector(".menu") && !e.target.closest(".menu")) closeOverlay();
+  const t=e.target.closest("[data-act]"); if(!t) { if(S.lp&&!e.target.closest(".lp")){S.lp=false;render()} return;}
+  const a=t.dataset.act, f=F();
+  if(t.tagName==="A") e.preventDefault();
+  switch(a){
+    case "noop": toast("Not part of this prototype","info"); break;
+    case "theme": setTheme(isDark()?"light":"dark"); render(); break;
+    case "burger": S.lp=!S.lp; render(); break;
+    case "go-forms": S.formId=S.formId; setView("forms"); break;
+    case "help": closeOverlay(); showShortcuts(); break;
+    case "account": menu(t,`<div class="mh">Camille Martin</div>${mi("noop","person","Profile")}${mi("noop","logout","Log out")}`); break;
+    case "lang": menu(t,["Français","English","Nederlands","Deutsch"].map(l=>mi("noop","translate",l)).join("")); break;
+    case "gaufre": menu(t,`<div class="mh">La Suite numérique</div>${[["description","Docs"],["folder","Drive"],["videocam","Visio"],["calendar_month","Calendars"],["list_alt","Forms"],["group","People"]].map(([i,l])=>mi("noop",i,l)).join("")}`); break;
+    case "nav": S.nav=t.dataset.k; S.view="forms"; S.lp=false; const l=listFor(S.nav); if(!l.find(x=>x.id===S.selected)) S.selected=l[0]?.id; render(); break;
+    case "row": if(e.target.closest("[data-act=row-menu]"))return; S.selected=t.dataset.id; S.rp=true; if(e.detail===2){S.formId=t.dataset.id;S.activeQ=null;setView(isViewer(F())?"responses":"editor")} else render(); break;
+    case "open": S.formId=t.dataset.id; S.activeQ=S.forms.find(x=>x.id===t.dataset.id).questions[0]?.id||null; S.undo=[];S.redo=[]; setView("editor"); break;
+    case "close-rp": S.rp=false; render(); break;
+    case "open-results": S.formId=t.dataset.id; S.respTab="summary"; setView("responses"); break;
+    case "open-rp": S.rp=true; render(); break;
+    case "row-menu": { const id=t.dataset.id; S.menuFor=id; const ff=S.forms.find(x=>x.id===id);
+      menu(t, ff.trashed? mi("restore","restore_from_trash","Restore",`data-id="${id}"`)+mi("noop","delete_forever","Delete forever","","danger") :
+        mi("open","edit","Open",`data-id="${id}"`)+mi("copy-respond","link","Copy respond link",`data-id="${id}"`)+mi("share","person_add","Share",`data-id="${id}"`)+mi("dup-form","content_copy","Duplicate",`data-id="${id}"`)+mi("fav","star_outline",ff.favorite?"Remove from favorites":"Add to favorites",`data-id="${id}"`)+"<hr>"+mi("trash","delete_outline","Move to trash",`data-id="${id}"`,"danger")); break;}
+    case "copy-respond": copyText(respondUrl(S.forms.find(x=>x.id===t.dataset.id))); closeOverlay(); break;
+    case "fav": {const ff=S.forms.find(x=>x.id===t.dataset.id);ff.favorite=!ff.favorite;closeOverlay();toast(ff.favorite?"Added to favorites":"Removed from favorites","star");render();break;}
+    case "dup-form": {const ff=S.forms.find(x=>x.id===t.dataset.id);const c=JSON.parse(JSON.stringify(ff));Object.assign(c,{id:nid("f"),title:"Copy of "+ff.title,status:"draft",dirty:true,responses:[],sheet:null,owner:"You",modifiedBy:"You",modified:NOW_(),shared:0,versions:[]});S.forms.unshift(c);closeOverlay();S.nav="mine";S.selected=c.id;toast("Form duplicated. Responses and sharing aren't copied.","content_copy");render();break;}
+    case "trash": {const ff=S.forms.find(x=>x.id===t.dataset.id);ff.trashed=true;closeOverlay();toast("“"+esc(ff.title)+"” moved to trash","delete_outline",()=>{ff.trashed=false;render()});if(S.view!=="forms")setView("forms");else render();break;}
+    case "restore": {const ff=S.forms.find(x=>x.id===t.dataset.id);ff.trashed=false;closeOverlay();toast("Form restored","restore_from_trash");render();break;}
+    case "new-form": {const nf={id:nid("f"),title:"Untitled form",description:"",accent:"brand",status:"draft",accepting:true,dirty:true,versions:[],owner:"You",modified:NOW_(),modifiedBy:"You",shared:0,created:NOW_(),
+        settings:{reach:"public",collect:"none",copy:"off",one:false,accepting:true,closedMsg:"",confirm:"",another:true,privacy:""},questions:[q("single_choice","",{options:opts("Option 1")})],responses:[],trashed:false,favorite:false,sheet:null,notif:"each"};
+      S.forms.unshift(nf);S.formId=nf.id;S.selected=nf.id;S.activeQ=nf.questions[0].id;S.undo=[];S.redo=[];setView("editor");setTimeout(()=>{const i=document.getElementById("fhtitle");i&&i.select()},50);break;}
+    case "new-menu": menu(t,mi("new-form","add","Blank form")+mi("p2","dashboard_customize","From a template…",'data-what="Templates"')+mi("p2","upload_file","Import (JSON, Google Forms)…",'data-what="Import"')); break;
+    case "search": modal("Search forms",`<input class="tx" id="sq" placeholder="Search by title" aria-label="Search by title"><div id="sres" class="nav"></div>`,"","sm"); doSearch(""); break;
+    case "pick": closeOverlay(); S.formId=t.dataset.id; S.selected=t.dataset.id; S.activeQ=null; setView("editor"); break;
+    case "tab": setView(t.dataset.v); break;
+    case "activate": S.activeQ=t.dataset.qid; render(); focusQ(S.activeQ); break;
+    case "ol": S.activeQ=t.dataset.qid; render(); focusQ(S.activeQ); break;
+    case "add-q": addQ("single_choice"); break;
+    case "add-menu": case "add-after": { if(a==="add-after") S.activeQ=t.dataset.qid;
+      menu(t,`<div class="mh">Add</div>`+TYPES.map(([k,ic,l])=>mi("add-type",ic,l,`data-type="${k}"`)).join("")+`<hr>`+mi("p2","image","Image",'data-what="Images"')+mi("p2","view_agenda","Page break",'data-what="Pages and conditions"')); break;}
+    case "add-type": closeOverlay(); addQ(t.dataset.type); break;
+    case "deselect": S.activeQ=null; render(); break;
+    case "add-text": addQ("text_block"); break;
+    case "p2": closeOverlay(); toast((t.dataset.what||"This feature")+" is planned for v0.2","schedule"); break;
+    case "dup-q": {snapshot();const x=getQ(t.dataset.qid);const c=JSON.parse(JSON.stringify(x));c.id=nid("q");(c.options||[]).forEach(o=>o.id=nid("o"));const qs=f.questions;qs.splice(qs.indexOf(x)+1,0,c);S.activeQ=c.id;touched();render();focusQ(c.id);toast("Question duplicated","content_copy");break;}
+    case "del-q": {snapshot();const x=getQ(t.dataset.qid);const qs=f.questions;const i=qs.indexOf(x);qs.splice(i,1);S.activeQ=qs[Math.min(i,qs.length-1)]?.id||null;touched();render();toast("Question deleted","delete_outline",()=>doUndo());break;}
+    case "add-opt": {snapshot();const x=getQ(t.dataset.qid);const o={id:nid("o"),label:"Option "+(x.options.length+1)};if(x.quota)o.quota=20;x.options.push(o);touched();render();requestAnimationFrame(()=>{const i=document.querySelector(`[data-oid="${o.id}"].ol-in`);i&&(i.focus(),i.select())});break;}
+    case "del-opt": {snapshot();const x=getQ(t.dataset.qid);x.options=x.options.filter(o=>o.id!==t.dataset.oid);touched();render();break;}
+    case "add-other": snapshot();getQ(t.dataset.qid).other=true;touched();render();break;
+    case "del-other": snapshot();getQ(t.dataset.qid).other=false;touched();render();break;
+    case "q-menu": {const x=getQ(t.dataset.qid);menu(t,`<div class="mh">Show</div>${mi("noop","short_text","Description")}${mi("p2","rule","Response validation",'data-what="Advanced validation"')}${mi("p2","fingerprint","Each answer must be unique",'data-what="Unique answers"')}${x.type==="short_text"?mi("p2","badge","Fill from user profile",'data-what="Identity autofill"'):""}${isChoice(x.type)?mi("p2","shuffle","Shuffle option order",'data-what="Shuffling"')+mi("p2","alt_route","Go to section based on answer",'data-what="Branching"'):""}<hr>${mi("move-up","arrow_upward","Move up",`data-qid="${x.id}"`)}${mi("move-down","arrow_downward","Move down",`data-qid="${x.id}"`)}`);break;}
+    case "move-up": closeOverlay(); moveQ(t.dataset.qid,-1); break;
+    case "move-down": closeOverlay(); moveQ(t.dataset.qid,1); break;
+    case "undo": doUndo(); break;
+    case "redo": doRedo(); break;
+    case "publish": {const first=f.status==="draft";f.status="published";f.dirty=false;f.versions.push({n:f.versions.length+1,at:NOW_(),by:"You",note:first?"First publication":"Updated questions"});render();
+      if(first){toast("Published. Respondents can now open the form.","rocket_launch");setTimeout(showSend,350)} else toast("Changes published (version "+f.versions.length+")","check_circle"); if(f.sheet) syncSheet(f,true); break;}
+    case "send": showSend(); break;
+    case "send-tab": S.sendTab=t.dataset.k; showSend(); break;
+    case "copy-link": copyText(t.dataset.v,document.getElementById(t.dataset.for)); break;
+    case "open-respond": closeOverlay(); S.respondErrors=null; setView("respond"); break;
+    case "share": showShare(S.forms.find(x=>x.id===t.dataset.id)); break;
+    case "form-menu": menu(t,mi("history","history","Version history")+mi("p2","link","Get pre-filled link",'data-what="Pre-filled links"')+mi("dup-form","content_copy","Duplicate",`data-id="${f.id}"`)+mi("p2","picture_as_pdf","Print blank form (PDF)",'data-what="PDF"')+mi("shortcuts","keyboard","Keyboard shortcuts")+"<hr>"+mi("trash","delete_outline","Move to trash",`data-id="${f.id}"`,"danger")); break;
+    case "history": showHistory(); break;
+    case "shortcuts": closeOverlay(); showShortcuts(); break;
+    case "preview": closeOverlay(); S.respondErrors=null; setView("respond"); break;
+    case "back-editor": setView("editor"); break;
+    case "see-responses": S.respTab="individual"; S.respIdx=0; setView("responses"); break;
+    case "jump": {const fs=document.getElementById("fs_"+t.dataset.qid);fs&&(fs.scrollIntoView({block:"center"}),(fs.querySelector("input:not([type=hidden]):not([disabled]),textarea,select")||fs).focus());break;}
+    case "clear-form": document.getElementById("rform").reset(); S.respondErrors=null; render(); break;
+    case "rtab": S.respTab=t.dataset.k; S.confirmDelete=false; render(); break;
+    case "more-text": S.textMore[t.dataset.qid]=true; render(); break;
+    case "tpage": S.tablePage+= +t.dataset.d; render(); break;
+    case "open-resp": {const n=+t.dataset.n;S.respIdx=f.responses.length-n;S.respTab="individual";render();break;}
+    case "ipage": S.respIdx+= +t.dataset.d; S.confirmDelete=false; render(); break;
+    case "del-ask": S.confirmDelete=true; render(); break;
+    case "del-cancel": S.confirmDelete=false; render(); break;
+    case "del-resp": {const r=f.responses[f.responses.length-1-S.respIdx];f.responses.splice(f.responses.indexOf(r),1);S.confirmDelete=false;render();toast("Response #"+r.n+" deleted","delete_outline");if(f.sheet)syncSheet(f);break;}
+    case "accepting": break;
+    case "download": menu(t,mi("export","description","CSV",'data-ext="csv"')+mi("export","grid_on","Excel (.xlsx)",'data-ext="xlsx"')+mi("export","grid_on","OpenDocument (.ods)",'data-ext="ods"')+mi("p2","data_object","JSON",'data-what="JSON export"')); break;
+    case "export": closeOverlay(); toast("Prototype: the real app downloads "+f.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+"."+t.dataset.ext,"download"); break;
+    case "notif": showNotif(t); break;
+    case "set-notif": f.notif=t.dataset.v; showNotif(document.querySelector('[data-act=notif]')); break;
+    case "resp-menu": menu(t,mi("p2","folder_zip","Download uploaded files",'data-what="File uploads"')+mi("p2","insights","Completion insights",'data-what="Insights"')+"<hr>"+mi("noop","delete_sweep","Delete all responses","","danger")); break;
+    case "drive-connect": case "drive-reconnect": showConsent(); break;
+    case "consent-allow": S.driveConnected=true; closeOverlay(); if(f.sheet&&f.sheet.status==="error"){syncSheet(f)} else {render(); toast("Drive connected","add_to_drive"); setTimeout(showCreateSheet,300);} break;
+    case "drive-create": showCreateSheet(); break;
+    case "sheet-create": {const fmt=document.querySelector('input[name=fmt]:checked').value;const dest=document.getElementById("dest").value;f.sheet={status:"syncing",format:fmt,folder:dest,lastSync:NOW_()};closeOverlay();render();setTimeout(()=>{f.sheet.status="synced";f.sheet.lastSync=NOW_();render();toast("Spreadsheet created in Drive with "+f.responses.length+" responses","table_chart")},2000);break;}
+    case "drive-menu": menu(t,mi("sync-now","sync","Sync now")+mi("noop","folder_open","Show in Drive folder")+`<div class="mh">Prototype: simulate</div>`+mi("sim-locked","lock_clock","File open in the editor")+mi("sim-error","link_off","Drive access revoked")+"<hr>"+mi("unlink","link_off","Unlink spreadsheet","","danger")); break;
+    case "sync-now": closeOverlay(); syncSheet(f); break;
+    case "sim-locked": closeOverlay(); f.sheet.status="locked"; render(); break;
+    case "sim-error": closeOverlay(); f.sheet.status="error"; S.driveConnected=false; render(); S.emails.unshift({to:"you",subj:"Forms can't update “"+f.title+"” in Drive",at:NOW_()}); toast("Email sent to you: sync paused","mail"); break;
+    case "unlink": closeOverlay(); f.sheet=null; render(); toast("Spreadsheet unlinked. The file stays in Drive.","link_off"); break;
+    case "open-drive": toast("Opens the file in Drive (Collabora / OnlyOffice)","open_in_new"); break;
+    case "accent": f.accent=t.dataset.k; touched(); render(); break;
+    case "close": case "backdrop": if(a==="backdrop"&&e.target!==t)return; closeOverlay(); break;
+    case "invite": {const i=document.getElementById("inv");if(i.value.trim()){toast("Invitation sent to "+esc(i.value.trim()),"mail");i.value=""}break;}
+  }
+});
+document.addEventListener("dblclick",e=>{const r=e.target.closest("tr[data-act=row]");if(r){S.formId=r.dataset.id;S.activeQ=null;setView(isViewer(F())?"responses":"editor")}});
+document.addEventListener("input",e=>{
+  const t=e.target; const f=F();
+  if(t.id==="fhtitle"){f.title=t.value;const o=document.getElementById("ftitle");if(o)o.textContent=t.value||"Untitled form";autosize(t);touched();return}
+  if(t.id==="fhdesc"){f.description=t.value;touched();return}
+  if(t.id==="sq"){doSearch(t.value);return}
+  const fld=t.dataset.field; if(fld&&t.dataset.qid){const x=getQ(t.dataset.qid);
+    if(fld==="opt"){x.options.find(o=>o.id===t.dataset.oid).label=t.value}
+    else if(fld==="quota"){x.options.find(o=>o.id===t.dataset.oid).quota=+t.value||null}
+    else if(fld==="min"||fld==="max"){x[fld]=+t.value;render();}
+    else {x[fld]=t.value; if(t.classList.contains("autosize"))autosize(t); if(fld==="title"){const ol=document.querySelector(`[data-oltitle="${x.id}"]`);if(ol)ol.textContent=t.value||"Untitled question"}}
+    touched();}
+  if(t.dataset.act==="set-text"){f.settings[t.dataset.k]=t.value;touched()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target,a=t.dataset.act,f=F();
+  if(a==="type"){snapshot();const x=getQ(t.dataset.qid);const nt=t.value;x.type=nt;
+    if(isChoice(nt)&&!x.options) x.options=opts("Option 1");
+    if(nt==="linear_scale"&&x.min==null) Object.assign(x,{min:1,max:5,minLabel:"",maxLabel:""});
+    if(nt==="consent"&&!x.consentText){x.consentText="I agree that my answers are processed for this purpose.";x.required=true}
+    if(nt==="multiple_choice"||!isChoice(nt)) x.quota=false;
+    touched();render();focusQ(x.id)}
+  if(a==="req"){getQ(t.dataset.qid).required=t.checked;touched();render()}
+  if(a==="other-toggle"){snapshot();getQ(t.dataset.qid).other=t.checked;touched();render()}
+  if(a==="quota-toggle"){snapshot();const x=getQ(t.dataset.qid);x.quota=t.checked;if(t.checked)x.options.forEach(o=>o.quota=o.quota||20);touched();render()}
+  if(a==="accepting"){f.settings.accepting=t.checked;render();toast(t.checked?"The form is accepting responses again":"The form no longer accepts responses",t.checked?"lock_open":"lock")}
+  if(a==="set"){f.settings[t.dataset.k]=t.value;touched()}
+  if(a==="set-sel"){f.settings[t.dataset.k]=t.value;touched()}
+  if(a==="set-bool"){f.settings[t.dataset.k]=t.checked;touched();if(t.dataset.k==="anonymous"){if(t.checked){f.settings.collect="none";f.settings.minResults=f.settings.minResults||5}render()}}
+  if(a==="notif-ans"){f.notifAnswers=t.checked}
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="rform")return; e.preventDefault(); const f=F(); const fd=new FormData(e.target); const errs={}; const ans={};
+  f.questions.forEach(x=>{ if(x.type==="text_block")return;
+    let v;
+    if(x.type==="multiple_choice"){v=fd.getAll(x.id).map(z=>z==="__other"?"other:"+(fd.get(x.id+"__other")||""):z)}
+    else if(x.type==="consent"){v=fd.get(x.id)==="yes"}
+    else if(x.type==="linear_scale"||x.type==="number"){v=fd.get(x.id)!==""&&fd.get(x.id)!=null?+fd.get(x.id):""}
+    else {v=fd.get(x.id)||""; if(v==="__other") v="other:"+(fd.get(x.id+"__other")||"")}
+    const empty = v===""||v===false||(Array.isArray(v)&&!v.length);
+    if(x.required&&empty) errs[x.id]= x.type==="consent"?"You need to agree to continue":"This question is required";
+    else if(x.type==="email"&&v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) errs[x.id]="Enter an email address like name@example.org";
+    ans[x.id]=v;
+  });
+  if(Object.keys(errs).length){S.respondErrors=errs;render();requestAnimationFrame(()=>{const s=document.getElementById("errsum");s&&(s.scrollIntoView({block:"start"}),s.focus())});return}
+  const email = ans[f.questions.find(x=>x.type==="email")?.id] || fd.get("__email") || (f.settings.reach!=="public"?"camille.martin@example.org":"");
+  const n=(f.responses.at(-1)?.n||0)+1; f.responses.push({n,at:NOW_(),email,answers:ans}); S.lastSubmitted=n; S.respondErrors=null;
+  S.copyRequested = fd.get("__copy")==="on";
+  if(f.notif!=="off"){S.emails.unshift({to:"you",subj:`New response to “${f.title}” (#${n})`,at:NOW_()});S.pendingToasts.push({msg:`Email sent to you: new response #${n}`,ic:"mail"})}
+  if(f.sheet){setTimeout(()=>syncSheet(f,true),400);S.pendingToasts.push({msg:"Drive spreadsheet updated with response #"+n,ic:"table_chart"})}
+  setView("done");
+});
+document.addEventListener("keydown",e=>{
+  const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if(e.key==="Escape"){ if(ov().innerHTML){closeOverlay();return} if(S.lp){S.lp=false;render()} }
+  if(e.key==="Enter"&&e.target.matches?.("tr[data-act=row]")){S.formId=e.target.dataset.id;S.activeQ=null;setView("editor");return}
+  if(e.key==="Enter"&&e.target.matches?.("[data-act=activate],tr[data-act=open-resp]")){e.target.click()}
+  if(e.key==="Enter"&&e.target.dataset?.field==="opt"){e.preventDefault();document.querySelector(`[data-act=add-opt][data-qid="${e.target.dataset.qid}"]`)?.click()}
+  if(e.key==="Enter"&&e.target.id==="inv"){document.querySelector("[data-act=invite]")?.click()}
+  if(S.view!=="editor")return;
+  if(e.altKey&&(e.key==="ArrowUp"||e.key==="ArrowDown")&&S.activeQ){e.preventDefault();moveQ(S.activeQ,e.key==="ArrowUp"?-1:1)}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"&&S.activeQ){e.preventDefault();document.querySelector(`[data-act=dup-q][data-qid="${S.activeQ}"]`)?.click()}
+  if(e.altKey&&e.key==="Enter"){e.preventDefault();addQ()}
+  if(!typing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?doRedo():doUndo()}
+  if(!typing&&e.key==="?"){showShortcuts()}
+});
+/* drag & drop: question cards and outline */
+document.addEventListener("dragstart",e=>{const el=e.target.closest?.("[data-qid][draggable=true]");if(!el)return;S.drag=el.dataset.qid;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",S.drag)}catch(_){}});
+document.addEventListener("dragover",e=>{const el=e.target.closest?.("[data-qid][draggable=true]");if(!el||!S.drag)return;e.preventDefault();document.querySelectorAll(".drop").forEach(d=>d.classList.remove("drop"));el.classList.add("drop")});
+document.addEventListener("drop",e=>{const el=e.target.closest?.("[data-qid][draggable=true]");if(!el||!S.drag)return;e.preventDefault();const qs=F().questions;const from=qs.findIndex(x=>x.id===S.drag);const to=qs.findIndex(x=>x.id===el.dataset.qid);
+  if(from>-1&&to>-1&&from!==to){snapshot();const [m]=qs.splice(from,1);qs.splice(to,0,m);touched()}S.drag=null;render()});
+document.addEventListener("dragend",()=>{S.drag=null;document.querySelectorAll(".drop").forEach(d=>d.classList.remove("drop"))});
+
+function doUndo(){if(!S.undo.length)return;S.redo.push(JSON.stringify(F().questions));F().questions=JSON.parse(S.undo.pop());if(!F().questions.find(x=>x.id===S.activeQ))S.activeQ=null;touched();render()}
+function doRedo(){if(!S.redo.length)return;S.undo.push(JSON.stringify(F().questions));F().questions=JSON.parse(S.redo.pop());touched();render()}
+function doSearch(qs){const r=S.forms.filter(f=>!f.trashed&&f.title.toLowerCase().includes(qs.toLowerCase()));const el=document.getElementById("sres");if(el)el.innerHTML=r.length?r.map(f=>`<button data-act="pick" data-id="${f.id}"><span class="form-ico" style="width:24px;height:24px">${I("list_alt","xs")}</span>${esc(f.title)}</button>`).join(""):`<p class="meta">No form matches “${esc(qs)}”.</p>`}
+
+/* ============ modals ============ */
+function showSend(){
+  const f=F(); const url=respondUrl(f); const tab=S.sendTab||"link";
+  const embed=`<iframe src="${url}?embed=1"\n  width="640" height="900" frameborder="0"\n  title="${f.title.replace(/"/g,"&quot;")}"></iframe>`;
+  const reach={public:"Anyone with the link can respond",authenticated:"Only signed-in users can respond",restricted:"Only invited people can respond"}[f.settings.reach];
+  const body = `<div class="tabs" role="tablist" style="justify-content:flex-start;border-bottom:1px solid var(--border)">${[["link","Link"],["embed","Embed"],["qr","QR code"],["email","Email"]].map(([k,l])=>`<button class="tab" role="tab" data-act="send-tab" data-k="${k}" aria-selected="${tab===k}">${l}${k==="qr"||k==="email"?' <span class="p2">v0.2</span>':""}</button>`).join("")}</div>`+
+    (tab==="link"?`<label for="slink"><b>Respondents link</b></label><div class="linkbox"><input id="slink" readonly value="${esc(url)}"><button class="btn btn-primary" data-act="copy-link" data-v="${esc(url)}" data-for="slink">${I("content_copy","sm")}Copy</button></div>
+      <div class="alert info">${I(f.settings.reach==="public"?"public":"lock","sm")}<p>${reach}. <a href="#" data-act="tab" data-v="form-settings" style="color:inherit">Change</a></p></div>
+      <p class="meta" style="margin:0">This link is for respondents. To give colleagues access to the form and its responses, use <b>Share</b>.</p>`
+    :tab==="embed"?`<b>Embed in a website or a Docs page</b><pre class="code" id="emb">${esc(embed)}</pre><div><button class="btn btn-secondary" data-act="copy-link" data-v="${esc(embed)}">${I("content_copy","sm")}Copy HTML</button></div>`
+    :`<div class="empty">${I(tab==="qr"?"qr_code_2":"forward_to_inbox")}<b>${tab==="qr"?"QR code for posters and slides":"Email the form to invited respondents"}</b><span>Planned for v0.2.</span></div>`);
+  modal("Send “"+esc(f.title)+"”",body,`<button class="btn btn-tertiary" data-act="open-respond">${I("open_in_new","sm")}Open respond page</button><button class="btn btn-primary" data-act="close">Done</button>`);
+}
+function showShare(f){
+  const members=[["Camille Martin","camille.martin@example.org","Owner"],["Marie Dupont","marie.dupont@example.org","Editor"],["Thomas Leroy","thomas.leroy@example.org","Viewer"]];
+  const roles=["Viewer","Editor","Administrator","Owner"];
+  modal("Share “"+esc(f.title)+"”",`
+    <div class="linkbox"><input id="inv" placeholder="Name, email address or team" aria-label="Invite people" style="font-family:inherit;background:var(--bg)"><button class="btn btn-primary" data-act="invite">Invite</button></div>
+    <b>Members</b>
+    ${members.map((m,i)=>`<div class="member">${avatar(m[0],i)}<div class="who"><b>${m[0]}${i===0?" (you)":""}</b><span>${m[1]}</span></div>${i===0?'<span class="meta">Owner</span>':`<select class="sel" style="min-width:0;height:34px" aria-label="Role of ${m[0]}">${roles.map(r=>`<option ${r===m[2]?"selected":""}>${r}</option>`).join("")}</select>`}</div>`).join("")}
+    <div class="alert info">${I("info","sm")}<p><b>Viewer</b> can see the form and its responses. <b>Editor</b> can also change questions and settings. <b>Administrator</b> can manage sharing and delete responses.</p></div>
+    <hr class="sep"><b>Collaborators link</b>
+    <div class="srow"><div class="l"><span>People who open the editor link</span></div><select class="sel" aria-label="Collaborators link access"><option>Restricted: only members</option><option>Signed-in users can view</option></select></div>`,
+    `<button class="btn btn-tertiary" data-act="copy-link" data-v="https://forms.example.org/forms/${f.id}/edit">${I("link","sm")}Copy collaborators link</button><button class="btn btn-primary" data-act="close">Done</button>`);
+}
+function showHistory(){
+  const f=F();
+  modal("Version history",f.versions.length?[...f.versions].reverse().map((v,i)=>`<div class="member"><span class="avatar" style="background:${i?"var(--fg3)":"var(--brand)"}">v${v.n}</span><div class="who"><b>${esc(v.note)}</b><span>${fmtDate(v.at)} · ${esc(v.by)}${i===0?" · current":""}</span></div>${i?`<button class="btn btn-tertiary sm" data-act="p2" data-what="Restoring versions">Restore as draft</button>`:""}</div>`).join(""):`<p class="meta">Nothing published yet. Each time you publish, a version is saved here.</p>`,
+    `<button class="btn btn-primary" data-act="close">Close</button>`,"sm");
+}
+function showShortcuts(){
+  modal("Keyboard shortcuts",`<div class="sc">${[["Add a question","Alt + Enter"],["Duplicate the question","Ctrl + D"],["Move the question","Alt + ↑ / ↓"],["Undo / redo","Ctrl + Z / Ctrl + Shift + Z"],["Next option (in an option)","Enter"],["Show this list","?"]].map(([l,k])=>`<span>${l}</span><span>${k.split(" ").map(p=>p==="+"||p==="/"?p:`<span class="kbd">${p}</span>`).join(" ")}</span>`).join("")}</div>`,`<button class="btn btn-primary" data-act="close">Close</button>`,"sm");
+}
+function showNotif(anchor){
+  const f=F(); const r=(v,l,h,p2)=>`<label class="radio"><input type="radio" name="nm" ${f.notif===v?"checked":""} data-act="set-notif" data-v="${v}" ${p2?"disabled":""}><span>${l}${p2?' <span class="p2">v0.2</span>':""}<small>${h}</small></span></label>`;
+  menu(anchor,`<div class="pop"><b>Email me about new responses</b>${r("each","For every response","Bursts are grouped: 20+ responses in 10 minutes send one email.")}${r("digest","Daily digest","One email each morning.",true)}${r("off","Off","")}
+    <label class="sw" style="justify-content:space-between">Include answers in emails<input type="checkbox" data-act="notif-ans" ${f.notifAnswers!==false?"checked":""}></label>
+    <hr class="sep"><div class="mh" style="padding:0">Recent emails (prototype)</div>${S.emails.slice(0,3).map(m=>`<div class="mail"><b>${esc(m.subj)}</b><span class="meta">To you · ${ago(m.at)}</span></div>`).join("")}</div>`);
+}
+function showConsent(){
+  modal("Allow Forms to use your Drive",`<div class="consent-box"><div class="apps"><div class="app">${LOGO.replace("<svg","<svg width='30' height='30'")}</div>${I("sync_alt")}<div class="app" style="color:var(--brand-text)">${I("folder")}</div></div>
+    <p style="margin:0">Forms will be able to <b>create and update files in your Drive</b>, even when you're not signed in. It's used only for the response spreadsheets you link.</p>
+    <ul><li>You can disconnect at any time from your account settings.</li><li>Prototype: in the real app this step happens on your identity provider's consent page.</li></ul></div>`,
+    `<button class="btn btn-tertiary" data-act="close">Cancel</button><button class="btn btn-primary" data-act="consent-allow">Allow</button>`,"sm");
+}
+function showCreateSheet(){
+  const f=F();
+  modal("Create a spreadsheet in Drive",`<label><b style="display:block;margin-bottom:6px">File name</b><input class="tx" value="${esc(f.title)} (responses)" aria-label="File name"></label>
+    <label><b style="display:block;margin-bottom:6px">Destination</b><select class="sel" id="dest" style="width:100%"><option>My files › Forms</option><option>My files</option><option>Shared spaces › Communication</option></select></label>
+    <fieldset style="border:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px"><legend style="font-weight:600;margin-bottom:6px">Format</legend>
+      <label class="radio"><input type="radio" name="fmt" value="xlsx" checked><span>Excel (.xlsx)<small>Best preview in Drive</small></span></label>
+      <label class="radio"><input type="radio" name="fmt" value="ods"><span>OpenDocument (.ods)<small>Open standard</small></span></label></fieldset>
+    <div class="alert info">${I("info","sm")}<p>Forms rewrites the <b>Responses</b> sheet after each new response. Edits you make to that sheet will be overwritten.</p></div>`,
+    `<button class="btn btn-tertiary" data-act="close">Cancel</button><button class="btn btn-primary" data-act="sheet-create">Create spreadsheet</button>`);
+}
+
+/* ============ theme ============ */
+function isDark(){const t=document.documentElement.dataset.theme;if(t)return t==="dark";return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("forms-proto-theme",t)}catch(e){}}
+function themeBtn(){const d=isDark();return `<button class="icon-btn" data-act="theme" aria-label="${d?"Switch to light mode":"Switch to dark mode"}" title="${d?"Light mode":"Dark mode"}">${I(d?"light_mode":"dark_mode")}</button>`}
+try{const t=localStorage.getItem("forms-proto-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+
+/* ============ boot ============ */
+function fromHash(){const h=(location.hash||"").slice(1);const ok=["forms","editor","responses","form-settings","respond","done"];
+  if(ok.includes(h)&&h!=="done"){S.view=h;if(h==="editor"&&!S.activeQ)S.activeQ=null}else S.view="forms";render()}
+window.addEventListener("hashchange",fromHash);
+setInterval(()=>{if(S.view==="responses"&&F()?.sheet?.status==="synced"&&!ov().innerHTML){const el=document.querySelector(".drive .txt span");if(el)render()}},60000);
+S.activeQ=S.forms[0].questions[2].id;
+fromHash();
+</script>

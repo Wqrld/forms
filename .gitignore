@@ -1,0 +1,31 @@
+# OS / editors
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Local data & env (docker compose volumes, local overrides)
+data/
+env.d/development/*.local
+.env*.local
+
+# Helm
+src/helm/**/charts/
+src/helm/**/*.tgz
+
+# Claude Code local settings
+.claude/settings.local.json
