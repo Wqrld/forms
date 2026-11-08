@@ -109,7 +109,9 @@ TanStack Query 5, react-hook-form, i18next, react-toastify via ui-kit toasts, po
   once in `globals.scss`; one `CunninghamProvider`.
 - Add `@dnd-kit/sortable` (explicitly declared — Drive relies on transitive deps, we won't).
 - Theme: `apps/forms/cunningham.ts` deep-merges `cunninghamConfig` with Forms component tokens
-  (logo, favicon, gaufre). Themes `dsfr-light` (default), `anct-light`, `dsfr-dark`.
+  (logo, favicon, gaufre). Themes: **`default`** (La Suite theme, Hanken Grotesk — shipped default) and `dark`; `dsfr-*`/`anct-*` only when an
+  operator sets `FRONTEND_THEME` (French State deployments; DSFR + Marianne are reserved for State services).
+  Unlike Drive, the fallback when `FRONTEND_THEME` is unset is `default`, not `dsfr-light`.
 - Feature folders (`src/features/…`): `api`, `auth`, `config`, `layouts`, `forms-explorer`,
   `editor`, `questions` (type registry), `respond`, `responses`, `share`, `drive`, `notifications`,
   `i18n`, `analytics`, `ui`.

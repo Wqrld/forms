@@ -2,46 +2,46 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 <style>
 /* Layout: La Suite app shell (header + left panel + content + right panel), cloned from Drive; the editor
-   follows Docs (document page + outline). Tokens: ui-components "dsfr-light" / "dsfr-dark" contextual tokens.
-   Font: Marianne is reserved for French State services, so this third-party prototype uses Inter,
-   the next font in La Suite's own font stack. State deployments would get Marianne from the DSFR theme. */
+   follows Docs (document page + outline). Tokens: ui-components "default" / "dark" themes — La Suite's own
+   theme, usable by any operator. (The "dsfr-*" / "anct-*" themes and the Marianne font are reserved for
+   French State services; State deployments select them at runtime with FRONTEND_THEME.) */
 :root{
-  --font:"Marianne",Inter,"Roboto Flex",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --bg:#FFFFFF; --surface2:#F8F8F9; --surface3:#F0F0F3; --hover:rgba(27,27,35,.05);
-  --border:#DFE2EA; --border-strong:#C1C7D3;
-  --fg:#222631; --fg2:#555E74; --fg3:#626A80;
-  --brand:#3E5DE7; --brand-hover:#2845C1; --brand-press:#223E9E; --on-brand:#EDF0FF;
-  --brand-tint:#EDF0FF; --brand-tint2:#DAE2FF; --brand-text:#223E9E; --selected:rgba(27,27,35,.05);
-  --success:#2B695A; --success-tint:#DEF7E6; --warning:#984800; --warning-tint:#FFEEDF;
-  --error:#BD0F23; --error-tint:#FFEDEB; --info:#265EAA; --info-tint:#E7F2FF;
-  --logo1:#2845C1; --logo2:#C83F49; --backdrop:rgba(24,27,36,.45);
-  --shadow:0 1px 2px rgba(24,27,36,.06),0 4px 12px rgba(24,27,36,.08);
+  --font:"Hanken Grotesk",Inter,"Roboto Flex",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#FFFFFF; --surface2:#F8F8F9; --surface3:#F0F0F3; --hover:rgba(27,27,35,.05); --selected:rgba(27,27,35,.05);
+  --border:#E2E2EA; --border-strong:#C5C6D5;
+  --fg:#25252F; --fg2:#5D5D70; --fg3:#69697D;
+  --brand:#5E5CD0; --brand-hover:#4844AD; --brand-press:#3E3B98; --on-brand:#EEF1FA;
+  --brand-tint:#EEF1FA; --brand-tint2:#DDE2F5; --brand-text:#3E3B98;
+  --success:#016D31; --success-tint:#E8F1EA; --warning:#AD3300; --warning-tint:#F8F0E9;
+  --error:#C00100; --error-tint:#F9EFEC; --info:#005BC0; --info-tint:#EAF2F9;
+  --logo1:#4844AD; --logo2:#4844AD; --backdrop:rgba(27,27,35,.45);
+  --shadow:0 1px 2px rgba(27,27,35,.06),0 4px 12px rgba(27,27,35,.08);
   --radius:4px; --radius-lg:4px; --radius-modal:8px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#222631; --surface2:#181B24; --surface3:#2B303D; --hover:rgba(248,248,249,.05); --selected:rgba(248,248,249,.08);
-  --border:#363B4C; --border-strong:#4A5267;
-  --fg:#EEF0F4; --fg2:#B2B9C7; --fg3:#8891A4;
-  --brand:#3E5DE7; --brand-hover:#2845C1; --brand-press:#223E9E; --on-brand:#EDF0FF;
-  --brand-tint:#1B2E5F; --brand-tint2:#1F367D; --brand-text:#A2B6FF;
-  --success:#85C6A7; --success-tint:#1B2826; --warning:#F3A35B; --warning-tint:#3A2410;
-  --error:#FF8A84; --error-tint:#3D1518; --info:#8DB7F0; --info-tint:#15243A;
-  --logo1:#95ABFF; --logo2:#E78087; --backdrop:rgba(0,0,0,.6);
+  --bg:#25252F; --surface2:#1B1B23; --surface3:#2F303D; --hover:rgba(248,248,249,.05); --selected:rgba(248,248,249,.08);
+  --border:#3A3A4C; --border-strong:#5D5D70;
+  --fg:#F0F0F3; --fg2:#C5C6D5; --fg3:#9C9CB2;
+  --brand:#5E5CD0; --brand-hover:#4844AD; --brand-press:#3E3B98; --on-brand:#EEF1FA;
+  --brand-tint:#36347D; --brand-tint2:#3E3B98; --brand-text:#A0A5F6;
+  --success:#8FD1A6; --success-tint:#0D4511; --warning:#F3A35B; --warning-tint:#58201A;
+  --error:#FF8A84; --error-tint:#58201A; --info:#9DC3F5; --info-tint:#163878;
+  --logo1:#BEC5F0; --logo2:#BEC5F0; --backdrop:rgba(0,0,0,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.4); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#222631; --surface2:#181B24; --surface3:#2B303D; --hover:rgba(248,248,249,.05); --selected:rgba(248,248,249,.08);
-  --border:#363B4C; --border-strong:#4A5267;
-  --fg:#EEF0F4; --fg2:#B2B9C7; --fg3:#8891A4;
-  --brand:#3E5DE7; --brand-hover:#2845C1; --brand-press:#223E9E; --on-brand:#EDF0FF;
-  --brand-tint:#1B2E5F; --brand-tint2:#1F367D; --brand-text:#A2B6FF;
-  --success:#85C6A7; --success-tint:#1B2826; --warning:#F3A35B; --warning-tint:#3A2410;
-  --error:#FF8A84; --error-tint:#3D1518; --info:#8DB7F0; --info-tint:#15243A;
-  --logo1:#95ABFF; --logo2:#E78087; --backdrop:rgba(0,0,0,.6);
+  --bg:#25252F; --surface2:#1B1B23; --surface3:#2F303D; --hover:rgba(248,248,249,.05); --selected:rgba(248,248,249,.08);
+  --border:#3A3A4C; --border-strong:#5D5D70;
+  --fg:#F0F0F3; --fg2:#C5C6D5; --fg3:#9C9CB2;
+  --brand:#5E5CD0; --brand-hover:#4844AD; --brand-press:#3E3B98; --on-brand:#EEF1FA;
+  --brand-tint:#36347D; --brand-tint2:#3E3B98; --brand-text:#A0A5F6;
+  --success:#8FD1A6; --success-tint:#0D4511; --warning:#F3A35B; --warning-tint:#58201A;
+  --error:#FF8A84; --error-tint:#58201A; --info:#9DC3F5; --info-tint:#163878;
+  --logo1:#BEC5F0; --logo2:#BEC5F0; --backdrop:rgba(0,0,0,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.4); color-scheme:dark;
 }
 html,body{height:100%}
@@ -470,7 +470,7 @@ textarea.doc-title{resize:none;overflow:hidden;line-height:1.2;font-family:inher
 
 <script>
 /* ============ data ============ */
-const ACCENTS = {brand:"#3E5DE7",green:"#2B8A62",purple:"#7B4FD6",orange:"#C2610C",pink:"#C2407A",gray:"#5D6577"};
+const ACCENTS = {brand:"#5E5CD0",green:"#2B8A62",purple:"#7B4FD6",orange:"#C2610C",pink:"#C2407A",gray:"#5D6577"};
 const TYPES = [
   ["short_text","short_text","Short answer"],["long_text","notes","Paragraph"],
   ["single_choice","radio_button_checked","Multiple choice"],["multiple_choice","check_box","Checkboxes"],
@@ -606,7 +606,7 @@ function statusBadge(f){
   if(!f.settings.accepting) return `<span class="badge b-neutral">Closed</span>`;
   return `<span class="badge b-success">Accepting responses</span>`;
 }
-function avatar(name,i){const cols=["#3E5DE7","#2B8A62","#C2610C","#7B4FD6","#C2407A"];const ini=name.split(" ").map(s=>s[0]).join("").slice(0,2).toUpperCase();return `<span class="avatar" style="background:${cols[i%cols.length]}">${esc(ini)}</span>`}
+function avatar(name,i){const cols=["#5E5CD0","#2B8A62","#C2610C","#7B4FD6","#C2407A"];const ini=name.split(" ").map(s=>s[0]).join("").slice(0,2).toUpperCase();return `<span class="avatar" style="background:${cols[i%cols.length]}">${esc(ini)}</span>`}
 
 /* ============ header ============ */
 function header(){

@@ -10,7 +10,9 @@ resizable right panel). The respondent page uses a deliberately minimal layout.
 - Logo: same construction as Drive's (icon + wordmark + `α` badge while alpha), icon = a
   form/checklist glyph in the theme's logo colors (`logo-1/2-light`), provided as theme tokens
   `logo.src`, `logo-icon.src`, `favicon.src` in `apps/forms/cunningham.ts`.
-- Themes: `dsfr-light` (default), `anct-light`, `dsfr-dark` — inherited from ui-components, no new
+- Themes: **`default` / `dark`** (La Suite's own theme — the shipped default, usable by any operator,
+  including commercial SaaS), plus `dsfr-light`/`dsfr-dark`/`anct-light` selectable at runtime with
+  `FRONTEND_THEME` for French State deployments only (DSFR terms) — inherited from ui-components, no new
   global tokens. All colors via `var(--c--contextuals--…)`; no hard-coded hex.
 - **No per-form accent colours or Google-style card stripes.** Forms look like every other La Suite
   page: flat white surfaces (`background.surface.secondary`), thin `border.surface.primary` borders,
@@ -242,7 +244,7 @@ Grouped cards with `Switch`/`RadioGroup`/`Select` rows, mirroring the order of 0
 ├──────────────────────────────────────────────────────────────────────────────────────────┤
 │                  white page, centred column max-width 720 px                             │
 │                                                                                          │
-│     Team lunch                                              (H1, 32px, Marianne bold)    │
+│     Team lunch                                              (H1, 32px, theme font, bold)    │
 │     Tell us when you're available.                          (15px, grey)                 │
 │     👤 Signed in as marie@… · Switch account                       * Required            │
 │     ────────────────────────────────────────────────────────────────────────             │
@@ -284,7 +286,7 @@ Grouped cards with `Switch`/`RadioGroup`/`Select` rows, mirroring the order of 0
   Not invited, Already responded (+ edit link if allowed), Not found.
 - **Confirmation** (`/f/[slug]/done`): confirmation message, "Submit another response" (if allowed),
   "Edit your response" (P2), and for signed-in users a discreet "Create your own form" link.
-- Performance budget: respond page JS < 150 KB gz; no PostHog; fonts from ui-components (Marianne).
+- Performance budget: respond page JS < 150 KB gz; no PostHog; fonts from ui-components (theme font: Hanken Grotesk in `default`, Marianne only in State themes).
 
 ## 7. Component mapping (ui-components 1.x)
 

@@ -31,8 +31,9 @@ milestone of `docs/plan/09-roadmap.md`**, following the design docs.
 ## Non-negotiable decisions (don't re-litigate without the user)
 - Stack and structure identical to Drive; **Kubernetes/Helm from Milestone 0** (doc 11).
 - **La Suite visual style**, not Google Forms: flat white surfaces, thin borders, 4px radius,
-  Marianne only via the DSFR theme in State deployments (never embedded in this repo or demos —
-  it's reserved for State services; demos use Inter), neutral grey selection, brand blue only for primary actions; **no per-form colour
+  the ui-kit **`default` theme** (La Suite's own theme, Hanken Grotesk, brand `#5E5CD0`) as the
+  shipped default; DSFR/ANCT themes and Marianne are reserved for French State services and only
+  selected at runtime via `FRONTEND_THEME` — never embedded or used in this repo's demos, neutral grey selection, brand blue only for primary actions; **no per-form colour
   themes**. Editor = Docs-like page with blocks + hover gutter (+ / drag) and a right properties
   panel. Editor previews use the respondent type scale (16px questions, 14px answers).
 - Draft + **Publish** creating immutable `FormVersion` snapshots; answers keyed by stable
