@@ -1,0 +1,16 @@
+.forms__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c--contextuals--content--logo1);
+  font-family: var(--c--globals--font--families--accent);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+
+  &__icon {
+    width: 30px;
+    height: 30px;
+  }
+}

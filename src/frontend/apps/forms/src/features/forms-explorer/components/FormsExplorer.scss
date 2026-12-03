@@ -1,0 +1,37 @@
+.forms__explorer {
+  padding: 24px 16px;
+
+  &__title {
+    margin: 0 0 16px;
+    color: var(--c--contextuals--content--semantic--neutral--primary);
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  &__card {
+    background-color: var(--c--contextuals--background--surface--primary);
+    border: 1px solid var(--c--contextuals--border--surface--primary);
+    border-radius: 4px;
+  }
+}
+
+.forms__explorer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--c--contextuals--content--semantic--neutral--secondary);
+  font-size: 14px;
+  text-align: center;
+
+  .material-icons {
+    font-size: 48px;
+    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+  }
+
+  strong {
+    color: var(--c--contextuals--content--semantic--neutral--primary);
+    font-size: 16px;
+  }
+}

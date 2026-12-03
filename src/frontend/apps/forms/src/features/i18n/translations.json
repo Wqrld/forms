@@ -1,0 +1,116 @@
+{
+  "en": {
+    "translation": {
+      "app_title": "Forms",
+      "app_description": "Create forms, collect responses and analyse the results.",
+      "login": "Log in",
+      "logout": "Log out",
+      "api": {
+        "error": {
+          "unexpected": "An unexpected error occurred."
+        }
+      },
+      "home": {
+        "title": "Collect answers, simply",
+        "subtitle": "Build a form in minutes, share a link and follow the responses as they come in.",
+        "main_button": "Log in",
+        "more": "Learn more"
+      },
+      "explorer": {
+        "my_forms": "My forms",
+        "empty": {
+          "title": "Nothing here yet",
+          "description": "Forms you create or that are shared with you will appear here."
+        }
+      },
+      "401": {
+        "title": "You need to be logged in to access this page.",
+        "button": "Log in"
+      },
+      "403": {
+        "title": "You don't have the necessary permissions to access this page.",
+        "button": "Home"
+      },
+      "404": {
+        "title": "This page doesn't exist.",
+        "button": "Home"
+      }
+    }
+  },
+  "fr": {
+    "translation": {
+      "app_title": "Forms",
+      "app_description": "Créez des formulaires, collectez des réponses et analysez les résultats.",
+      "login": "Se connecter",
+      "logout": "Se déconnecter",
+      "api": {
+        "error": {
+          "unexpected": "Une erreur inattendue s'est produite."
+        }
+      },
+      "home": {
+        "title": "Collectez des réponses, simplement",
+        "subtitle": "Créez un formulaire en quelques minutes, partagez un lien et suivez les réponses au fil de l'eau.",
+        "main_button": "Se connecter",
+        "more": "En savoir plus"
+      },
+      "explorer": {
+        "my_forms": "Mes formulaires",
+        "empty": {
+          "title": "Rien pour l'instant",
+          "description": "Les formulaires que vous créez ou qui sont partagés avec vous apparaîtront ici."
+        }
+      },
+      "401": {
+        "title": "Vous devez être connecté pour accéder à cette page.",
+        "button": "Se connecter"
+      },
+      "403": {
+        "title": "Vous n'avez pas les droits nécessaires pour accéder à cette page.",
+        "button": "Accueil"
+      },
+      "404": {
+        "title": "Cette page n'existe pas.",
+        "button": "Accueil"
+      }
+    }
+  },
+  "nl": {
+    "translation": {
+      "app_title": "Forms",
+      "app_description": "Maak formulieren, verzamel antwoorden en analyseer de resultaten.",
+      "login": "Inloggen",
+      "logout": "Uitloggen",
+      "api": {
+        "error": {
+          "unexpected": "Er is een onverwachte fout opgetreden."
+        }
+      },
+      "home": {
+        "title": "Antwoorden verzamelen, eenvoudig",
+        "subtitle": "Maak in een paar minuten een formulier, deel een link en volg de antwoorden zodra ze binnenkomen.",
+        "main_button": "Inloggen",
+        "more": "Meer informatie"
+      },
+      "explorer": {
+        "my_forms": "Mijn formulieren",
+        "empty": {
+          "title": "Nog niets hier",
+          "description": "Formulieren die je maakt of die met je zijn gedeeld, verschijnen hier."
+        }
+      },
+      "401": {
+        "title": "Je moet ingelogd zijn om deze pagina te bekijken.",
+        "button": "Inloggen"
+      },
+      "403": {
+        "title": "Je hebt niet de benodigde rechten om deze pagina te bekijken.",
+        "button": "Home"
+      },
+      "404": {
+        "title": "Deze pagina bestaat niet.",
+        "button": "Home"
+      }
+    }
+  }
+}

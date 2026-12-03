@@ -1,0 +1,27 @@
+@use "@gouvfr-lasuite/ui-components/style";
+@use "@gouvfr-lasuite/ui-components/fonts/material-icons";
+// Font of the La Suite themes (default, dark).
+@use "@fontsource-variable/hanken-grotesk";
+// Only rendered by the DSFR/ANCT themes, selected through FRONTEND_THEME.
+@use "@gouvfr-lasuite/ui-components/fonts/marianne";
+@use "./cunningham-tokens.css";
+@use "./../features/layouts/components/header/Header.scss";
+@use "./../features/layouts/components/explorer/ExplorerLayout.scss";
+@use "./../features/layouts/components/left-panel/LeftPanelMobile.scss";
+@use "./../features/forms-explorer/components/FormsExplorer.scss";
+@use "./../features/ui/components/generic-disclaimer/GenericDisclaimer.scss";
+@use "./../features/ui/components/logo/Logo.scss";
+@use "./../features/ui/components/spinner/SpinnerPage.scss";
+@use "./../pages/index.scss";
+
+:root {
+  --header-height: 52px;
+}
+
+body {
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}

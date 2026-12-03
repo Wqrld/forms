@@ -1,0 +1,11 @@
+.forms__left-panel-mobile {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 8px 10px;
+  border-top: 1px solid var(--c--contextuals--border--surface--primary);
+}

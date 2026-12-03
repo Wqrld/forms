@@ -1,0 +1,36 @@
+.forms__explorer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    color: var(--c--contextuals--content--semantic--neutral--primary);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    .material-icons {
+      font-size: 20px;
+      color: var(--c--contextuals--content--semantic--neutral--secondary);
+    }
+
+    &:hover {
+      background-color: var(
+        --c--contextuals--background--semantic--neutral--tertiary
+      );
+    }
+
+    &--active,
+    &--active:hover {
+      background-color: var(
+        --c--contextuals--background--semantic--neutral--secondary
+      );
+    }
+  }
+}

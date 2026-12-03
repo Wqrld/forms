@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    * { color: #4844AD; }
+    @media (prefers-color-scheme: dark) { * { color: #BEC5F0; } }
+  </style>
+  <rect x="5" y="3" width="22" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <rect x="11" y="1" width="10" height="5" rx="1.5" fill="currentColor"/>
+  <circle cx="11" cy="14" r="2" fill="currentColor"/>
+  <rect x="15" y="13" width="8" height="2.2" rx="1.1" fill="currentColor"/>
+  <circle cx="11" cy="21" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <rect x="15" y="20" width="8" height="2.2" rx="1.1" fill="currentColor"/>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "name": "main",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0 <25.0.0",
+    "yarn": "1.22.22"
+  },
+  "scripts": {
+    "dev": "yarn workspace forms run dev",
+    "build": "yarn workspace forms run build",
+    "lint": "yarn workspace forms run lint",
+    "test": "yarn workspace forms run test",
+    "build-theme": "yarn workspace forms build-theme"
+  },
+  "packageManager": "yarn@1.22.22"
+}
