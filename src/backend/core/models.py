@@ -2,6 +2,8 @@
 Declare and configure the models for the forms core application
 """
 
+# pylint: disable=too-many-lines
+
 import secrets
 import uuid
 from datetime import timedelta
@@ -258,6 +260,11 @@ def generate_slug():
     return secrets.token_urlsafe(9)
 
 
+def get_trashbin_cutoff():
+    """Oldest `deleted_at` of a trashed form that can still be restored."""
+    return timezone.now() - timedelta(days=settings.TRASHBIN_CUTOFF_DAYS)
+
+
 def default_title():
     """Title of a new form, translated in the language of the request."""
     return str(_("Untitled form"))
@@ -328,8 +335,18 @@ class AnnotateUserRoleQuerySetMixin:
 class FormQuerySet(AnnotateUserRoleQuerySetMixin, models.QuerySet):
     """Custom queryset for Form model."""
 
+    def annotate_is_favorite(self, user):
+        """Annotate the queryset with the favorite status for the current user."""
+        if user.is_authenticated:
+            return self.annotate(
+                is_favorite=models.Exists(
+                    FormFavorite.objects.filter(form_id=models.OuterRef("pk"), user=user)
+                )
+            )
+        return self.annotate(is_favorite=models.Value(False))
 
-class Form(BaseModel):
+
+class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
     """A form: the editable draft (title, questions, settings) and its sharing configuration."""
 
     title = models.CharField(_("title"), max_length=255, default=default_title)
@@ -472,6 +489,65 @@ class Form(BaseModel):
             models.Q(user=user) | models.Q(team__in=user.teams), form=self
         ).exists()
 
+    # Trash
+
+    def soft_delete(self):
+        """Move the form to the trash."""
+        self.deleted_at = timezone.now()
+        self.save(update_fields=["deleted_at", "updated_at"])
+
+    def restore(self):
+        """Take the form out of the trash, as long as it is not past the retention period."""
+        if self.deleted_at is None:
+            raise ValidationError(_("This form is not deleted."), code="form_restore_not_deleted")
+        if self.deleted_at < get_trashbin_cutoff():
+            raise ValidationError(
+                _("This form was permanently deleted and cannot be restored."),
+                code="form_restore_hard_deleted",
+            )
+        self.deleted_at = None
+        self.save(update_fields=["deleted_at", "updated_at"])
+
+    def hard_delete(self):
+        """Mark a trashed form as permanently deleted (hidden for good, purged later)."""
+        if self.deleted_at is None:
+            raise ValidationError(
+                _("Only a deleted form can be permanently deleted."),
+                code="form_hard_delete_not_deleted",
+            )
+        self.hard_deleted_at = timezone.now()
+        self.save(update_fields=["hard_deleted_at", "updated_at"])
+
+    # Duplication
+
+    @transaction.atomic
+    def duplicate(self, user):
+        """Copy the draft (settings and questions, never accesses nor responses) for `user`."""
+        title = str(_("Copy of %(title)s") % {"title": self.title})[:255]
+        copy = Form.objects.create(
+            title=title,
+            description=self.description,
+            creator=user,
+            response_reach=self.response_reach,
+            settings=self.settings,
+            duplicated_from=self,
+        )
+        FormAccess.objects.create(form=copy, user=user, role=RoleChoices.OWNER)
+        Question.objects.bulk_create(
+            Question(
+                form=copy,
+                position=question.position,
+                type=question.type,
+                title=question.title,
+                description=question.description,
+                required=question.required,
+                config=question.config,
+                validation=question.validation,
+            )
+            for question in self.questions.all()
+        )
+        return copy
+
     # Draft & publication
 
     def mark_draft_changed(self):
@@ -480,6 +556,14 @@ class Form(BaseModel):
             draft_revision=models.F("draft_revision") + 1, has_unpublished_changes=True
         )
         self.refresh_from_db(fields=["draft_revision", "has_unpublished_changes"])
+
+    def set_question_order(self, question_ids):
+        """Rewrite the positions of the draft questions in the given order (no revision bump)."""
+        questions = list(self.questions.filter(pk__in=question_ids))
+        rank = {pk: position for position, pk in enumerate(question_ids)}
+        for question in questions:
+            question.position = rank[question.pk]
+        Question.objects.bulk_update(questions, ["position"])
 
     def build_schema(self):
         """Serialise the draft: what a FormVersion freezes."""

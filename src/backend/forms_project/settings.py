@@ -384,6 +384,12 @@ class Base(Configuration):
     )
 
     # Forms
+    MAX_PAGE_SIZE = values.PositiveIntegerValue(
+        200, environ_name="MAX_PAGE_SIZE", environ_prefix=None
+    )
+    TRASHBIN_CUTOFF_DAYS = values.PositiveIntegerValue(
+        30, environ_name="TRASHBIN_CUTOFF_DAYS", environ_prefix=None
+    )
     FORMS_MAX_QUESTIONS = values.PositiveIntegerValue(
         300, environ_name="FORMS_MAX_QUESTIONS", environ_prefix=None
     )

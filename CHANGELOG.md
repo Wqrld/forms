@@ -17,3 +17,4 @@ and this project adheres to
 - ✨(mail) add mjml pipeline with a base layout template
 - ✨(frontend) bootstrap next.js app with auth, config, i18n and app shell
 - ✨(backend) add forms, questions, versions and responses models
+- ✨(backend) add forms and questions authoring api

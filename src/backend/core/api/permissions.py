@@ -1,6 +1,14 @@
 """Permission handlers for the forms core app."""
 
+from django.http import Http404
+
+from lasuite.drf.models.choices import RoleChoices
 from rest_framework import permissions
+
+from core.models import get_trashbin_cutoff
+
+# Actions that are authorised by the ability of another action.
+ACTION_TO_ABILITY = {"discard_changes": "update"}
 
 
 class IsAuthenticated(permissions.BasePermission):
@@ -22,3 +30,39 @@ class IsSelf(IsAuthenticated):
     def has_object_permission(self, request, view, obj):
         """Write permissions are only allowed to the user itself."""
         return obj == request.user
+
+
+def check_form_visible(form, user):
+    """
+    Raise a 404 on a trashed form, unless its owner is asking and the trashbin cutoff
+    is not past: nobody else knows it exists.
+    """
+    if form.deleted_at and (
+        form.deleted_at < get_trashbin_cutoff() or form.get_role(user) != RoleChoices.OWNER
+    ):
+        raise Http404
+
+
+class FormPermission(IsAuthenticated):
+    """Permission class of the FormViewSet: the ability of the action on the form."""
+
+    def has_permission(self, request, view):
+        if view.action in ("create", "list", "trashbin"):
+            return super().has_permission(request, view)
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        """Check the ability matching the action on the form."""
+        check_form_visible(obj, request.user)
+        ability = ACTION_TO_ABILITY.get(view.action, view.action)
+        return obj.get_abilities(request.user).get(ability, False)
+
+
+class QuestionPermission(permissions.BasePermission):
+    """Permission class of the QuestionViewSet: reading or editing the parent form."""
+
+    def has_permission(self, request, view):
+        """Questions are readable by who can retrieve the form, editable by who can update it."""
+        check_form_visible(view.form, request.user)
+        ability = "retrieve" if request.method in permissions.SAFE_METHODS else "update"
+        return view.form.get_abilities(request.user).get(ability, False)
