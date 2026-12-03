@@ -2,7 +2,8 @@
 
 from datetime import timedelta
 
-from django.db.models import TextChoices
+from django.db.models import Q, TextChoices, TextField
+from django.db.models.functions import Cast
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -54,3 +55,23 @@ class FormFilter(django_filters.FilterSet):
         if value == ScopeChoices.FAVORITES:
             return queryset.filter(is_favorite=True)
         return queryset.filter(updated_at__gte=timezone.now() - timedelta(days=RECENT_DAYS))
+
+
+class ResponseFilter(django_filters.FilterSet):
+    """Filter and order the responses of a form."""
+
+    submitted_after = django_filters.IsoDateTimeFilter(field_name="submitted_at", lookup_expr="gte")
+    q = django_filters.CharFilter(method="filter_q", label=_("Search"))
+    ordering = django_filters.OrderingFilter(
+        fields=(("submitted_at", "submitted_at"), ("number", "number"))
+    )
+
+    class Meta:
+        model = models.Response
+        fields = []
+
+    def filter_q(self, queryset, name, value):  # pylint: disable=unused-argument
+        """Search the email of the respondent and the text of the answers."""
+        return queryset.annotate(answers_text=Cast("answers", TextField())).filter(
+            Q(respondent_email__icontains=value) | Q(answers_text__icontains=value)
+        )

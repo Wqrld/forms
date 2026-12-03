@@ -66,3 +66,21 @@ class QuestionPermission(permissions.BasePermission):
         check_form_visible(view.form, request.user)
         ability = "retrieve" if request.method in permissions.SAFE_METHODS else "update"
         return view.form.get_abilities(request.user).get(ability, False)
+
+
+class ResponsePermission(permissions.BasePermission):
+    """Permission class of the responses and exports of a form: explicit access only."""
+
+    ABILITIES = {
+        "list": "responses_list",
+        "retrieve": "responses_list",
+        "summary": "responses_list",
+        "destroy": "responses_delete",
+        "create": "responses_export",
+    }
+
+    def has_permission(self, request, view):
+        """Check the ability matching the action on the parent form."""
+        check_form_visible(view.form, request.user)
+        ability = self.ABILITIES.get(view.action)
+        return view.form.get_abilities(request.user).get(ability, False)

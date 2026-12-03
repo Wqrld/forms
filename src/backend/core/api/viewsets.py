@@ -6,19 +6,32 @@ import logging
 from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
+from django.db.models import F, Max
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django.utils.cache import patch_cache_control
 from django.utils.functional import cached_property
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 import rest_framework as drf
+from django_filters.rest_framework import DjangoFilterBackend
+from lasuite.drf.throttling import MonitoredScopedRateThrottle
 from rest_framework import viewsets
+from rest_framework.exceptions import ErrorDetail
 from rest_framework.permissions import AllowAny
 
-from core import models
+from core import exports, models, responses
+from core.questions import AnswersValidationError, clean_answers
 
 from . import filters, permissions, serializers
-from .utils import check_draft_revision
+from .utils import (
+    RESPOND_ERRORS,
+    VersionOutdated,
+    check_draft_revision,
+    get_respond_blocker,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -201,7 +214,19 @@ class FormViewSet(
         )
 
 
-class QuestionViewSet(viewsets.ModelViewSet):
+class FormChildMixin:
+    """Mixin of the viewsets nested under `/forms/{form_id}/`."""
+
+    @cached_property
+    def form(self):
+        """The parent form, annotated with the roles of the current user."""
+        queryset = models.Form.objects.filter(hard_deleted_at__isnull=True)
+        return get_object_or_404(
+            queryset.annotate_user_roles(self.request.user), pk=self.kwargs["form_id"]
+        )
+
+
+class QuestionViewSet(FormChildMixin, viewsets.ModelViewSet):
     """
     Questions of the draft of a form, nested under `/forms/{form_id}/`.
 
@@ -213,14 +238,6 @@ class QuestionViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.QuestionPermission]
     serializer_class = serializers.QuestionSerializer
     create_serializer_class = serializers.QuestionCreateSerializer
-
-    @cached_property
-    def form(self):
-        """The parent form, annotated with the roles of the current user."""
-        queryset = models.Form.objects.filter(hard_deleted_at__isnull=True)
-        return get_object_or_404(
-            queryset.annotate_user_roles(self.request.user), pk=self.kwargs["form_id"]
-        )
 
     def get_queryset(self):
         """Questions of the parent form."""
@@ -328,6 +345,207 @@ class QuestionViewSet(viewsets.ModelViewSet):
         self.form.set_question_order(order)
         self.form.mark_draft_changed()
         return self._revision_response()
+
+
+class ResponseViewSet(
+    FormChildMixin,
+    drf.mixins.ListModelMixin,
+    drf.mixins.RetrieveModelMixin,
+    drf.mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """
+    Responses of a form, nested under `/forms/{form_id}/`, for the users who have an access.
+
+    - List: `GET /responses/?page=&page_size=&ordering=&submitted_after=&q=`
+    - Summary: `GET /responses/summary/`, the aggregates of every question.
+    """
+
+    pagination_class = Pagination
+    permission_classes = [permissions.ResponsePermission]
+    serializer_class = serializers.ResponseSerializer
+    retrieve_serializer_class = serializers.ResponseDetailSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = filters.ResponseFilter
+
+    def get_queryset(self):
+        """Responses of the parent form."""
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no form
+            return models.Response.objects.none()
+        return self.form.responses.select_related("form_version")
+
+    def get_serializer_class(self):
+        """Use the serializer of the action, if any."""
+        serializer_class = getattr(self, f"{self.action}_serializer_class", None)
+        return serializer_class or super().get_serializer_class()
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        """Delete the response and update the counter of the form."""
+        instance.delete()
+        models.Form.objects.filter(pk=self.form.pk).update(
+            response_count=F("response_count") - 1, updated_at=timezone.now()
+        )
+
+    @drf.decorators.action(detail=False, methods=["get"])
+    def summary(self, request, *args, **kwargs):
+        """Aggregate the answers of every question of the form."""
+        return drf.response.Response(responses.summarize(self.form))
+
+
+class ExportViewSet(FormChildMixin, viewsets.GenericViewSet):
+    """Export of the responses of a form, nested under `/forms/{form_id}/`."""
+
+    pagination_class = None
+    permission_classes = [permissions.ResponsePermission]
+    serializer_class = serializers.ExportSerializer
+    throttle_classes = [MonitoredScopedRateThrottle]
+    throttle_scope = "export"
+
+    def create(self, request, *args, **kwargs):
+        """Download the responses in the requested format (`csv`, `xlsx` or `ods`)."""
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        export_format = serializer.validated_data["format"]
+        write, content_type = exports.FORMATS[export_format]
+        response = HttpResponse(write(self.form), content_type=content_type)
+        filename = f"{slugify(self.form.title) or 'responses'}.{export_format}"
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response
+
+
+class ResponseSubmitThrottle(MonitoredScopedRateThrottle):
+    """Limit the submissions per client IP."""
+
+
+class ResponseSubmitFormThrottle(MonitoredScopedRateThrottle):
+    """Limit the submissions per form, whoever the respondents are."""
+
+    scope_attr = "form_throttle_scope"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": view.kwargs["slug"]}
+
+
+class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    """
+    Respondent side of the forms, identified by their slug: no authoring data is exposed, and
+    only the current published version of a form that is not in the trash.
+
+    - Retrieve: `GET /public/forms/{slug}/`
+    - Submit: `POST /public/forms/{slug}/responses/`
+    """
+
+    lookup_field = "slug"
+    pagination_class = None
+    permission_classes = [AllowAny]
+    queryset = models.Form.objects.filter(
+        hard_deleted_at__isnull=True, deleted_at__isnull=True, current_version__isnull=False
+    ).select_related("current_version")
+    serializer_class = serializers.ResponseSubmitSerializer
+    # Throttles only apply to the submission, with the scopes set on its action.
+    throttle_classes = []
+    throttle_scope = None
+    form_throttle_scope = None
+
+    def retrieve(self, request, *args, **kwargs):
+        """The published schema and whether the user can respond. Unauthorised users only get
+        the title: the questions of a restricted form are not for everybody."""
+        form = self.get_object()
+        schema = form.current_version.schema
+        reason = get_respond_blocker(form, request.user)
+        content = {
+            "version": form.current_version.number,
+            "schema": {"title": schema["title"]}
+            if reason in ("login_required", "not_invited")
+            else schema,
+            "can_respond": reason is None,
+            "reason": reason,
+        }
+        if reason == "closed":
+            content["closed_message"] = form.settings.closed_message
+        if request.user.is_authenticated:
+            content["user_email"] = request.user.email
+        response = drf.response.Response(content)
+        patch_cache_control(response, private=True, max_age=0)
+        return response
+
+    @drf.decorators.action(
+        detail=True,
+        methods=["post"],
+        url_path="responses",
+        url_name="responses",
+        throttle_classes=[ResponseSubmitThrottle, ResponseSubmitFormThrottle],
+        throttle_scope="response_submit",
+        form_throttle_scope="response_submit_form",
+    )
+    def submit(self, request, *args, **kwargs):
+        """
+        Record the answers of a respondent, validated against the current version of the form.
+        If they were given for an older version and do not fit the current one: 409.
+        """
+        form = self.get_object()
+        blocker = get_respond_blocker(form, request.user)
+        if blocker:
+            raise RESPOND_ERRORS[blocker]()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        version = form.current_version
+        settings_ = version.schema["settings"]
+        # Bots fill the honeypot: pretend that it worked.
+        if not data.get("website"):
+            try:
+                answers = clean_answers(version.schema["questions"], data["answers"])
+            except AnswersValidationError as err:
+                if data["version"] != version.number:
+                    raise VersionOutdated() from err
+                raise drf.exceptions.ValidationError(
+                    {
+                        "answers": {
+                            question_id: [ErrorDetail(code, code=code)]
+                            for question_id, code in err.errors.items()
+                        }
+                    }
+                ) from err
+            email = self._get_email(settings_, data)
+            self._create_response(form, version, answers, email)
+        return drf.response.Response(
+            {"confirmation_message": settings_["confirmation_message"]},
+            status=drf.status.HTTP_201_CREATED,
+        )
+
+    def _get_email(self, settings_, data):
+        """The email stored with the response: the verified one of the user, or the typed one."""
+        if settings_["collect_email"] == "verified":
+            return self.request.user.email
+        if settings_["collect_email"] == "input":
+            if "respondent_email" not in data:
+                raise drf.exceptions.ValidationError(
+                    {"respondent_email": ErrorDetail(_("This field is required."), "required")}
+                )
+            return data["respondent_email"]
+        return None
+
+    @transaction.atomic
+    def _create_response(self, form, version, answers, email):
+        """Store the response with the next number of the form, and update its counters."""
+        models.Form.objects.select_for_update().get(pk=form.pk)
+        last = form.responses.aggregate(last=Max("number"))["last"] or 0
+        user = self.request.user
+        models.Response.objects.create(
+            form=form,
+            form_version=version,
+            respondent=user if user.is_authenticated else None,
+            respondent_email=email,
+            email_verified=version.schema["settings"]["collect_email"] == "verified",
+            answers=answers,
+            number=last + 1,
+        )
+        models.Form.objects.filter(pk=form.pk).update(
+            response_count=F("response_count") + 1, last_response_at=timezone.now()
+        )
 
 
 class ConfigView(drf.views.APIView):

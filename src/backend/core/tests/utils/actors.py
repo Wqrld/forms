@@ -31,6 +31,9 @@ CAN_UPDATE = {
 CAN_DUPLICATE = CAN_RETRIEVE - {"anonymous_link_reader", "anonymous_link_editor"}
 CAN_MANAGE = {"administrator", "owner"}
 CAN_OWN = {"owner"}
+# Responses hold personal data: only explicit accesses grant them, never the edit link.
+CAN_LIST_RESPONSES = {"reader", "editor", "administrator", "owner", "team_editor"}
+CAN_DELETE_RESPONSES = CAN_MANAGE
 
 
 def get_client(actor, form):

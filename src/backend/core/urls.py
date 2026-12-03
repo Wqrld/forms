@@ -12,10 +12,13 @@ from core.api import viewsets
 router = DefaultRouter()
 router.register("forms", viewsets.FormViewSet, basename="forms")
 router.register("users", viewsets.UserViewSet, basename="users")
+router.register("public/forms", viewsets.PublicFormViewSet, basename="public_forms")
 
 # - Routes nested under a form
 form_related_router = SimpleRouter()
 form_related_router.register("questions", viewsets.QuestionViewSet, basename="form_questions")
+form_related_router.register("responses", viewsets.ResponseViewSet, basename="form_responses")
+form_related_router.register("exports", viewsets.ExportViewSet, basename="form_exports")
 
 urlpatterns = [
     path(

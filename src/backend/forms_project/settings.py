@@ -303,6 +303,11 @@ class Base(Configuration):
                 environ_name="THROTTLE_RESPONSE_SUBMIT_FORM",
                 environ_prefix=None,
             ),
+            "export": values.Value(
+                default="10/hour",
+                environ_name="THROTTLE_EXPORT",
+                environ_prefix=None,
+            ),
         },
     }
 

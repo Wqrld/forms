@@ -1,13 +1,14 @@
 """Client serializers for the forms core app."""
 
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from pydantic import ValidationError as PydanticValidationError
 from rest_framework import serializers
 
-from core import models
+from core import exports, models
 from core.questions import get_question_type
 
 
@@ -188,3 +189,57 @@ class FormSerializer(FormListSerializer):
         if validated_data.keys() & {"title", "description", "settings"}:
             instance.mark_draft_changed()
         return instance
+
+
+class ResponseSerializer(serializers.ModelSerializer):
+    """Serialize a response as a row of the responses table."""
+
+    class Meta:
+        model = models.Response
+        fields = ["id", "number", "submitted_at", "respondent_email", "answers"]
+        read_only_fields = fields
+
+
+class ResponseDetailSerializer(ResponseSerializer):
+    """Serialize a response with the version of the form that it answered."""
+
+    version = serializers.IntegerField(source="form_version.number", read_only=True)
+    schema = serializers.JSONField(source="form_version.schema", read_only=True)
+
+    class Meta(ResponseSerializer.Meta):
+        fields = [*ResponseSerializer.Meta.fields, "version", "schema"]
+        read_only_fields = fields
+
+
+# pylint: disable=abstract-method
+class ExportSerializer(serializers.Serializer):
+    """The format of an export of the responses."""
+
+    format = serializers.ChoiceField(choices=list(exports.FORMATS))
+
+
+def has_nul(value):
+    """Whether a JSON value holds the NUL character, in a string, key or nested value."""
+    if isinstance(value, str):
+        return "\x00" in value
+    if isinstance(value, dict):
+        return any(has_nul(key) or has_nul(item) for key, item in value.items())
+    if isinstance(value, list):
+        return any(has_nul(item) for item in value)
+    return False
+
+
+# pylint: disable=abstract-method
+class ResponseSubmitSerializer(serializers.Serializer):
+    """A submission of a respondent. `website` is the honeypot: humans leave it empty."""
+
+    version = serializers.IntegerField(min_value=1)
+    answers = serializers.DictField()
+    respondent_email = serializers.EmailField(required=False)
+    website = serializers.CharField(required=False, allow_blank=True)
+
+    def validate_answers(self, answers):
+        """The database cannot store the NUL character."""
+        if has_nul(answers):
+            raise serializers.ValidationError(_("Invalid character."), code="invalid_character")
+        return answers
