@@ -336,6 +336,9 @@ class Base(Configuration):
     EMAIL_FROM = values.Value("from@example.com")
 
     AUTH_USER_MODEL = "core.User"
+    INVITATION_VALIDITY_DURATION = values.PositiveIntegerValue(
+        604800, environ_name="INVITATION_VALIDITY_DURATION", environ_prefix=None
+    )  # 7 days, in seconds
 
     # CORS
     CORS_ALLOW_CREDENTIALS = True

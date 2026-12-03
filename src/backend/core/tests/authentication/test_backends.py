@@ -529,7 +529,7 @@ def test_authentication_session_tokens(django_assert_num_queries, monkeypatch, r
         status=200,
     )
 
-    with django_assert_num_queries(5):
+    with django_assert_num_queries(6):
         user = klass.authenticate(
             request,
             code="test-code",

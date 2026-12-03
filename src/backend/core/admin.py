@@ -91,3 +91,59 @@ class UserAdmin(auth_admin.UserAdmin):
         "updated_at",
     )
     search_fields = ("id", "sub", "admin_email", "email", "full_name")
+
+
+class QuestionInline(admin.TabularInline):
+    """Inline for the draft questions of a form."""
+
+    model = models.Question
+    extra = 0
+    fields = ("position", "type", "title", "required")
+
+
+class FormAccessInline(admin.TabularInline):
+    """Inline for the accesses of a form."""
+
+    model = models.FormAccess
+    extra = 0
+    raw_id_fields = ("user",)
+
+
+@admin.register(models.Form)
+class FormAdmin(admin.ModelAdmin):
+    """Admin class for the Form model"""
+
+    list_display = ("title", "slug", "status", "creator", "response_count", "created_at")
+    list_filter = ("status", "response_reach")
+    search_fields = ("id", "title", "slug", "creator__email")
+    raw_id_fields = ("creator", "current_version", "duplicated_from")
+    readonly_fields = ("id", "slug", "draft_revision", "response_count", "created_at", "updated_at")
+    inlines = (QuestionInline, FormAccessInline)
+
+
+@admin.register(models.FormVersion)
+class FormVersionAdmin(admin.ModelAdmin):
+    """Admin class for the FormVersion model: versions are immutable, so read-only."""
+
+    list_display = ("form", "number", "schema_version", "published_by", "published_at")
+    search_fields = ("form__title", "form__id")
+    raw_id_fields = ("form", "published_by")
+    readonly_fields = ("form", "number", "schema_version", "schema", "published_by", "published_at")
+
+
+@admin.register(models.Response)
+class ResponseAdmin(admin.ModelAdmin):
+    """Admin class for the Response model"""
+
+    list_display = ("form", "number", "respondent", "submitted_at")
+    search_fields = ("form__title", "form__id", "id")
+    raw_id_fields = ("form", "form_version", "respondent")
+
+
+@admin.register(models.Invitation)
+class InvitationAdmin(admin.ModelAdmin):
+    """Admin class for the Invitation model"""
+
+    list_display = ("email", "form", "role", "issuer", "created_at")
+    search_fields = ("email", "form__title")
+    raw_id_fields = ("form", "issuer")

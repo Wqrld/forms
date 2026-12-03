@@ -16,3 +16,4 @@ and this project adheres to
 - ✨(backend) add celery app, e2e user-auth endpoint and demo command
 - ✨(mail) add mjml pipeline with a base layout template
 - ✨(frontend) bootstrap next.js app with auth, config, i18n and app shell
+- ✨(backend) add forms, questions, versions and responses models
