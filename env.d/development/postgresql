@@ -1,0 +1,11 @@
+# Postgresql db container configuration
+POSTGRES_DB=forms
+POSTGRES_USER=forms
+POSTGRES_PASSWORD=pass
+
+# App database configuration
+DB_HOST=postgresql
+DB_NAME=forms
+DB_USER=forms
+DB_PASSWORD=pass
+DB_PORT=5432

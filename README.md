@@ -13,8 +13,9 @@ Create forms, share a link, collect answers — designed to fit in next to
 > It reuses La Suite's open-source design system and conventions so that it *could* join the
 > suite; whether it ever does is up to the La Suite maintainers.
 
-> 🚧 **Status: design phase.** This repository holds the product design, the implementation plan
-> and a clickable prototype. Implementation starts with [Milestone 0](docs/plan/09-roadmap.md).
+> 🚧 **Status: early implementation.** This repository holds the product design, the implementation
+> plan, a clickable prototype and the scaffolding of
+> [Milestone 0](docs/plan/09-roadmap.md); the app itself is not usable yet.
 
 ## What it does
 
@@ -45,6 +46,44 @@ Create forms, share a link, collect answers — designed to fit in next to
 
 Open [`docs/mockup/index.html`](docs/mockup/index.html) in a browser — everything is clickable:
 create a form, publish it, answer it, and watch the email and the Drive spreadsheet update.
+
+## Getting started (development)
+
+Forms runs like the other La Suite apps: Docker Compose and a Makefile. You need
+[Docker](https://docs.docker.com/get-docker/) with the Compose plugin and GNU Make.
+
+```bash
+make bootstrap   # build images, create env files, migrate, build mails, start everything
+make demo        # optional: reset the database and create demo users
+```
+
+Then open http://localhost:8700 and log in with `forms` / `forms` (Keycloak realm `forms`).
+The Django admin is at http://localhost:8701/admin (`admin@example.com` / `admin`, see
+`make superuser`).
+
+Everything uses the **87xx** port block so Forms can run next to Drive or Docs:
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:8700 |
+| Backend API (Django) | http://localhost:8701/api/v1.0/ — Swagger at `/api/v1.0/swagger/` |
+| Keycloak (via nginx) | http://localhost:8702 (admin console: `admin` / `admin`) |
+| Mailcatcher | http://localhost:8703 |
+| PostgreSQL / Redis | `localhost:8704` / `localhost:8705` |
+| MinIO API / console | http://localhost:8706 / http://localhost:8707 |
+
+Useful targets (run `make help` for the full list):
+
+```bash
+make run          # start the stack        make stop / make down
+make migrate      # apply migrations       make makemigrations
+make test         # backend tests (parallel) make test-back
+make lint         # ruff + pylint          make frontend-lint
+make mails-build  # build email templates from src/mail
+make build-k8s-cluster && make start-tilt   # local Kubernetes (kind + Tilt)
+```
+
+Local settings go in the git-ignored `env.d/development/*.local` files.
 
 ## Read the plan
 

@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0),
+and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- 🎉(project) bootstrap forms proposal: design, plan and prototype
+- 🔧(project) add Makefile, compose stack, Keycloak realm and dev tooling
+- ✨(backend) bootstrap django project with users, OIDC login and config API
+- ✨(backend) add celery app, e2e user-auth endpoint and demo command
+- ✨(mail) add mjml pipeline with a base layout template
+- ✨(frontend) bootstrap next.js app with auth, config, i18n and app shell
