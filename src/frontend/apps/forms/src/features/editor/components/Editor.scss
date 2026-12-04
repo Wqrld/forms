@@ -217,6 +217,12 @@
     font-size: t.$font-answer;
   }
 
+  &__error {
+    margin: 4px 0 0;
+    color: t.$error;
+    font-size: t.$font-answer;
+  }
+
   &__footer {
     display: flex;
     justify-content: flex-end;

@@ -1,4 +1,4 @@
-import { formatAnswer, formatAnswerText } from "../utils/formatAnswer";
+import { formatAnswer, formatAnswerText, plainText } from "../utils/formatAnswer";
 
 const choice = (type: "single_choice" | "multiple_choice" | "dropdown") => ({
   type,
@@ -59,5 +59,14 @@ describe("formatAnswer", () => {
     expect(formatAnswer(choice("single_choice"), "o1")).toEqual([
       { text: "o1", muted: true },
     ]);
+  });
+});
+
+describe("answers that do not fit the question type", () => {
+  it("never prints [object Object]", () => {
+    const text = formatAnswerText({ type: "short_text", config: {} }, { option: "o1" });
+    expect(text).toBe("option: o1");
+    expect(plainText({ options: ["a", "b"], other: "x" })).toBe("options: a, b, other: x");
+    expect(formatAnswer({ type: "short_text", config: {} }, { option: "o1" })[0].muted).toBe(true);
   });
 });

@@ -20,13 +20,15 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    the stack (`DOCKER_USER=0:0 make run`; the `minio` container exited 1 on 2026-12-04 — check its
    logs/volume permissions first), `yarn build` once, fix what breaks, compare each screen with the
    mockup/screenshots. Then a Playwright e2e spec for that flow.
-2. M1 backend chunk 3: accesses/invitations (as Drive) + users search (needs `pg_trgm`/`fuzzystrmatch`).
-3. Demo command with realistic forms & responses; Settings tab; Share & Send modals; charts.
-4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
+2. Rename the respond honeypot field `website` (browsers may autofill it → response silently
+   dropped) in the backend `ResponseSubmitSerializer` and `RespondForm.tsx`.
+3. M1 backend chunk 3: accesses/invitations (as Drive) + users search (needs `pg_trgm`/`fuzzystrmatch`).
+4. Demo command with realistic forms & responses; Share & Send modals; charts.
+5. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
    *Deferred to a later version by the user (2026-12-04).*
-5. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
+6. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):

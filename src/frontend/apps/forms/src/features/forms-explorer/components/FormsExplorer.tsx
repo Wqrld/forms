@@ -138,7 +138,9 @@ const FormRow = ({ form }: { form: FormListItem }) => {
 export const FormsExplorer = () => {
   const { t } = useTranslation();
   const scope = useExplorerScope();
-  const query = useForms(scope);
+  const { isReady } = useRouter();
+  // The scope is read from the URL, which is only known once the router is ready.
+  const query = useForms(scope, {}, isReady);
   const forms = flattenForms(query.data);
   const count = query.data?.pages[0]?.count ?? 0;
 
@@ -153,7 +155,7 @@ export const FormsExplorer = () => {
         )}
       </div>
       <div className="forms__explorer__card">
-        {query.isLoading ? (
+        {query.isLoading || !isReady ? (
           <div className="forms__explorer__loading">
             <Spinner />
           </div>

@@ -27,6 +27,8 @@ type Props = {
   drag: DragProps;
   onSelect: () => void;
   onEdit: (patch: QuestionInput) => void;
+  /** Why the last save of this question was refused (kept locally, retried on edit). */
+  saveError?: string;
   onAddAfter: (type: QuestionType) => void;
 };
 
@@ -75,6 +77,7 @@ export const QuestionBlock = ({
   number,
   active,
   readOnly,
+  saveError,
   actions,
   drag,
   onSelect,
@@ -171,6 +174,12 @@ export const QuestionBlock = ({
               <QuestionPreview question={question} />
             )}
           </div>
+        )}
+
+        {saveError && (
+          <p className="forms__block__error" role="alert">
+            {saveError}
+          </p>
         )}
 
         {editing && (

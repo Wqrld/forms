@@ -47,6 +47,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
   const [emailError, setEmailError] = useState<string>();
   const [website, setWebsite] = useState("");
   const [outdated, setOutdated] = useState(false);
+  const [formError, setFormError] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
 
   // TODO(doc 10): pages and "show if" conditions; for now all questions are shown in order.
@@ -91,6 +92,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
     setErrors({});
     setEmailError(undefined);
     setOutdated(false);
+    setFormError(undefined);
 
     submit.mutate(
       {
@@ -106,7 +108,14 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
           if (code === 400) {
             const { respondent_email: emailError, ...answerErrors } =
               parseAnswerErrors((error as APIError).data);
+            if (Object.keys(answerErrors).length === 0 && !emailError) {
+              // An error that belongs to no field: say something rather than nothing.
+              setFormError(errorToString(error));
+            }
             showErrors(answerErrors, emailError ? "invalid_email" : undefined);
+          } else if (code === 401 || code === 403) {
+            // Signed out or no longer allowed: reload the context, which shows the reason.
+            await refetch();
           } else if (code === 409) {
             // `version_outdated`: the form was published again; otherwise the respondent is
             // blocked (e.g. `already_responded`) and the reloaded context unmounts this form.
@@ -148,6 +157,11 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
       {outdated && (
         <div className="forms__respond-alert" role="status">
           {t("respond.outdated")}
+        </div>
+      )}
+      {formError && (
+        <div className="forms__respond-alert forms__respond-alert--error" role="alert">
+          {formError}
         </div>
       )}
       {errorCount > 0 && (

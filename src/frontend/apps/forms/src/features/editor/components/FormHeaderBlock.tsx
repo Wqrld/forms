@@ -11,10 +11,15 @@ export const FormHeaderBlock = ({ form, readOnly }: { form: Form; readOnly: bool
   const update = useMutationUpdateForm();
   const onConflict = useDraftConflictHandler(form.id);
 
-  const saver = (field: "title" | "description") => (value: string) =>
+  const saver = (field: "title" | "description") => (value: string) => {
+    // The backend refuses a blank title: never send one.
+    if (field === "title" && value.trim() === "") {
+      return;
+    }
     update.mutateAsync({ id: form.id, [field]: value }).catch(onConflict);
+  };
 
-  const [title, setTitle] = useDebouncedField(form.title, saver("title"));
+  const [title, setTitle, , resetTitle] = useDebouncedField(form.title, saver("title"));
   const [description, setDescription] = useDebouncedField(
     form.description,
     saver("description"),
@@ -29,6 +34,11 @@ export const FormHeaderBlock = ({ form, readOnly }: { form: Form; readOnly: bool
         placeholder={t("form.untitled")}
         aria-label={t("form.title_label")}
         maxLength={255}
+        onBlur={() => {
+          if (title.trim() === "") {
+            resetTitle(form.title);
+          }
+        }}
         onChange={(event) => setTitle(event.target.value.replace(/\n/g, " "))}
       />
       <AutoTextarea

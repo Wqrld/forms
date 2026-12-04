@@ -7,7 +7,6 @@ import {
 } from "@gouvfr-lasuite/ui-components";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { errorToString } from "@/features/api/APIError";
 import {
   useMutationDeleteResponse,
   useResponse,
@@ -61,7 +60,6 @@ export const ResponseDetailPanel = ({
             toast(t("responses.delete.success"), VariantType.SUCCESS);
             onClose();
           },
-          onError: (error) => toast(errorToString(error), VariantType.ERROR),
         },
       );
     }

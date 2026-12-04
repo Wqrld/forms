@@ -1,7 +1,11 @@
 import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { flattenResponses, useResponses } from "@/features/forms/api/hooks";
+import {
+  flattenResponses,
+  useResponses,
+  useResponsesSummary,
+} from "@/features/forms/api/hooks";
 import { Form, Question } from "@/features/forms/api/types";
 import { formatAnswer } from "../utils/formatAnswer";
 import { ResponseDetailPanel } from "./ResponseDetailPanel";
@@ -37,14 +41,24 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
   const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useResponses(form.id);
   const rows = flattenResponses(data);
-  const columns = form.questions.filter((q) => q.type !== "text_block");
+  // Columns come from the published versions (as the answers do), not from the draft.
+  const summary = useResponsesSummary(form.id);
+  const columns: (Pick<Question, "id" | "type" | "config"> & { title: string })[] =
+    summary.data
+      ? summary.data.questions.map((q) => ({
+          id: q.id,
+          type: q.type,
+          title: q.title,
+          config: "options" in q ? { options: q.options } : {},
+        }))
+      : form.questions.filter((q) => q.type !== "text_block");
   const hasEmails = rows.some((row) => row.respondent_email);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",
     timeStyle: "short",
   });
 
-  if (isLoading) {
+  if (isLoading || summary.isLoading) {
     return (
       <div className="forms__responses__loading">
         <Spinner />

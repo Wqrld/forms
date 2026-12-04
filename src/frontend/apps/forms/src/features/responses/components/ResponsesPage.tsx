@@ -1,14 +1,7 @@
-import {
-  Button,
-  DropdownMenu,
-  Switch,
-  useToastProvider,
-  VariantType,
-} from "@gouvfr-lasuite/ui-components";
+import { Button, DropdownMenu, Switch } from "@gouvfr-lasuite/ui-components";
 import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { errorToString } from "@/features/api/APIError";
 import {
   useMutationExportResponses,
   useMutationToggleAccepting,
@@ -33,20 +26,13 @@ const EXPORT_FORMATS: { format: ExportFormat; label: string }[] = [
 
 const Toolbar = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
-  const { toast } = useToastProvider();
   const [menuOpen, setMenuOpen] = useState(false);
   const exportResponses = useMutationExportResponses();
   const toggle = useMutationToggleAccepting();
   const isPublished = form.status !== "draft" && form.current_version !== null;
 
   const onExport = (format: ExportFormat) =>
-    exportResponses.mutate(
-      { formId: form.id, format },
-      {
-        onError: (error) =>
-          toast(errorToString(error), VariantType.ERROR),
-      },
-    );
+    exportResponses.mutate({ formId: form.id, format });
 
   return (
     <div className="forms__responses__toolbar-actions">
@@ -59,7 +45,6 @@ const Toolbar = ({ form }: { form: Form }) => {
           onChange={(event) =>
             toggle.mutate(
               { id: form.id, accepting: event.target.checked },
-              { onError: (error) => toast(errorToString(error), VariantType.ERROR) },
             )
           }
         />

@@ -25,3 +25,7 @@ and this project adheres to
 - ✨(frontend) add public respond page
 - ✨(frontend) add responses tab with summary, table and export
 - ✨(frontend) add form settings tab
+
+### Fixed
+
+- 🐛(frontend) fix api contract and draft-saving issues found in review

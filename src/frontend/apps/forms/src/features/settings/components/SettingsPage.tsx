@@ -1,12 +1,5 @@
-import {
-  Select,
-  Switch,
-  TextArea,
-  useToastProvider,
-  VariantType,
-} from "@gouvfr-lasuite/ui-components";
+import { Select, Switch, TextArea } from "@gouvfr-lasuite/ui-components";
 import { useTranslation } from "react-i18next";
-import { errorToString } from "@/features/api/APIError";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
 import { useDebouncedField } from "@/features/editor/hooks/useDebouncedField";
 import {
@@ -78,7 +71,6 @@ const TextSetting = ({
 
 export const SettingsPage = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
-  const { toast } = useToastProvider();
   const update = useMutationUpdateForm();
   const toggle = useMutationToggleAccepting();
   const onConflict = useDraftConflictHandler(form.id);
@@ -86,18 +78,8 @@ export const SettingsPage = ({ form }: { form: Form }) => {
   const readOnly = !form.abilities.update;
   const isPublished = form.status !== "draft" && form.current_version !== null;
 
-  const onError = (error: unknown) => {
-    onConflict(error);
-    toast(errorToString(error), VariantType.ERROR);
-  };
-  const onErrorNoConflictToast = (error: unknown) => {
-    // A conflict already has its own message (and reloads the form).
-    if (error instanceof Error && "code" in error && error.code === 412) {
-      onConflict(error);
-      return;
-    }
-    onError(error);
-  };
+  // Other errors are toasted by the global mutation handler: no second toast here.
+  const onErrorNoConflictToast = onConflict;
 
   const setSettings = (change: Partial<Settings>) =>
     update.mutate(
@@ -225,7 +207,6 @@ export const SettingsPage = ({ form }: { form: Form }) => {
             onChange={(event) =>
               toggle.mutate(
                 { id: form.id, accepting: event.target.checked },
-                { onError },
               )
             }
           />

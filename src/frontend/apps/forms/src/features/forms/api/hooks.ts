@@ -42,8 +42,13 @@ export const formKeys = {
 };
 
 /** Paginated list of forms; `fetchNextPage` loads the following page. */
-export const useForms = (scope: FormScope, filters: FormsFilters = {}) => {
+export const useForms = (
+  scope: FormScope,
+  filters: FormsFilters = {},
+  enabled = true,
+) => {
   return useInfiniteQuery({
+    enabled,
     queryKey: formKeys.list(scope, filters),
     queryFn: ({ pageParam }) => api.getForms(scope, filters, pageParam),
     initialPageParam: 1,
@@ -57,10 +62,26 @@ export const flattenForms = (
 ): FormListItem[] => data?.pages.flatMap((page) => page.results) ?? [];
 
 export const useForm = (id: string | undefined) => {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: formKeys.detail(id ?? ""),
-    queryFn: () => api.getForm(id!),
+    queryFn: async () => {
+      const fetched = await api.getForm(id!);
+      // A refetch started before a draft write completed must not regress the cache: keep
+      // the draft (revision, questions) of the cached form if it is newer.
+      const cached = queryClient.getQueryData<Form>(formKeys.detail(id!));
+      if (cached && cached.draft_revision > fetched.draft_revision) {
+        return {
+          ...fetched,
+          draft_revision: cached.draft_revision,
+          questions: cached.questions,
+          has_unpublished_changes: cached.has_unpublished_changes,
+        };
+      }
+      return fetched;
+    },
     enabled: !!id,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -154,6 +175,7 @@ export const useMutationFavoriteForm = () => {
 export const useMutationPublishForm = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    scope: DRAFT_SCOPE,
     mutationFn: (id: string) => api.publishForm(id),
     onSuccess: (form) => {
       setFormCache(queryClient, form);
@@ -165,6 +187,7 @@ export const useMutationPublishForm = () => {
 export const useMutationDiscardChanges = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    scope: DRAFT_SCOPE,
     mutationFn: (id: string) => api.discardFormChanges(id),
     onSuccess: (form) => {
       setFormCache(queryClient, form);
@@ -176,10 +199,20 @@ export const useMutationDiscardChanges = () => {
 export const useMutationToggleAccepting = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    scope: DRAFT_SCOPE,
     mutationFn: ({ id, accepting }: { id: string; accepting: boolean }) =>
       api.toggleFormAccepting(id, accepting),
     onSuccess: (form) => {
-      setFormCache(queryClient, form);
+      // Only the live switches: the draft (and its revision) is not touched by this call.
+      queryClient.setQueryData<Form>(formKeys.detail(form.id), (old) =>
+        old
+          ? {
+              ...old,
+              accepting_responses: form.accepting_responses,
+              status: form.status,
+            }
+          : old,
+      );
       invalidateLists(queryClient);
     },
   });
@@ -231,6 +264,8 @@ export const useMutationCreateQuestion = () => {
 export const useMutationUpdateQuestion = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    // The editor shows the error inline on the block.
+    meta: { noGlobalError: true },
     scope: DRAFT_SCOPE,
     mutationFn: ({
       formId,
@@ -345,7 +380,10 @@ export const useMutationDeleteResponse = () => {
     mutationFn: ({ formId, responseId }: { formId: string; responseId: string }) =>
       api.deleteResponse(formId, responseId),
     onSuccess: (_data, { formId }) => {
-      queryClient.invalidateQueries({ queryKey: formKeys.responses(formId) });
+      // Not the whole `responses` key: the still open detail of the deleted response would
+      // refetch and 404.
+      queryClient.invalidateQueries({ queryKey: formKeys.responsesList(formId) });
+      queryClient.invalidateQueries({ queryKey: formKeys.responsesSummary(formId) });
       // The counter of the form changed.
       queryClient.invalidateQueries({ queryKey: formKeys.detail(formId) });
       invalidateLists(queryClient);

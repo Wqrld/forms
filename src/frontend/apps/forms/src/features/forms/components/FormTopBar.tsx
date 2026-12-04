@@ -16,6 +16,7 @@ import {
   useMutationUpdateForm,
 } from "../api/hooks";
 import { Form } from "../api/types";
+import { flushPendingEdits } from "@/features/editor/hooks/flushRegistry";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
 
 const TABS = [
@@ -42,6 +43,10 @@ const FormTitleInput = ({ form }: { form: Form }) => {
 
   const save = () => {
     const title = value.trim();
+    if (title === "") {
+      setValue(form.title);
+      return;
+    }
     if (title === form.title) {
       return;
     }
@@ -88,10 +93,13 @@ export const FormTopBar = ({ form }: { form: Form }) => {
     (form.status === "draft" || form.has_unpublished_changes);
   const isPublished = form.status !== "draft" && form.current_version !== null;
 
-  const onPublish = () =>
+  // Pending edits are queued first; the publish waits behind them in the draft mutation scope.
+  const onPublish = () => {
+    flushPendingEdits();
     publish.mutate(form.id, {
       onSuccess: () => toast(t("form.publish.success"), VariantType.SUCCESS),
     });
+  };
 
   const copyLink = async () => {
     await navigator.clipboard.writeText(
