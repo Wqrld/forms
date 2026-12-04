@@ -225,6 +225,59 @@
           "too_few_options": "Select more options",
           "too_many_options": "Select fewer options"
         }
+      },
+      "responses": {
+        "count_one": "{{count}} response",
+        "count_other": "{{count}} responses",
+        "view": "View",
+        "views": {
+          "summary": "Summary",
+          "table": "Table"
+        },
+        "accepting": "Accepting responses",
+        "other": "Other",
+        "export": {
+          "label": "Export",
+          "csv": "CSV (.csv)",
+          "xlsx": "Excel (.xlsx)",
+          "ods": "OpenDocument (.ods)"
+        },
+        "no_access": {
+          "title": "You can't see the responses",
+          "description": "Responses are only visible to people who have been given access to this form. Ask an owner or an administrator to share it with you."
+        },
+        "empty": {
+          "title": "No responses yet",
+          "published": "Share this link to start collecting responses.",
+          "draft": "Publish the form to start collecting responses."
+        },
+        "summary": {
+          "answered_one": "{{count}} answer",
+          "answered_other": "{{count}} answers",
+          "more_one": "and {{count}} more answer, see the table",
+          "more_other": "and {{count}} more answers, see the table",
+          "other": "Other answers",
+          "average": "Average: {{value}}"
+        },
+        "table": {
+          "submitted_at": "Submitted at",
+          "email": "Email",
+          "shown": "{{shown}} of {{count}} shown",
+          "load_more": "Load more"
+        },
+        "detail": {
+          "title": "Response",
+          "heading": "Response #{{number}}",
+          "close": "Close",
+          "version": "version {{version}}",
+          "no_answer": "No answer"
+        },
+        "delete": {
+          "label": "Delete response",
+          "title": "Delete this response?",
+          "description": "This response will be permanently deleted. This cannot be undone.",
+          "success": "Response deleted."
+        }
       }
     }
   },
@@ -454,6 +507,59 @@
           "too_few_options": "Sélectionnez plus d'options",
           "too_many_options": "Sélectionnez moins d'options"
         }
+      },
+      "responses": {
+        "count_one": "{{count}} réponse",
+        "count_other": "{{count}} réponses",
+        "view": "Affichage",
+        "views": {
+          "summary": "Résumé",
+          "table": "Tableau"
+        },
+        "accepting": "Accepte les réponses",
+        "other": "Autre",
+        "export": {
+          "label": "Exporter",
+          "csv": "CSV (.csv)",
+          "xlsx": "Excel (.xlsx)",
+          "ods": "OpenDocument (.ods)"
+        },
+        "no_access": {
+          "title": "Vous ne pouvez pas voir les réponses",
+          "description": "Les réponses ne sont visibles que par les personnes à qui l'accès à ce formulaire a été donné. Demandez à un propriétaire ou à un administrateur de le partager avec vous."
+        },
+        "empty": {
+          "title": "Aucune réponse pour l'instant",
+          "published": "Partagez ce lien pour commencer à collecter des réponses.",
+          "draft": "Publiez le formulaire pour commencer à collecter des réponses."
+        },
+        "summary": {
+          "answered_one": "{{count}} réponse",
+          "answered_other": "{{count}} réponses",
+          "more_one": "et {{count}} autre réponse, voir le tableau",
+          "more_other": "et {{count}} autres réponses, voir le tableau",
+          "other": "Autres réponses",
+          "average": "Moyenne : {{value}}"
+        },
+        "table": {
+          "submitted_at": "Envoyée le",
+          "email": "E-mail",
+          "shown": "{{shown}} sur {{count}} affichées",
+          "load_more": "Charger plus"
+        },
+        "detail": {
+          "title": "Réponse",
+          "heading": "Réponse n° {{number}}",
+          "close": "Fermer",
+          "version": "version {{version}}",
+          "no_answer": "Pas de réponse"
+        },
+        "delete": {
+          "label": "Supprimer la réponse",
+          "title": "Supprimer cette réponse ?",
+          "description": "Cette réponse sera supprimée définitivement. Cette action est irréversible.",
+          "success": "Réponse supprimée."
+        }
       }
     }
   },
@@ -492,6 +598,59 @@
       "404": {
         "title": "Deze pagina bestaat niet.",
         "button": "Home"
+      },
+      "responses": {
+        "count_one": "{{count}} antwoord",
+        "count_other": "{{count}} antwoorden",
+        "view": "Weergave",
+        "views": {
+          "summary": "Samenvatting",
+          "table": "Tabel"
+        },
+        "accepting": "Neemt antwoorden aan",
+        "other": "Anders",
+        "export": {
+          "label": "Exporteren",
+          "csv": "CSV (.csv)",
+          "xlsx": "Excel (.xlsx)",
+          "ods": "OpenDocument (.ods)"
+        },
+        "no_access": {
+          "title": "U kunt de antwoorden niet zien",
+          "description": "Antwoorden zijn alleen zichtbaar voor mensen die toegang tot dit formulier hebben gekregen. Vraag een eigenaar of beheerder om het met u te delen."
+        },
+        "empty": {
+          "title": "Nog geen antwoorden",
+          "published": "Deel deze link om antwoorden te verzamelen.",
+          "draft": "Publiceer het formulier om antwoorden te verzamelen."
+        },
+        "summary": {
+          "answered_one": "{{count}} antwoord",
+          "answered_other": "{{count}} antwoorden",
+          "more_one": "en nog {{count}} antwoord, zie de tabel",
+          "more_other": "en nog {{count}} antwoorden, zie de tabel",
+          "other": "Overige antwoorden",
+          "average": "Gemiddelde: {{value}}"
+        },
+        "table": {
+          "submitted_at": "Verzonden op",
+          "email": "E-mail",
+          "shown": "{{shown}} van {{count}} getoond",
+          "load_more": "Meer laden"
+        },
+        "detail": {
+          "title": "Antwoord",
+          "heading": "Antwoord #{{number}}",
+          "close": "Sluiten",
+          "version": "versie {{version}}",
+          "no_answer": "Geen antwoord"
+        },
+        "delete": {
+          "label": "Antwoord verwijderen",
+          "title": "Dit antwoord verwijderen?",
+          "description": "Dit antwoord wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+          "success": "Antwoord verwijderd."
+        }
       }
     }
   }

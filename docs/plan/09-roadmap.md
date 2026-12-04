@@ -2,20 +2,24 @@
 
 Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 
-## Current status (2026-12-03) — read this first in a new session
+## Current status (2026-12-04) — read this first in a new session
 
 **Done & committed on `main`:** M0 backend/dev stack/frontend skeleton/mail pipeline; M1 backend
 models + question registry, forms & questions authoring API, public respond API, responses API
 (list/detail/delete/summary/CSV·XLSX·ODS export). 744 backend tests green, ruff + pylint 10/10.
+**M1 frontend MVP** (type-checked, linted, unit-tested — **not yet run in a browser nor built**):
+design tokens (`src/styles/_tokens.scss`, `@use "@/styles/tokens" as t;`), forms API hooks
+(`src/features/forms/api/`), explorer `/forms`, `FormLayout` (title, tabs, Publish, copy link),
+editor `/forms/[id]/edit` (`src/features/editor/`), respond page `/f/[slug]`
+(`src/features/respond/`), responses tab `/forms/[id]/responses` (summary, table, detail panel,
+export; `src/features/responses/`). API errors are drf-standardized-errors bodies
+(`{errors: [{code, attr}]}`).
 
 **Next up (in order):**
-1. **M1 frontend towards the first demo** (build → publish → respond → see answers):
-   a. ~~shared styles~~ **done**: `src/styles/_tokens.scss` maps the mockup variables to
-      `var(--c--contextuals--…)` (`--fg2` → `t.$fg2` via `@use "@/styles/tokens" as t;`); b. explorer list + **editor** with Publish;
-   c. **respond page** `/f/[slug]` + confirmation (handle 409 `version_outdated` by reloading);
-   d. **responses table**. Use `docs/mockup/index.html` (+ `docs/assets/screenshots/`) as the spec
-   for each screen: port its layout/CSS, replace `.btn`/`.sel`/`.alert`/modals with ui-components,
-   rename classes to `forms__…`.
+1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers): start
+   the stack (`DOCKER_USER=0:0 make run`; the `minio` container exited 1 on 2026-12-04 — check its
+   logs/volume permissions first), `yarn build` once, fix what breaks, compare each screen with the
+   mockup/screenshots. Then a Playwright e2e spec for that flow.
 2. M1 backend chunk 3: accesses/invitations (as Drive) + users search (needs `pg_trgm`/`fuzzystrmatch`).
 3. Demo command with realistic forms & responses; Settings tab; Share & Send modals; charts.
 4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
@@ -66,8 +70,11 @@ models + question registry, forms & questions authoring API, public respond API,
 - [x] Public API (`/public/forms/{slug}/` read & submit) with throttles, honeypot, reach checks.
 - [ ] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,
       outline, SortableList, type selector, autosave, publish), preview, respond page, confirmation,
-      Share modal, Send modal (link + embed).
-- [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(backend done, frontend pending)*
+      Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
+      gutter/drag/properties/autosave/publish, respond page + confirmation; pending: grid, right
+      panel, trash, search, outline, preview, Share/Send modals, browser check)*
+- [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(MVP done with
+      CSS bar summaries; pending: delete-all and `summary/{qid}/texts/` endpoints, search/filters UI)*
 - [ ] Settings tab (P1 settings).
 - [ ] Demo command with realistic forms & responses.
 

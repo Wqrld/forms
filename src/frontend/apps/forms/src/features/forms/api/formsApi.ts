@@ -1,6 +1,7 @@
 import { fetchAPI } from "@/features/api/fetchApi";
 import { APIError } from "@/features/api/APIError";
 import {
+  ExportFormat,
   Form,
   FormListItem,
   FormPatch,
@@ -9,6 +10,9 @@ import {
   Paginated,
   Question,
   QuestionInput,
+  ResponseDetail,
+  ResponseRow,
+  ResponsesSummary,
   WithDraftRevision,
 } from "./types";
 
@@ -170,3 +174,62 @@ export const reorderQuestions = async (
 /** The draft was changed elsewhere since the revision the client holds (HTTP 412). */
 export const isDraftConflict = (error: unknown): boolean =>
   error instanceof APIError && error.code === 412;
+
+/** Responses (author side). Needs the `responses_list` ability, so don't call it without. */
+export const RESPONSES_PAGE_SIZE = 50;
+
+export const getResponses = async (
+  formId: string,
+  page = 1,
+): Promise<Paginated<ResponseRow>> => {
+  const response = await fetchAPI(
+    `forms/${formId}/responses/`,
+    {
+      params: { page, page_size: RESPONSES_PAGE_SIZE, ordering: "-number" },
+    },
+    { redirectOn40x: false },
+  );
+  return response.json();
+};
+
+export const getResponse = async (
+  formId: string,
+  responseId: string,
+): Promise<ResponseDetail> => {
+  const response = await fetchAPI(`forms/${formId}/responses/${responseId}/`);
+  return response.json();
+};
+
+export const deleteResponse = async (
+  formId: string,
+  responseId: string,
+): Promise<void> => {
+  await fetchAPI(`forms/${formId}/responses/${responseId}/`, {
+    method: "DELETE",
+  });
+};
+
+export const getResponsesSummary = async (
+  formId: string,
+): Promise<ResponsesSummary> => {
+  const response = await fetchAPI(
+    `forms/${formId}/responses/summary/`,
+    undefined,
+    { redirectOn40x: false },
+  );
+  return response.json();
+};
+
+/** Download the responses: the file comes back as a stream, named by Content-Disposition. */
+export const exportResponses = async (
+  formId: string,
+  format: ExportFormat,
+): Promise<{ blob: Blob; filename: string }> => {
+  const response = await fetchAPI(`forms/${formId}/exports/`, {
+    method: "POST",
+    body: json({ format }),
+  });
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = /filename="?([^";]+)"?/.exec(disposition);
+  return { blob: await response.blob(), filename: match?.[1] ?? `responses.${format}` };
+};

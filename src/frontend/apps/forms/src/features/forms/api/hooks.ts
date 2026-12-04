@@ -15,6 +15,8 @@ import {
   FormsFilters,
   Paginated,
   Question,
+  ExportFormat,
+  ResponseRow,
   QuestionInput,
   WithDraftRevision,
 } from "./types";
@@ -31,6 +33,12 @@ export const formKeys = {
   list: (scope: FormScope, filters: FormsFilters) =>
     [...formKeys.lists(), scope, filters] as const,
   detail: (id: string) => [...formKeys.all, "detail", id] as const,
+  responses: (id: string) => [...formKeys.all, "responses", id] as const,
+  responsesList: (id: string) => [...formKeys.responses(id), "list"] as const,
+  responsesSummary: (id: string) =>
+    [...formKeys.responses(id), "summary"] as const,
+  response: (id: string, responseId: string) =>
+    [...formKeys.responses(id), "detail", responseId] as const,
 };
 
 /** Paginated list of forms; `fetchNextPage` loads the following page. */
@@ -297,5 +305,67 @@ export const useMutationReorderQuestions = () => {
       updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
         reorderQuestions(qs, order),
       ),
+  });
+};
+
+/** Responses of a form, newest first; `fetchNextPage` loads the following page. */
+export const useResponses = (formId: string, enabled = true) => {
+  return useInfiniteQuery({
+    queryKey: formKeys.responsesList(formId),
+    queryFn: ({ pageParam }) => api.getResponses(formId, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
+    enabled,
+  });
+};
+
+export const flattenResponses = (
+  data: InfiniteData<Paginated<ResponseRow>> | undefined,
+): ResponseRow[] => data?.pages.flatMap((page) => page.results) ?? [];
+
+export const useResponsesSummary = (formId: string, enabled = true) => {
+  return useQuery({
+    queryKey: formKeys.responsesSummary(formId),
+    queryFn: () => api.getResponsesSummary(formId),
+    enabled,
+  });
+};
+
+export const useResponse = (formId: string, responseId: string | null) => {
+  return useQuery({
+    queryKey: formKeys.response(formId, responseId ?? ""),
+    queryFn: () => api.getResponse(formId, responseId!),
+    enabled: !!responseId,
+  });
+};
+
+export const useMutationDeleteResponse = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ formId, responseId }: { formId: string; responseId: string }) =>
+      api.deleteResponse(formId, responseId),
+    onSuccess: (_data, { formId }) => {
+      queryClient.invalidateQueries({ queryKey: formKeys.responses(formId) });
+      // The counter of the form changed.
+      queryClient.invalidateQueries({ queryKey: formKeys.detail(formId) });
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+/** Fetch the export and save it through a temporary object URL. */
+export const useMutationExportResponses = () => {
+  return useMutation({
+    mutationFn: async ({ formId, format }: { formId: string; format: ExportFormat }) => {
+      const { blob, filename } = await api.exportResponses(formId, format);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
   });
 };

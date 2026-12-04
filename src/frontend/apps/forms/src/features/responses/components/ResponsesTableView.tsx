@@ -1,0 +1,129 @@
+import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { flattenResponses, useResponses } from "@/features/forms/api/hooks";
+import { Form, Question } from "@/features/forms/api/types";
+import { formatAnswer } from "../utils/formatAnswer";
+import { ResponseDetailPanel } from "./ResponseDetailPanel";
+import { ResponsesEmpty } from "./ResponsesEmpty";
+
+export const AnswerCell = ({
+  question,
+  value,
+}: {
+  question: Pick<Question, "type" | "config">;
+  value: unknown;
+}) => {
+  const { t } = useTranslation();
+  const parts = formatAnswer(question, value, { other: t("responses.other") });
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span
+          key={index}
+          className={part.muted ? "forms__responses__muted" : undefined}
+        >
+          {index > 0 && ", "}
+          {part.text}
+        </span>
+      ))}
+    </>
+  );
+};
+
+export const ResponsesTableView = ({ form }: { form: Form }) => {
+  const { t, i18n } = useTranslation();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useResponses(form.id);
+  const rows = flattenResponses(data);
+  const columns = form.questions.filter((q) => q.type !== "text_block");
+  const hasEmails = rows.some((row) => row.respondent_email);
+  const dateFormat = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  if (isLoading) {
+    return (
+      <div className="forms__responses__loading">
+        <Spinner />
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <p className="forms__responses__error" role="alert">
+        {t("api.error.unexpected")}
+      </p>
+    );
+  }
+  if (rows.length === 0) {
+    return <ResponsesEmpty form={form} />;
+  }
+
+  return (
+    <>
+      <div className="forms__responses__table-wrap">
+        <table className="forms__responses__table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{t("responses.table.submitted_at")}</th>
+              {hasEmails && <th scope="col">{t("responses.table.email")}</th>}
+              {columns.map((question) => (
+                <th key={question.id} scope="col" title={question.title}>
+                  {question.title || t("editor.untitled_question")}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                className="forms__responses__row"
+                tabIndex={0}
+                onClick={() => setOpenId(row.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    setOpenId(row.id);
+                  }
+                }}
+              >
+                <td>{row.number}</td>
+                <td>{dateFormat.format(new Date(row.submitted_at))}</td>
+                {hasEmails && <td>{row.respondent_email}</td>}
+                {columns.map((question) => (
+                  <td key={question.id}>
+                    <AnswerCell question={question} value={row.answers[question.id]} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="forms__responses__more">
+        <span className="forms__responses__more-count">
+          {t("responses.table.shown", { shown: rows.length, count: data?.pages[0].count ?? rows.length })}
+        </span>
+        {hasNextPage && (
+          <Button
+            variant="secondary"
+            color="neutral"
+            disabled={isFetchingNextPage}
+            onClick={() => fetchNextPage()}
+          >
+            {t("responses.table.load_more")}
+          </Button>
+        )}
+      </div>
+      <ResponseDetailPanel
+        form={form}
+        responseId={openId}
+        onClose={() => setOpenId(null)}
+      />
+    </>
+  );
+};

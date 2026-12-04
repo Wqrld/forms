@@ -86,3 +86,40 @@ export type FormsFilters = {
 
 /** Body of the question writes: the new draft revision of the form. */
 export type WithDraftRevision<T = object> = T & { draft_revision: number };
+
+/** Stored answer of a question; the shape depends on the question type (see `formatAnswer`). */
+export type AnswerValue = unknown;
+
+export type ResponseRow = {
+  id: string;
+  number: number;
+  submitted_at: string;
+  respondent_email: string | null;
+  answers: Record<string, AnswerValue>;
+};
+
+/** A response with the version of the form it answered: `schema.questions` as answered. */
+export type ResponseDetail = ResponseRow & {
+  version: number;
+  schema: { title?: string; questions: Question[] };
+};
+
+type SummaryBase = { id: string; type: QuestionType; title: string; count: number };
+
+export type QuestionSummary =
+  | (SummaryBase & {
+      options: { id: string; label: string; count: number }[];
+      other: string[];
+    })
+  | (SummaryBase & {
+      average: number | null;
+      distribution: Record<string, number>;
+    })
+  | (SummaryBase & { answers: AnswerValue[] });
+
+export type ResponsesSummary = {
+  response_count: number;
+  questions: QuestionSummary[];
+};
+
+export type ExportFormat = "csv" | "xlsx" | "ods";
