@@ -1,0 +1,160 @@
+import {
+  Badge,
+  Button,
+  useToastProvider,
+  VariantType,
+} from "@gouvfr-lasuite/ui-components";
+import clsx from "clsx";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatusBadge";
+import {
+  useMutationPublishForm,
+  useMutationUpdateForm,
+} from "../api/hooks";
+import { Form } from "../api/types";
+
+const TABS = [
+  { key: "edit", label: "form.tabs.questions" },
+  { key: "responses", label: "form.tabs.responses" },
+  { key: "settings", label: "form.tabs.settings" },
+] as const;
+
+const Icon = ({ name }: { name: string }) => (
+  <span className="material-icons" aria-hidden="true">
+    {name}
+  </span>
+);
+
+/** Editable title: saved on blur / Enter. */
+const FormTitleInput = ({ form }: { form: Form }) => {
+  const { t } = useTranslation();
+  const update = useMutationUpdateForm();
+  const [value, setValue] = useState(form.title);
+  const canEdit = form.abilities.update;
+
+  useEffect(() => setValue(form.title), [form.title]);
+
+  const save = () => {
+    const title = value.trim();
+    if (title === form.title) {
+      return;
+    }
+    update.mutate({ id: form.id, title }, { onError: () => setValue(form.title) });
+  };
+
+  return (
+    <input
+      className="forms__form-topbar__title"
+      value={value}
+      readOnly={!canEdit}
+      placeholder={t("form.untitled")}
+      aria-label={t("form.title_label")}
+      maxLength={255}
+      onChange={(event) => setValue(event.target.value)}
+      onBlur={save}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.currentTarget.blur();
+        }
+      }}
+    />
+  );
+};
+
+/** Back link, title, status, publish / copy link, and the Questions / Responses / Settings tabs. */
+export const FormTopBar = ({ form }: { form: Form }) => {
+  const { t } = useTranslation();
+  const { pathname } = useRouter();
+  const { toast } = useToastProvider();
+  const publish = useMutationPublishForm();
+
+  const canPublish =
+    form.abilities.publish &&
+    (form.status === "draft" || form.has_unpublished_changes);
+  const isPublished = form.status !== "draft" && form.current_version !== null;
+
+  const onPublish = () =>
+    publish.mutate(form.id, {
+      onSuccess: () => toast(t("form.publish.success"), VariantType.SUCCESS),
+    });
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(
+      `${window.location.origin}/f/${form.slug}`,
+    );
+    toast(t("form.copy_link.success"), VariantType.SUCCESS);
+  };
+
+  return (
+    <div className="forms__form-topbar">
+      <div className="forms__form-topbar__row">
+        <div className="forms__form-topbar__left">
+          <Link
+            href="/forms"
+            className="forms__form-topbar__back"
+            aria-label={t("form.back")}
+          >
+            <Icon name="arrow_back" />
+            <span className="forms__form-topbar__back-label">
+              {t("explorer.my_forms")}
+            </span>
+          </Link>
+          <FormTitleInput form={form} />
+          <FormStatusBadge form={form} />
+          {form.status !== "draft" && form.has_unpublished_changes && (
+            <Badge type="warning">{t("form.unpublished_changes")}</Badge>
+          )}
+        </div>
+        <div className="forms__form-topbar__actions">
+          {isPublished && (
+            <Button
+              variant="tertiary"
+              color="neutral"
+              icon={<Icon name="link" />}
+              onClick={copyLink}
+            >
+              {t("form.copy_link.label")}
+            </Button>
+          )}
+          {form.abilities.publish && (
+            <Button
+              color="brand"
+              disabled={!canPublish || publish.isPending}
+              onClick={onPublish}
+            >
+              {form.status === "draft"
+                ? t("form.publish.label")
+                : t("form.publish.changes")}
+            </Button>
+          )}
+        </div>
+      </div>
+      <div className="forms__form-topbar__tabs" role="tablist">
+        {TABS.map((tab) => {
+          const active = pathname === `/forms/[id]/${tab.key}`;
+          return (
+            <Link
+              key={tab.key}
+              role="tab"
+              aria-selected={active}
+              href={`/forms/${form.id}/${tab.key}`}
+              className={clsx("forms__form-topbar__tab", {
+                "forms__form-topbar__tab--active": active,
+              })}
+            >
+              {t(tab.label)}
+              {tab.key === "responses" && (
+                <span className="forms__form-topbar__count">
+                  {form.response_count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

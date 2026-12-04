@@ -1,17 +1,203 @@
+import {
+  Button,
+  DropdownMenu,
+  Spinner,
+  useModals,
+} from "@gouvfr-lasuite/ui-components";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  flattenForms,
+  useForms,
+  useMutationDeleteForm,
+  useMutationDuplicateForm,
+  useMutationFavoriteForm,
+} from "@/features/forms/api/hooks";
+import { FormListItem } from "@/features/forms/api/types";
+import { formatRelativeDate } from "@/features/forms/utils/date";
+import { useExplorerScope } from "../hooks/useExplorerScope";
 import { FormsExplorerEmpty } from "./FormsExplorerEmpty";
+import { FormStatusBadge } from "./FormStatusBadge";
 
-/**
- * Form list of the current user. Lists land with the forms API (Milestone 1).
- */
+const Icon = ({ name }: { name: string }) => (
+  <span className="material-icons" aria-hidden="true">
+    {name}
+  </span>
+);
+
+const FormRowMenu = ({ form }: { form: FormListItem }) => {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const modals = useModals();
+  const [isOpen, setIsOpen] = useState(false);
+  const duplicate = useMutationDuplicateForm();
+  const favorite = useMutationFavoriteForm();
+  const remove = useMutationDeleteForm();
+
+  const onDelete = async () => {
+    const decision = await modals.deleteConfirmationModal({
+      title: t("explorer.delete.title"),
+      children: t("explorer.delete.description", { title: form.title }),
+    });
+    if (decision === "delete") {
+      remove.mutate(form.id);
+    }
+  };
+
+  return (
+    <DropdownMenu
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      options={[
+        {
+          label: t("explorer.actions.open"),
+          icon: <Icon name="edit" />,
+          callback: () => router.push(`/forms/${form.id}/edit`),
+        },
+        {
+          label: t("explorer.actions.duplicate"),
+          icon: <Icon name="content_copy" />,
+          isHidden: !form.abilities.duplicate,
+          callback: () =>
+            duplicate.mutate(form.id, {
+              onSuccess: (copy) => router.push(`/forms/${copy.id}/edit`),
+            }),
+        },
+        {
+          label: form.is_favorite
+            ? t("explorer.actions.unfavorite")
+            : t("explorer.actions.favorite"),
+          icon: <Icon name={form.is_favorite ? "star" : "star_border"} />,
+          isHidden: !form.abilities.favorite,
+          callback: () =>
+            favorite.mutate({ id: form.id, favorite: !form.is_favorite }),
+        },
+        { type: "separator" },
+        {
+          label: t("explorer.actions.delete"),
+          icon: <Icon name="delete" />,
+          variant: "danger",
+          isHidden: !form.abilities.destroy,
+          callback: onDelete,
+        },
+      ]}
+    >
+      <Button
+        variant="tertiary"
+        color="neutral"
+        size="small"
+        aria-label={t("explorer.actions.label", { title: form.title })}
+        icon={<Icon name="more_horiz" />}
+        onClick={() => setIsOpen((open) => !open)}
+      />
+    </DropdownMenu>
+  );
+};
+
+const FormRow = ({ form }: { form: FormListItem }) => {
+  const { t, i18n } = useTranslation();
+  return (
+    <tr className="forms__explorer-grid__row">
+      <td>
+        <div className="forms__explorer-grid__name">
+          <span className="forms__explorer-grid__icon">
+            <Icon name="list_alt" />
+          </span>
+          <Link href={`/forms/${form.id}/edit`}>
+            {form.title || t("form.untitled")}
+          </Link>
+          {form.is_favorite && (
+            <span
+              className="material-icons forms__explorer-grid__fav"
+              aria-label={t("explorer.actions.favorite")}
+            >
+              star
+            </span>
+          )}
+        </div>
+      </td>
+      <td>
+        <FormStatusBadge form={form} />
+      </td>
+      <td className="forms__explorer-grid__num">
+        {form.response_count || "—"}
+      </td>
+      <td className="forms__explorer-grid__meta">
+        {formatRelativeDate(form.updated_at, i18n.language)}
+      </td>
+      <td className="forms__explorer-grid__actions">
+        <FormRowMenu form={form} />
+      </td>
+    </tr>
+  );
+};
+
+/** Form list of the current user, for the scope selected in the left panel. */
 export const FormsExplorer = () => {
   const { t } = useTranslation();
+  const scope = useExplorerScope();
+  const query = useForms(scope);
+  const forms = flattenForms(query.data);
+  const count = query.data?.pages[0]?.count ?? 0;
+
   return (
     <div className="forms__explorer">
-      <h1 className="forms__explorer__title">{t("explorer.my_forms")}</h1>
-      <div className="forms__explorer__card">
-        <FormsExplorerEmpty />
+      <div className="forms__explorer__head">
+        <h1 className="forms__explorer__title">{t(`explorer.scope.${scope}`)}</h1>
+        {query.data && (
+          <span className="forms__explorer__count">
+            {t("explorer.count", { count })}
+          </span>
+        )}
       </div>
+      <div className="forms__explorer__card">
+        {query.isLoading ? (
+          <div className="forms__explorer__loading">
+            <Spinner />
+          </div>
+        ) : forms.length === 0 ? (
+          <FormsExplorerEmpty showCreate={scope === "mine"} />
+        ) : (
+          <div className="forms__explorer-grid__wrap">
+            <table className="forms__explorer-grid">
+              <thead>
+                <tr>
+                  <th>{t("explorer.columns.name")}</th>
+                  <th>{t("explorer.columns.status")}</th>
+                  <th className="forms__explorer-grid__num">
+                    {t("explorer.columns.responses")}
+                  </th>
+                  <th>{t("explorer.columns.modified")}</th>
+                  <th>
+                    <span className="forms__visually-hidden">
+                      {t("explorer.columns.actions")}
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {forms.map((form) => (
+                  <FormRow key={form.id} form={form} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      {query.hasNextPage && (
+        <div className="forms__explorer__more">
+          <Button
+            variant="bordered"
+            color="neutral"
+            disabled={query.isFetchingNextPage}
+            onClick={() => query.fetchNextPage()}
+          >
+            {t("explorer.load_more")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

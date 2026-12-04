@@ -1,0 +1,301 @@
+import {
+  InfiniteData,
+  QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import * as api from "./formsApi";
+import {
+  Form,
+  FormListItem,
+  FormPatch,
+  FormScope,
+  FormsFilters,
+  Paginated,
+  Question,
+  QuestionInput,
+  WithDraftRevision,
+} from "./types";
+import {
+  removeQuestion,
+  reorderQuestions,
+  upsertQuestion,
+  withDraftRevision,
+} from "../utils/cache";
+
+export const formKeys = {
+  all: ["forms"] as const,
+  lists: () => [...formKeys.all, "list"] as const,
+  list: (scope: FormScope, filters: FormsFilters) =>
+    [...formKeys.lists(), scope, filters] as const,
+  detail: (id: string) => [...formKeys.all, "detail", id] as const,
+};
+
+/** Paginated list of forms; `fetchNextPage` loads the following page. */
+export const useForms = (scope: FormScope, filters: FormsFilters = {}) => {
+  return useInfiniteQuery({
+    queryKey: formKeys.list(scope, filters),
+    queryFn: ({ pageParam }) => api.getForms(scope, filters, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
+  });
+};
+
+/** Flatten the pages of `useForms`. */
+export const flattenForms = (
+  data: InfiniteData<Paginated<FormListItem>> | undefined,
+): FormListItem[] => data?.pages.flatMap((page) => page.results) ?? [];
+
+export const useForm = (id: string | undefined) => {
+  return useQuery({
+    queryKey: formKeys.detail(id ?? ""),
+    queryFn: () => api.getForm(id!),
+    enabled: !!id,
+  });
+};
+
+const setFormCache = (queryClient: QueryClient, form: Form) => {
+  queryClient.setQueryData(formKeys.detail(form.id), form);
+};
+
+const invalidateLists = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: formKeys.lists() });
+
+/**
+ * Draft writes run one after the other (react-query mutation scope), so each one reads the
+ * revision returned by the previous one instead of racing into a 412.
+ */
+const DRAFT_SCOPE = { id: "form-draft-writes" };
+
+const cachedRevision = (queryClient: QueryClient, id: string) => {
+  const form = queryClient.getQueryData<Form>(formKeys.detail(id));
+  if (!form) {
+    throw new Error(`Form ${id} is not loaded: no draft revision to send.`);
+  }
+  return form.draft_revision;
+};
+
+export const useMutationCreateForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (title?: string) => api.createForm(title),
+    onSuccess: (form) => {
+      setFormCache(queryClient, form);
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+/**
+ * PATCH title / description / settings / response_reach. Sends the cached `draft_revision` as
+ * `If-Match` and stores the returned form (with its new revision) in the cache.
+ * A conflict rejects with an APIError of code 412 (see `isDraftConflict`).
+ */
+export const useMutationUpdateForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: DRAFT_SCOPE,
+    mutationFn: ({ id, ...patch }: { id: string } & FormPatch) =>
+      api.patchForm(id, patch, cachedRevision(queryClient, id)),
+    onSuccess: (form) => {
+      setFormCache(queryClient, form);
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+export const useMutationDeleteForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.deleteForm(id),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: formKeys.detail(id) });
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+export const useMutationDuplicateForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.duplicateForm(id),
+    onSuccess: (form) => {
+      setFormCache(queryClient, form);
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+export const useMutationFavoriteForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, favorite }: { id: string; favorite: boolean }) =>
+      api.setFormFavorite(id, favorite),
+    onSuccess: (form) => {
+      queryClient.setQueryData<Form>(formKeys.detail(form.id), (old) =>
+        old ? { ...old, is_favorite: form.is_favorite } : old,
+      );
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+/** Freeze the draft in a new version; the returned form replaces the cached one. */
+export const useMutationPublishForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.publishForm(id),
+    onSuccess: (form) => {
+      setFormCache(queryClient, form);
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+export const useMutationDiscardChanges = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.discardFormChanges(id),
+    onSuccess: (form) => {
+      setFormCache(queryClient, form);
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+export const useMutationToggleAccepting = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, accepting }: { id: string; accepting: boolean }) =>
+      api.toggleFormAccepting(id, accepting),
+    onSuccess: (form) => {
+      setFormCache(queryClient, form);
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+/** Apply a change to the questions of the cached form and adopt the new draft revision. */
+const updateQuestionsCache = (
+  queryClient: QueryClient,
+  formId: string,
+  draftRevision: number,
+  update: (questions: Question[]) => Question[],
+) => {
+  queryClient.setQueryData<Form>(formKeys.detail(formId), (form) =>
+    form
+      ? withDraftRevision(
+          { ...form, questions: update(form.questions) },
+          draftRevision,
+        )
+      : form,
+  );
+};
+
+const stripRevision = <T extends object>({
+  draft_revision: _revision, // eslint-disable-line @typescript-eslint/no-unused-vars
+  ...rest
+}: WithDraftRevision<T>): T => rest as unknown as T;
+
+/**
+ * Question mutations. Each one sends the cached `draft_revision` as `If-Match` (a stale
+ * revision rejects with a 412 APIError) and keeps `useForm`'s `questions` and `draft_revision`
+ * in sync with the response.
+ */
+export const useMutationCreateQuestion = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: DRAFT_SCOPE,
+    mutationFn: ({
+      formId,
+      ...data
+    }: { formId: string; type: Question["type"]; position?: number } & QuestionInput) =>
+      api.createQuestion(formId, data, cachedRevision(queryClient, formId)),
+    onSuccess: (data, { formId }) =>
+      updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
+        upsertQuestion(qs, stripRevision(data)),
+      ),
+  });
+};
+
+export const useMutationUpdateQuestion = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: DRAFT_SCOPE,
+    mutationFn: ({
+      formId,
+      questionId,
+      ...data
+    }: { formId: string; questionId: string } & QuestionInput) =>
+      api.patchQuestion(
+        formId,
+        questionId,
+        data,
+        cachedRevision(queryClient, formId),
+      ),
+    onSuccess: (data, { formId }) =>
+      updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
+        upsertQuestion(qs, stripRevision(data)),
+      ),
+  });
+};
+
+export const useMutationDeleteQuestion = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: DRAFT_SCOPE,
+    mutationFn: ({ formId, questionId }: { formId: string; questionId: string }) =>
+      api.deleteQuestion(formId, questionId, cachedRevision(queryClient, formId)),
+    onSuccess: (data, { formId, questionId }) =>
+      updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
+        removeQuestion(qs, questionId),
+      ),
+  });
+};
+
+export const useMutationDuplicateQuestion = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: DRAFT_SCOPE,
+    mutationFn: ({ formId, questionId }: { formId: string; questionId: string }) =>
+      api.duplicateQuestion(
+        formId,
+        questionId,
+        cachedRevision(queryClient, formId),
+      ),
+    onSuccess: (data, { formId }) =>
+      updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
+        upsertQuestion(qs, stripRevision(data)),
+      ),
+  });
+};
+
+/** `order` lists every question id of the form. The cache is reordered optimistically. */
+export const useMutationReorderQuestions = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: DRAFT_SCOPE,
+    mutationFn: ({ formId, order }: { formId: string; order: string[] }) =>
+      api.reorderQuestions(formId, order, cachedRevision(queryClient, formId)),
+    onMutate: ({ formId, order }) => {
+      const previous = queryClient.getQueryData<Form>(formKeys.detail(formId));
+      queryClient.setQueryData<Form>(formKeys.detail(formId), (form) =>
+        form
+          ? { ...form, questions: reorderQuestions(form.questions, order) }
+          : form,
+      );
+      return { previous };
+    },
+    onError: (_error, { formId }, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(formKeys.detail(formId), context.previous);
+      }
+    },
+    onSuccess: (data, { formId, order }) =>
+      updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
+        reorderQuestions(qs, order),
+      ),
+  });
+};

@@ -37,3 +37,137 @@
     font-size: 16px;
   }
 }
+
+.forms__explorer {
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .forms__explorer__title {
+      margin: 0;
+    }
+  }
+
+  &__count {
+    color: t.$fg2;
+    font-size: 13px;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 48px 0;
+  }
+
+  &__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+  }
+}
+
+.forms__explorer-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  &__wrap {
+    overflow-x: auto;
+  }
+
+  th {
+    padding: 12px 16px;
+    border-bottom: 1px solid t.$border;
+    color: t.$fg2;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid t.$border;
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  &__row:hover {
+    background-color: t.$hover;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 220px;
+
+    a {
+      color: t.$fg;
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: t.$radius;
+    background-color: t.$brand-tint;
+    color: t.$brand-text;
+
+    .material-icons {
+      font-size: 18px;
+    }
+  }
+
+  &__fav {
+    color: t.$fg3;
+    font-size: 16px;
+  }
+
+  &__num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  &__meta {
+    color: t.$fg2;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    width: 48px;
+  }
+
+  @media (max-width: 640px) {
+    th:nth-child(2),
+    td:nth-child(2),
+    th:nth-child(3),
+    td:nth-child(3) {
+      display: none;
+    }
+  }
+}
+
+.forms__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

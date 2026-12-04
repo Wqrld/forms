@@ -6,6 +6,9 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { redirect } from "@/features/api/fetchApi";
 import { useAuth } from "@/features/auth/Auth";
+import { NewFormButton } from "@/features/forms-explorer/components/NewFormButton";
+import { useExplorerScope } from "@/features/forms-explorer/hooks/useExplorerScope";
+import { FormScope } from "@/features/forms/api/types";
 import { SpinnerPage } from "@/features/ui/components/spinner/SpinnerPage";
 import { GlobalLayout } from "../global/GlobalLayout";
 import { HeaderIcon, HeaderRight } from "../header/Header";
@@ -20,8 +23,11 @@ export const getExplorerLayout = (page: React.ReactElement) => {
   );
 };
 
-const NAV_ITEMS = [
-  { href: "/forms", icon: "description", label: "explorer.my_forms" },
+const NAV_ITEMS: { scope: FormScope; icon: string }[] = [
+  { scope: "mine", icon: "description" },
+  { scope: "shared", icon: "group" },
+  { scope: "recent", icon: "schedule" },
+  { scope: "favorites", icon: "star_border" },
 ];
 
 /**
@@ -31,6 +37,7 @@ const NAV_ITEMS = [
 export const ExplorerLayout = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
   const { pathname } = useRouter();
+  const currentScope = useExplorerScope();
   const { user } = useAuth();
 
   useSyncUserLanguage();
@@ -52,22 +59,33 @@ export const ExplorerLayout = ({ children }: { children: React.ReactNode }) => {
       rightHeaderContent={<HeaderRight />}
       leftPanelContent={
         <>
-          <nav className="forms__explorer-nav">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={clsx("forms__explorer-nav__item", {
-                  "forms__explorer-nav__item--active": pathname === item.href,
-                })}
-                aria-current={pathname === item.href ? "page" : undefined}
-              >
-                <span className="material-icons" aria-hidden="true">
-                  {item.icon}
-                </span>
-                {t(item.label)}
-              </Link>
-            ))}
+          <div className="forms__explorer-nav__actions">
+            <NewFormButton fullWidth />
+          </div>
+          <nav className="forms__explorer-nav" aria-label={t("explorer.nav")}>
+            {NAV_ITEMS.map((item) => {
+              const active =
+                pathname === "/forms" && currentScope === item.scope;
+              return (
+                <Link
+                  key={item.scope}
+                  href={
+                    item.scope === "mine"
+                      ? "/forms"
+                      : `/forms?scope=${item.scope}`
+                  }
+                  className={clsx("forms__explorer-nav__item", {
+                    "forms__explorer-nav__item--active": active,
+                  })}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <span className="material-icons" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {t(`explorer.scope.${item.scope}`)}
+                </Link>
+              );
+            })}
           </nav>
           <LeftPanelMobile />
         </>

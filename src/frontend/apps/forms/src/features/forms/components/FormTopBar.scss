@@ -1,0 +1,134 @@
+@use "@/styles/tokens" as t;
+
+.forms__form-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.forms__form-topbar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px 0;
+  background-color: t.$bg;
+  border-bottom: 1px solid t.$border;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  &__left {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__back {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: t.$radius;
+    color: t.$fg2;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: t.$hover;
+      color: t.$fg;
+    }
+
+    .material-icons {
+      font-size: 18px;
+    }
+  }
+
+  &__title {
+    flex: 0 1 28ch;
+    min-width: 80px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: t.$radius;
+    background: none;
+    color: t.$fg;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+
+    &:hover:not(:read-only) {
+      border-color: t.$border;
+    }
+
+    &:focus {
+      border-color: t.$border-focus;
+      outline: none;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  &__tab {
+    padding: 10px 14px 9px;
+    border-bottom: 3px solid transparent;
+    color: t.$fg2;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      color: t.$fg;
+    }
+
+    &--active,
+    &--active:hover {
+      border-bottom-color: t.$brand;
+      color: t.$brand-text;
+    }
+  }
+
+  &__count {
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background-color: t.$surface3;
+    color: t.$fg2;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    &__back-label {
+      display: none;
+    }
+  }
+}
+
+.forms__form-placeholder {
+  padding: 48px 16px;
+  color: t.$fg2;
+  text-align: center;
+}

@@ -21,7 +21,38 @@
         "empty": {
           "title": "Nothing here yet",
           "description": "Forms you create or that are shared with you will appear here."
-        }
+        },
+        "new_form": "New form",
+        "nav": "Forms navigation",
+        "count_one": "{{count}} form",
+        "count_other": "{{count}} forms",
+        "load_more": "Load more",
+        "scope": {
+          "mine": "My forms",
+          "shared": "Shared with me",
+          "recent": "Recent",
+          "favorites": "Favorites"
+        },
+        "columns": {
+          "name": "Name",
+          "status": "Status",
+          "responses": "Responses",
+          "modified": "Last modified",
+          "actions": "Actions"
+        },
+        "actions": {
+          "label": "Actions for {{title}}",
+          "open": "Open",
+          "duplicate": "Duplicate",
+          "favorite": "Add to favorites",
+          "unfavorite": "Remove from favorites",
+          "delete": "Delete"
+        },
+        "delete": {
+          "title": "Delete this form?",
+          "description": "\"{{title}}\" will be moved to the trash."
+        },
+        "create": "Create a form"
       },
       "401": {
         "title": "You need to be logged in to access this page.",
@@ -34,6 +65,32 @@
       "404": {
         "title": "This page doesn't exist.",
         "button": "Home"
+      },
+      "form": {
+        "untitled": "Untitled form",
+        "title_label": "Form title",
+        "back": "Back to my forms",
+        "unpublished_changes": "Unpublished changes",
+        "coming_next": "Coming next.",
+        "status": {
+          "draft": "Draft",
+          "accepting": "Accepting responses",
+          "closed": "Closed"
+        },
+        "tabs": {
+          "questions": "Questions",
+          "responses": "Responses",
+          "settings": "Settings"
+        },
+        "publish": {
+          "label": "Publish",
+          "changes": "Publish changes",
+          "success": "Form published."
+        },
+        "copy_link": {
+          "label": "Copy link",
+          "success": "Link copied."
+        }
       }
     }
   },
@@ -59,7 +116,38 @@
         "empty": {
           "title": "Rien pour l'instant",
           "description": "Les formulaires que vous créez ou qui sont partagés avec vous apparaîtront ici."
-        }
+        },
+        "new_form": "Nouveau formulaire",
+        "nav": "Navigation des formulaires",
+        "count_one": "{{count}} formulaire",
+        "count_other": "{{count}} formulaires",
+        "load_more": "Voir plus",
+        "scope": {
+          "mine": "Mes formulaires",
+          "shared": "Partagés avec moi",
+          "recent": "Récents",
+          "favorites": "Favoris"
+        },
+        "columns": {
+          "name": "Nom",
+          "status": "Statut",
+          "responses": "Réponses",
+          "modified": "Dernière modification",
+          "actions": "Actions"
+        },
+        "actions": {
+          "label": "Actions pour {{title}}",
+          "open": "Ouvrir",
+          "duplicate": "Dupliquer",
+          "favorite": "Ajouter aux favoris",
+          "unfavorite": "Retirer des favoris",
+          "delete": "Supprimer"
+        },
+        "delete": {
+          "title": "Supprimer ce formulaire ?",
+          "description": "« {{title}} » sera déplacé dans la corbeille."
+        },
+        "create": "Créer un formulaire"
       },
       "401": {
         "title": "Vous devez être connecté pour accéder à cette page.",
@@ -72,6 +160,32 @@
       "404": {
         "title": "Cette page n'existe pas.",
         "button": "Accueil"
+      },
+      "form": {
+        "untitled": "Formulaire sans titre",
+        "title_label": "Titre du formulaire",
+        "back": "Retour à mes formulaires",
+        "unpublished_changes": "Modifications non publiées",
+        "coming_next": "Bientôt disponible.",
+        "status": {
+          "draft": "Brouillon",
+          "accepting": "Réponses ouvertes",
+          "closed": "Fermé"
+        },
+        "tabs": {
+          "questions": "Questions",
+          "responses": "Réponses",
+          "settings": "Paramètres"
+        },
+        "publish": {
+          "label": "Publier",
+          "changes": "Publier les modifications",
+          "success": "Formulaire publié."
+        },
+        "copy_link": {
+          "label": "Copier le lien",
+          "success": "Lien copié."
+        }
       }
     }
   },

@@ -1,5 +1,9 @@
 @use "@/styles/tokens" as t;
 
+.forms__explorer-nav__actions {
+  padding: 16px 16px 0;
+}
+
 .forms__explorer-nav {
   display: flex;
   flex-direction: column;
