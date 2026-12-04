@@ -80,7 +80,9 @@ class FormSettings(BaseModel):
     allow_submit_another: bool = True
     closed_message: str = ""
     privacy_notice: str = ""                   # shown above submit button
-    retention_days: int | None = None          # P2: auto-delete responses older than N days
+    retention_mode: Literal["none", "after_days", "on_date"] = "none"   # P2a: response retention
+    retention_days: int | None = None          # after_days: delete each response N days after submission
+    retention_date: date | None = None         # on_date: delete all responses on that date (e.g. after an event)
     is_quiz: bool = False                      # P3
     anonymous: bool = False                    # P2a: never store respondent/email on Response; requires collect_email="none"
     results_min_responses: int = 0             # P2a: hide results (text answers or all) from viewers below N responses
@@ -129,6 +131,7 @@ historical answers attached to it.
 |---|---|---|
 | `form` | FK | |
 | `number` | PositiveInt | 1, 2, 3… unique with form |
+| `schema_version` | Char(16) | `v1`, `v2`… incremented when the question type schema changes (new types added, config fields removed). Used by the respondent page to select a legacy renderer for old versions. |
 | `schema` | JSONB | full serialised form: title, description, settings subset needed by respondents, ordered questions with config/validation/logic |
 | `published_by` | FK User | |
 | `published_at` | DateTime | |
@@ -295,7 +298,7 @@ Same structure as Drive; role from explicit access or edit-link definition.
 | Ability | reader | editor | administrator | owner |
 |---|:-:|:-:|:-:|:-:|
 | `retrieve` (see questions & settings) | ✓ | ✓ | ✓ | ✓ |
-| `responses_list` / `responses_export` / view summary | ✓ | ✓ | ✓ | ✓ |
+| `responses_list` / `responses_export` / view summary (explicit access only) | ✓ | ✓ | ✓ | ✓ |
 | `update` (edit questions, settings, theme) | | ✓ | ✓ | ✓ |
 | `publish`, `toggle_accepting` | | ✓ | ✓ | ✓ |
 | `responses_delete` | | | ✓ | ✓ |
@@ -314,7 +317,12 @@ Same structure as Drive; role from explicit access or edit-link definition.
 > Should *reader* see responses? Responses can contain personal data; in Google Forms only editors
 > see responses. **Decision:** introduce no new role; *reader* = "can view responses". Shown in the
 > ShareModal role descriptions as "Viewer — can see the form and its responses". Revisit if DPOs object
-> (open question Q4 in roadmap).
+> (open question Q4 in roadmap). Responses are only visible through an **explicit** access (user
+> or team): a role granted by the edit link (`link_reach`/`link_role`) never exposes responses.
+>
+> **Note on anonymous forms:** when `settings.anonymous` is on, the author sees response numbers
+> and answer content but no respondent identity. The "Viewer" role on an anonymous form sees the
+> same anonymised data.
 
 Respondent-side check (`Form.can_respond(user, invitation_email=None)`): form not deleted, status
 `published`, effective accepting (toggle ∧ schedule ∧ cap), and reach:
@@ -327,4 +335,9 @@ user has any FormAccess (so collaborators can test).
 - Summaries computed with SQL over JSONB (`jsonb_each`, `jsonb_array_elements_text`) per question type,
   cached in Redis keyed by `(form_id, response_count, version)`; recomputed lazily.
 - `response_count` via `F("response_count") + 1` inside the submit transaction; `number` taken from
-  it (`select_for_update` on the Form row — fine at form scale; revisit with a sequence if hot).
+  it (`select_for_update` on the Form row).
+- **Lock scope:** `select_for_update` on the Form row covers quota checks and response count. The
+  unique answer check (`ResponseUniqueValue`) uses a row-level lock on the side table, *not* the
+  Form row, to reduce contention.
+- **Long answers:** for forms with > 50k responses, consider moving `Response.answers` to a separate
+  `ResponseAnswerDetail` table to avoid carrying large JSONB blobs in every response retrieval.

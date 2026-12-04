@@ -109,6 +109,9 @@ tokens via token exchange.
 `GET /config/` (Drive's ConfigView + `DRIVE_INTEGRATION_ENABLED`, `DRIVE_APP_URL`,
 `FORMS_ALLOW_PUBLIC_RESPONSES`, `FORMS_CAPTCHA_BACKEND`, `FORMS_RESPONSE_FILE_MAX_SIZE`) ·
 `GET /entitlements/` (P3) · OIDC routes from `lasuite.oidc_login.urls` · dockerflow heartbeats.
+**Throttles on authoring API:** the search endpoint (`/forms/search/`) uses a 10/min per-user
+throttle to prevent resource exhaustion on large form collections. The `regenerate-slug` action
+uses a 5/min per-user throttle to prevent link thrashing.
 
 ## 2. Respondent API (public, separate viewset)
 
@@ -141,7 +144,9 @@ Server-side submit pipeline (single DB transaction except side-effects):
 3. validate answers against the **version's** schema via the question-type registry
    (required, types, option ids exist, validation rules, condition-aware: visibility evaluated top-down, answers of hidden questions dropped, hidden questions
    neither required nor validated — see 10-pages-and-conditions);
-4. `select_for_update` Form → `number = response_count + 1`; create Response; update counters;
+4. `select_for_update` on the Form row → `number = response_count + 1`; create Response; update counters.
+   The unique answer check (`ResponseUniqueValue`) uses a separate row-level lock on the side table
+   to avoid contention on the Form row.
 5. `transaction.on_commit`: enqueue `notify_new_response(response_id)`, `send_respondent_receipt`
    (if applicable), and `mark_drive_sheet_dirty(form_id)`.
 

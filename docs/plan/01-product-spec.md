@@ -56,7 +56,7 @@ Legend: **P1** = MVP (v0.1), **P2** = v0.2, **P3** = later (Milestone 4), **P4**
 | Schedule open/close date, max number of responses | P2 |
 | Confirmation message after submit, "Submit another response" link | P1 |
 | Show summary of results to respondents | P3 |
-| Data retention: auto-delete responses after N days | P2 |
+| Data retention: author marks when responses are deleted — N days after submission, or all on a chosen date | P2 |
 | Privacy notice text / link shown on the form (GDPR) | P1 |
 
 ### 2.4 Responses

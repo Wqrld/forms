@@ -3,9 +3,11 @@
 This repo is a **third-party proposal for a new La Suite app (Google-Forms-like)** — it is *not* an
 official La Suite project. Never present it as one: no "La Suite Forms" product name in UI copy,
 no government domains (`*.gouv.fr`) or official logos in examples, demo data or screenshots; use
-`example.org`. Describing it as "built for / compatible with La Suite" is fine. As of the first commit it contains only the
-design: no application code yet. Your job in a new session is usually to **implement the next
-milestone of `docs/plan/09-roadmap.md`**, following the design docs.
+`example.org`. Describing it as "built for / compatible with La Suite" is fine. Milestone 0 (minus Helm/CI) and the
+Milestone 1 backend are implemented; **the "Current status" section at the top of
+`docs/plan/09-roadmap.md` says what is done and what comes next** — start there. Your job in a new
+session is usually to implement the next step listed there, following the design docs, and to
+update that section (and the checklists) when you finish.
 
 ## Read first (in this order)
 1. `docs/plan/README.md` — index + key decisions table.
@@ -57,6 +59,14 @@ milestone of `docs/plan/09-roadmap.md`**, following the design docs.
   through `var(--c--contextuals--…)` tokens, react-query hooks `useX` / `useMutationX`.
 - Dev ports: block **87xx** (frontend 8700, backend 8701, nginx/keycloak 8702, mailcatcher 8703,
   postgres 8704, redis 8705, minio 8706/8707) so Forms runs next to Drive/Docs.
+
+## Working method
+- Work in small verified chunks (one area at a time). If delegating, use **one Sonnet subagent at a
+  time** with a tight scope — not parallel Opus agents (the usage limit is shared).
+- After each chunk: run backend tests + ruff + pylint (and frontend lint/tsc/test/build), then
+  commit it as one gitlint commit with a CHANGELOG entry. Don't commit the unfinished `src/helm/`.
+- Docker is rootless on the main dev machine: prefix `DOCKER_USER=0:0` (and `USER_ID=0` for
+  `bin/*`). Stop the stack (`make stop`) when done.
 
 ## Keeping the design in sync
 - If implementation forces a design change, update the relevant `docs/plan/*.md` in the same PR.

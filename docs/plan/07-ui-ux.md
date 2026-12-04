@@ -125,6 +125,9 @@ Layout
   "Published" button: the badge already says so. ⋮ menu: Version history, Duplicate, pre-filled
   link (P2), blank PDF (P2), shortcuts, Move to trash. On phones only back, title, Preview, the
   primary action (icon) and ⋮ remain.
+- **Shift-click multi-select** in the outline: click a question, shift-click another to select the
+  range. Bulk actions (duplicate, move, delete, change type) apply to all selected. This mirrors
+  Google Forms and is essential when authors need to copy a block of related questions.
 - `Tabs` (ui-kit) for **Questions | Responses (n) | Settings**, left-aligned under the breadcrumb;
   each tab is a route so it's linkable.
 - **Responses summary** leaves identity questions (autofilled name, email) out of the charts and
@@ -222,7 +225,8 @@ Grouped cards with `Switch`/`RadioGroup`/`Select` rows, mirroring the order of 0
    responses (P2), Closed message.
 3. **Presentation** — Confirmation message, Show progress bar (P2), Shuffle question order (P2),
    "Submit another response" link, organisation logo / header image (P2).
-4. **Privacy** — Privacy notice text, Delete responses after N days (P2).
+4. **Privacy** — Privacy notice text, **Delete responses**: Never / N days after submission /
+   On a date (`DatePicker`) (P2, see 08 §Retention).
 5. **Notifications** — same controls as the 🔔 popover.
 
 ## 5. Share & Send

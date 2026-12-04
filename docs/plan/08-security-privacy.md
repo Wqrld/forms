@@ -11,7 +11,7 @@ That changes the threat model compared with Drive/Docs.
 | Phishing forms hosted on a gov domain ("enter your password") | Footer "Never submit passwords through this form" + **Report abuse** link (→ `abuse` email / admin flag `Form.is_blocked`); heuristic warning in editor when a question title matches password/IBAN/card patterns; operators can set `FORMS_ALLOW_PUBLIC_RESPONSES=False` or restrict public forms via entitlements (`can_create_public_form`, P3); admin action to block a form (respond page shows "This form has been disabled"). |
 | Open mail relay via "send me a copy" | `FORMS_RESPONDENT_RECEIPT_MODE=verified_only` default; see 05 §3. No author HTML in mails. |
 | XSS through author content (titles, descriptions, options) | Treated as plain text everywhere (React escaping); P2 limited markdown rendered with a whitelist sanitiser server-side (`nh3`); no `dangerouslySetInnerHTML` of raw content. |
-| Formula injection in CSV/XLSX/ODS & Drive sheet | Prefix cells starting with `= + - @ \t \r` with `'`; set XLSX cells as explicit strings. |
+| Formula injection in CSV/XLSX/ODS & Drive sheet | Prefix cells starting with `= + - @ \t \r` with `'`; set XLSX cells as explicit strings. Also guard numeric-looking strings (≥ 12 digits — potential credit card / national ID) by storing them as explicit strings, not numbers. |
 | Malicious file uploads (P2) | Presigned PUT to a quarantine prefix, size/type limits enforced in the policy and re-checked, `lasuite.malware_detection` (same as Drive) before files become downloadable; downloads only for authors via media-auth signed requests, `Content-Disposition: attachment`; unclaimed uploads purged after 24 h. |
 | Enumeration of forms | Respond URLs use random 12–16 char slugs (≥ 72 bits), not UUIDs; regenerate-slug action; `noindex` meta + `X-Robots-Tag: noindex` on `/f/*` (author can't opt into indexing in P1). |
 | Clickjacking of authoring UI | `X-Frame-Options: DENY` everywhere except `/f/*` (which must be embeddable; contains no privileged actions). |
@@ -33,8 +33,19 @@ Forms is a processor. Product features supporting compliance:
   Redis with short TTL); `client_fingerprint` is a hashed random cookie id, not a device fingerprint.
 - **Transparency**: per-form privacy notice shown above the submit button; P1 shows a default notice
   template the author must review before publishing a form that collects email.
-- **Retention**: per-form "delete responses after N days" (P2) executed by a daily Celery beat job;
-  trashed forms purged after 30 days with their responses and files.
+- **Retention** (P2a): the author marks when responses are deleted (`FormSettings.retention_mode`):
+  *never* (default), *N days after each submission*, or *all responses on a chosen date* (e.g. the
+  day after an event). A daily Celery beat job (`purge_expired_responses`) hard-deletes expired
+  responses and their files, updates `response_count`, and triggers a Drive sheet resync.
+  - The respond page states it next to the privacy notice ("Your answers will be deleted on …" /
+    "… N days after you submit"), as GDPR transparency requires.
+  - Shortening the period or picking an earlier date asks for confirmation showing how many existing
+    responses will be deleted at the next run; the rule applies to existing responses too.
+  - Owners/subscribers get an email 7 days before an *on date* purge (needs M2 email pipeline);
+    the responses page shows a banner with the deletion date.
+  - Exports already downloaded and Drive spreadsheets that were unlinked are out of Forms' reach;
+    the settings help text says so. Optional operator cap `FORMS_MAX_RETENTION_DAYS`.
+  Trashed forms are purged after 30 days with their responses and files.
 - **Rights**: authors can delete individual responses; respondents with an edit link (P2) can edit
   theirs; admins can search & delete responses by respondent email (admin action) for erasure requests.
 - **Export**: CSV/XLSX/ODS, plus JSON (P2) for portability.

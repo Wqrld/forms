@@ -60,6 +60,16 @@ must still hold a refresh token so it can mint a fresh subject access token befo
 deployments without Menshen. Keep `DriveClient` behind an interface so C can be added if an IdP
 forbids offline tokens.
 
+> **Note (v0.2):** ship M2 with `DRIVE_AUTH_MODE=direct` (option A) and defer the Menshen token
+> exchange path to v0.2b. This avoids deploying Menshen as a new service in the initial release
+> and keeps the critical path focused on the Drive upstream PR.
+
+> **Development without Drive:** a third mode `DRIVE_AUTH_MODE=fake` (dev/test only, refused in
+> `Production`) swaps in a `FakeDriveClient` that writes the generated workbook to the media
+> storage (MinIO) and returns a fake file id and "Open in Drive" URL. It exercises the whole sync
+> path (debounce, status card, failure emails, unlink) without Drive or the upstream PR; backend
+> tests mock the HTTP calls of the real client.
+
 Menshen configuration for Forms (admin):
 - `ServiceProvider` "forms" (audience = Forms' OIDC client id) + credentials; `ServiceProvider` "drive".
 - `TokenExchangeRule` forms → drive, `exchanged_token_duration` 5 min.

@@ -119,6 +119,9 @@ TanStack Query 5, react-hook-form, i18next, react-toastify via ui-kit toasts, po
   Storybook-like dev and unit tests.
 - The respondent page must stay light: **no PostHog, no Gaufre, no UserMenu when anonymous**,
   lazy-load the editor bundle only on `/forms/*`.
+- **Lazy-load question type components** on the respond page: only bundle the types present in
+  the form's schema (never all P1 types at once). This keeps the JS payload under the 150 KB gz
+  budget even for complex forms with many different question types.
 
 ### Routes (pages router, static export)
 | Route | Page | Auth |
@@ -135,6 +138,9 @@ TanStack Query 5, react-hook-form, i18next, react-toastify via ui-kit toasts, po
 | `/401`, `/403`, `/404` | Errors | — |
 
 nginx `try_files` regexes map each dynamic route to its exported `[id].html` (Drive pattern).
+A generated `nginx.conf` template (derived from the pages directory in CI) is version-controlled
+and tested to catch mapping errors before merge. With 15+ dynamic route patterns, the static
+export nginx mapping is fragile and must be tested end-to-end.
 `/f/*` pages are served with `X-Frame-Options` **removed** and `Content-Security-Policy:
 frame-ancestors *` (configurable) so forms are embeddable; everything else keeps `DENY`.
 

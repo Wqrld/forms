@@ -2,17 +2,54 @@
 
 Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 
+## Current status (2026-12-03) — read this first in a new session
+
+**Done & committed on `main`:** M0 backend/dev stack/frontend skeleton/mail pipeline; M1 backend
+models + question registry, forms & questions authoring API, public respond API, responses API
+(list/detail/delete/summary/CSV·XLSX·ODS export). 744 backend tests green, ruff + pylint 10/10.
+
+**Next up (in order):**
+1. **M1 frontend towards the first demo** (build → publish → respond → see answers):
+   a. shared styles: port the mockup's CSS variables (`--fg2`, `--border`, `--bg`, …) to
+      `var(--c--contextuals--…)` tokens once; b. explorer list + **editor** with Publish;
+   c. **respond page** `/f/[slug]` + confirmation (handle 409 `version_outdated` by reloading);
+   d. **responses table**. Use `docs/mockup/index.html` (+ `docs/assets/screenshots/`) as the spec
+   for each screen: port its layout/CSS, replace `.btn`/`.sel`/`.alert`/modals with ui-components,
+   rename classes to `forms__…`.
+2. M1 backend chunk 3: accesses/invitations (as Drive) + users search (needs `pg_trgm`/`fuzzystrmatch`).
+3. Demo command with realistic forms & responses; Settings tab; Share & Send modals; charts.
+4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
+   **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
+   `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
+   *Deferred to a later version by the user (2026-12-04).*
+5. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
+   widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
+
+**Decisions taken during implementation** (already reflected in the docs below or in code):
+- Responses are visible/exportable only through an **explicit** access (user/team), never through
+  the edit link role (doc 03 §3).
+- `PATCH` on a form requires `If-Match` (412 `draft_conflict` / 428 when missing); `accepting_responses`
+  only changes via `toggle-accepting/`.
+- Submissions are validated against the current version; a stale `version` → 409 `version_outdated`.
+- Exports are synchronous for now (async above 5 000 rows still to do).
+- Drive will be developed against a **fake `DriveClient` mode** (writes the workbook to MinIO/local
+  storage, returns a fake file id) so M2 doesn't wait for the upstream Drive PR.
+
+**Dev environment notes:** Docker is rootless on the main dev machine → prefix `DOCKER_USER=0:0`
+(and `USER_ID=0` for `bin/*`). `make lint-pylint` diffs against `origin/main` (no remote yet) → run
+`bin/compose run --rm --no-deps app-dev pylint core forms_project demo e2e` instead.
+
 ## Milestone 0 — Scaffolding incl. Kubernetes/Helm (≈2 w)
-- [ ] `git init` the `forms/` repo; copy Drive's top-level files (Makefile, Dockerfile, compose,
+- [x] `git init` the `forms/` repo; copy Drive's top-level files (Makefile, Dockerfile, compose,
       bin/, env.d/, gitlint/, renovate, CI workflows, CHANGELOG/CONTRIBUTING/SECURITY/LICENSE).
-- [ ] Backend skeleton: `forms_project` settings (Drive's class hierarchy minus WOPI/ltree/SDK relay),
+- [x] Backend skeleton: `forms_project` settings (Drive's class hierarchy minus WOPI/ltree/SDK relay),
       `core` app with `BaseModel`, `User`, OIDC backend, `ConfigView`, admin, dockerflow, Celery app.
-- [ ] Keycloak realm `forms` + client; ports 87xx; `make bootstrap` green.
-- [ ] Frontend skeleton: Next.js app `apps/forms` on `@gouvfr-lasuite/ui-components` 1.x,
+- [x] Keycloak realm `forms` + client; ports 87xx; `make bootstrap` green.
+- [x] Frontend skeleton: Next.js app `apps/forms` on `@gouvfr-lasuite/ui-components` 1.x,
       `cunningham.ts` + `build-theme`, `_app.tsx` providers, `fetchAPI`, `Auth`, `ConfigProvider`,
       i18n, layouts (Simple/Explorer), Header (logo, Gaufre, UserMenu, LanguagePicker), 401/403,
       home Hero, nginx conf with try_files mapping.
-- [ ] Logo/favicons (design task).
+- [ ] Logo/favicons (design task). *(neutral placeholder SVG in place)*
 - [ ] CI: lint, tests, build, e2e login spec.
 - [ ] **Kubernetes from day 1** ([11](11-kubernetes-helm.md)): `src/helm/forms` chart (copied from
       Drive, WOPI removed, respond ingress, two celery worker pools, beat singleton), helmfile with
@@ -20,17 +57,17 @@ Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
       test, chart release to GitHub Pages, Docker Hub images; `docs/installation/kubernetes.md`.
 
 ## Milestone 1 — Author & respond (≈4 w) → internal alpha
-- [ ] Models: Form, Question, FormVersion, Response, FormAccess, Invitation, LinkTrace, Favorite.
-- [ ] Question type registry (backend pydantic configs, answer validators, text renderers,
+- [x] Models: Form, Question, FormVersion, Response, FormAccess, Invitation, LinkTrace, Favorite.
+- [x] Question type registry (backend pydantic configs, answer validators, text renderers,
       aggregators, exporters) for P1 types: short_text, long_text, single_choice, multiple_choice,
       dropdown, linear_scale, date, email, text_block.
-- [ ] Authoring API (forms CRUD, trash, duplicate, questions CRUD/reorder, publish/discard,
+- [ ] *(forms & questions part done; accesses/invitations/users search pending)* Authoring API (forms CRUD, trash, duplicate, questions CRUD/reorder, publish/discard,
       `If-Match` concurrency), accesses/invitations (copied from Drive), users search.
-- [ ] Public API (`/public/forms/{slug}/` read & submit) with throttles, honeypot, reach checks.
+- [x] Public API (`/public/forms/{slug}/` read & submit) with throttles, honeypot, reach checks.
 - [ ] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,
       outline, SortableList, type selector, autosave, publish), preview, respond page, confirmation,
       Share modal, Send modal (link + embed).
-- [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export.
+- [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(backend done, frontend pending)*
 - [ ] Settings tab (P1 settings).
 - [ ] Demo command with realistic forms & responses.
 
@@ -38,28 +75,32 @@ Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 - [ ] MJML templates + `make mails-build`; Celery `mail` queue; `EmailDelivery`; subscriptions API +
       🔔 popover; response notification (with burst coalescing); respondent receipt
       (verified_only); invitation; export_ready; drive_sync_failed; unsubscribe link.
-- [ ] **Drive upstream PR**: `PUT items/{id}/content/` + external API action + tests + docs
-      (start in week 1 of M1 — the review cycle is the critical path).
+- **Drive upstream PR**: `PUT items/{id}/content/` + external API action + tests + docs
+  (**start in Milestone 0**, before M1 models — the review cycle is the critical path).
 - [ ] Menshen: configure the forms → drive rule + `action:forms-sync-responses`; add Menshen to
       the `run-with-drive` dev profile; propose `update-content` in Menshen's La Suite reference doc.
+      **Deferred to v0.2b.** M2 ships with `DRIVE_AUTH_MODE=direct` (offline refresh token sent
+      directly to Drive). Menshen token exchange is added later as a safer, suite-standard path.
 - [ ] Forms: `DriveConnection` (offline_access consent flow, encrypted storage, refresh with lock),
-      `DriveClient` (modes `menshen` / `direct`, via `menshen_client`), workbook builder (xlsx + ods), `DriveSpreadsheetLink` create/sync/unlink,
+      `DriveClient` (`direct` mode for M2, `menshen` mode added in v0.2b), workbook builder (xlsx + ods), `DriveSpreadsheetLink` create/sync/unlink,
       debounce + beat safety net, status card UI, folder default "My files › Forms".
 - [ ] `make run-with-drive` dev profile; end-to-end Playwright scenario across both apps.
 - [ ] Docs: `docs/drive-integration.md` (operator setup for both apps & IdP).
 
-## Milestone 3 — v0.2 (≈7 w, split in two releases)
+## Milestone 3 — v0.2 (≈8 w, split in three releases)
 
-**v0.2a — structure & sharing (≈4 w)**
-Includes, for the course-feedback scenario: **anonymous responses on sign-in forms**, **minimum
-responses before results**, **choice grids** and the **number** type with totals (BBQ guests).
-**Pages + conditional questions/pages** ([10](10-pages-and-conditions.md)), file upload (with malware detection), time/number/rating/grid
-types, schedule open/close + max responses, edit after submit, restricted respondent allow-list +
-invitations, **respondent teams (People)**, daily digest, templates gallery, organisation logo & header
-image, retention job, captcha backend, QR code, Drive "choose folder" via SDK picker, response
-filters, zip of uploads.
+**v0.2a.1 — structure & pages (≈3 w)**
+Pages + conditional questions ([10](10-pages-and-conditions.md)), anonymous responses on sign-in
+forms, minimum responses before results, choice grids, number type with totals, file upload
+(with malware detection), time/rating types, schedule open/close + max responses, edit after
+submit, templates gallery, organisation logo & header image, **response retention** (delete after
+N days or on a chosen date, see 08 §Retention), captcha backend,
+QR code, Drive "choose folder" via SDK picker, response filters, zip of uploads.
 
-**v0.2b — registration & data quality (≈3.5 w)**
+**v0.2a.2 — sharing & teams (≈2 w)**
+Restricted respondent allow-list + invitations, **respondent teams (People)**, daily digest.
+
+**v0.2b — registration & data quality (≈3 w)**
 - [ ] Question `key` + **pre-filled links** + **hidden fields** (columns in table/exports/Drive sheet).
 - [ ] **Option quotas + waitlist** (counters in submit transaction, promotion on delete, emails).
 - [ ] **Server-side drafts** (save & continue later).
@@ -91,10 +132,13 @@ filters, zip of uploads.
 
 ## Critical path
 ```
-M0 ──► M1 (models/API) ──► M1 (editor/respond UI) ──► alpha
-          │
-          └─► Drive upstream PR (review/merge/release) ──► M2 Drive sheet ──► beta
-M1 (submit pipeline) ──► M2 emails ───────────────────────────────────────┘
+M0 ──► Drive upstream PR (review/merge/release)  ← started in M0
+ │
+ ├─► M1 (models/API) ──► M1 (editor/respond UI) ──► alpha
+ │
+ └─► M1 (submit pipeline) ──► M2 emails ──────────┐
+                                                   │
+Drive PR merged ──► M2 Drive sheet ──► beta ◄──────┘
 ```
 If the Drive PR is delayed: ship M2 with **"Create spreadsheet snapshot"** (create a new file via
 the already-available `children` + `upload-ended` API, user-triggered) as a stop-gap, and switch
@@ -111,7 +155,7 @@ to live sync once Drive releases the `content` action.
 | Q6 | Respondent receipts to unverified addresses? | No in P1 (`verified_only`); from v0.2b, typed addresses can be verified by email code (`input_verified`) and then receive receipts. Raw unverified receipts stay off. |
 | Q7 | Domain for respond links (same host or e.g. `forms.example/f/…` vs `f.example/…`)? | Same host. |
 | Q8 | Repository home: `suitenumerique/forms`? Copyright holder in LICENSE? | MIT chosen (LICENSE added, holder "Forms contributors"; the project is an independent proposal to La Suite, not an official La Suite project); repo home open. |
-| Q10 | How does Drive validate Menshen-issued tokens in production: introspection at Menshen, JWT verification via Menshen's JWKS, or both? Is any Drive deployment already wired to Menshen? (Drive's code has no Menshen reference today.) | Ask the Menshen/Drive maintainers; fall back to `DRIVE_AUTH_MODE=direct` |
+| Q10 | How does Drive validate Menshen-issued tokens in production: introspection at Menshen, JWT verification via Menshen's JWKS, or both? Is any Drive deployment already wired to Menshen? (Drive's code has no Menshen reference today.) | Deferred to v0.2b. M2 uses `DRIVE_AUTH_MODE=direct`. |
 | Q11 | Where do **teams** come from? Drive's `User.teams` is a stub returning `[]`. Options: an OIDC claim (e.g. `groups`), or the People app's API via Menshen. | Claim-based first (configurable claim name); People API later |
 | Q12 | Which IdPs provide an **organisation** claim (name/SIRET) for autofill and org templates? ProConnect provides `siret`; Keycloak needs a mapper. | Configurable claim names; feature hidden when absent |
 | Q13 | Google Forms import: via the Google Forms API (needs the user's Google OAuth consent) or from a user-uploaded export? | Upload of the Forms API JSON (no Google OAuth in Forms); document how to obtain it |
