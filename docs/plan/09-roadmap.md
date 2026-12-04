@@ -10,8 +10,8 @@ models + question registry, forms & questions authoring API, public respond API,
 
 **Next up (in order):**
 1. **M1 frontend towards the first demo** (build → publish → respond → see answers):
-   a. shared styles: port the mockup's CSS variables (`--fg2`, `--border`, `--bg`, …) to
-      `var(--c--contextuals--…)` tokens once; b. explorer list + **editor** with Publish;
+   a. ~~shared styles~~ **done**: `src/styles/_tokens.scss` maps the mockup variables to
+      `var(--c--contextuals--…)` (`--fg2` → `t.$fg2` via `@use "@/styles/tokens" as t;`); b. explorer list + **editor** with Publish;
    c. **respond page** `/f/[slug]` + confirmation (handle 409 `version_outdated` by reloading);
    d. **responses table**. Use `docs/mockup/index.html` (+ `docs/assets/screenshots/`) as the spec
    for each screen: port its layout/CSS, replace `.btn`/`.sel`/`.alert`/modals with ui-components,

@@ -1,3 +1,5 @@
+@use "@/styles/tokens" as t;
+
 .forms__left-panel-mobile {
   position: absolute;
   bottom: 0;
@@ -7,5 +9,5 @@
   gap: 0.5rem;
   width: 100%;
   padding: 8px 10px;
-  border-top: 1px solid var(--c--contextuals--border--surface--primary);
+  border-top: 1px solid t.$border;
 }

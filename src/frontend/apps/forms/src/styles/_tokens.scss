@@ -1,0 +1,71 @@
+// Design tokens of the Forms UI.
+//
+// Maps the variables of the prototype (docs/mockup/index.html: `--fg2`, `--border`, …) onto the
+// ui-kit contextual tokens, so feature styles can be ported from the mockup 1:1 while colours
+// keep following the active Cunningham theme (default, dark, DSFR, ANCT).
+//
+// These are Sass variables (not CSS custom properties declared on :root) on purpose: an alias
+// declared on :root would be resolved there and would not follow a theme class set lower in
+// the tree.
+//
+// Usage: `@use "@/styles/tokens" as t;` then `color: t.$fg2;`.
+
+@function ctx($path) {
+  @return var(--c--contextuals--#{$path});
+}
+
+// Surfaces
+$bg: ctx("background--surface--primary");
+$surface2: ctx("background--surface--tertiary");
+$surface3: ctx("background--semantic--neutral--tertiary");
+$hover: ctx("background--semantic--contextual--primary");
+$selected: ctx("background--semantic--contextual--primary");
+$pressed: ctx("background--semantic--contextual--primary-hover");
+
+// Borders
+$border: ctx("border--surface--primary");
+$border-strong: ctx("border--semantic--neutral--tertiary");
+$border-focus: ctx("border--semantic--brand--primary");
+
+// Text
+$fg: ctx("content--semantic--neutral--primary");
+$fg2: ctx("content--semantic--neutral--secondary");
+$fg3: ctx("content--semantic--neutral--tertiary");
+
+// Brand (primary actions only)
+$brand: ctx("background--semantic--brand--primary");
+$brand-hover: ctx("background--semantic--brand--primary-hover");
+$on-brand: ctx("content--semantic--brand--on-brand");
+$brand-tint: ctx("background--semantic--brand--tertiary");
+$brand-tint2: ctx("background--semantic--brand--secondary");
+$brand-text: ctx("content--semantic--brand--primary");
+
+// Status
+$success: ctx("content--semantic--success--secondary");
+$success-tint: ctx("background--semantic--success--tertiary");
+$warning: ctx("content--semantic--warning--secondary");
+$warning-tint: ctx("background--semantic--warning--tertiary");
+$error: ctx("content--semantic--error--secondary");
+$error-tint: ctx("background--semantic--error--tertiary");
+$error-border: ctx("border--semantic--error--primary");
+$info: ctx("content--semantic--info--secondary");
+$info-tint: ctx("background--semantic--info--tertiary");
+
+$logo1: ctx("content--logo1");
+$logo2: ctx("content--logo2");
+
+// Derived from the neutral text colour so they follow the theme.
+$backdrop: color-mix(in srgb, #{$fg} 45%, transparent);
+$shadow:
+  0 1px 2px color-mix(in srgb, #{$fg} 6%, transparent),
+  0 4px 12px color-mix(in srgb, #{$fg} 8%, transparent);
+
+// Shape
+$radius: 4px;
+$radius-modal: 8px;
+
+// Type scale. Editor previews use the respondent scale (questions 16px, answers 14px).
+$font-question: 16px;
+$font-answer: 14px;
+$font-help: 13px;
+$font-small: 12px;

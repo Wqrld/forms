@@ -1,16 +1,18 @@
+@use "@/styles/tokens" as t;
+
 .forms__explorer {
   padding: 24px 16px;
 
   &__title {
     margin: 0 0 16px;
-    color: var(--c--contextuals--content--semantic--neutral--primary);
+    color: t.$fg;
     font-size: 20px;
     font-weight: 600;
   }
 
   &__card {
-    background-color: var(--c--contextuals--background--surface--primary);
-    border: 1px solid var(--c--contextuals--border--surface--primary);
+    background-color: t.$bg;
+    border: 1px solid t.$border;
     border-radius: 4px;
   }
 }
@@ -21,17 +23,17 @@
   align-items: center;
   gap: 12px;
   padding: 48px 16px;
-  color: var(--c--contextuals--content--semantic--neutral--secondary);
+  color: t.$fg2;
   font-size: 14px;
   text-align: center;
 
   .material-icons {
     font-size: 48px;
-    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+    color: t.$fg3;
   }
 
   strong {
-    color: var(--c--contextuals--content--semantic--neutral--primary);
+    color: t.$fg;
     font-size: 16px;
   }
 }

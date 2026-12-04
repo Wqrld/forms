@@ -1,3 +1,5 @@
+@use "@/styles/tokens" as t;
+
 .forms__generic-disclaimer {
   display: flex;
   align-items: center;
@@ -14,12 +16,12 @@
 
     &__icon {
       font-size: 48px;
-      color: var(--c--contextuals--content--semantic--neutral--tertiary);
+      color: t.$fg3;
     }
 
     > p {
       margin: 0;
-      color: var(--c--contextuals--content--semantic--neutral--primary);
+      color: t.$fg;
       text-align: center;
     }
   }
