@@ -1,0 +1,106 @@
+@use "@/styles/tokens" as t;
+
+.forms__settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+
+  &__hint {
+    margin: 0;
+    padding: 8px 12px;
+    color: t.$fg2;
+    font-size: 14px;
+    background: t.$info-tint;
+    border-radius: 4px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: t.$bg;
+    border: 1px solid t.$border;
+    border-radius: 4px;
+
+    h3 {
+      margin: 0;
+      color: t.$fg;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: t.$fg;
+    font-size: 14px;
+
+    span {
+      color: t.$fg2;
+    }
+  }
+
+  &__row-control {
+    flex: none;
+    min-width: 120px;
+  }
+
+  &__radios {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 8px;
+      padding: 0;
+      color: t.$fg;
+      font-size: 14px;
+
+      span {
+        color: t.$fg2;
+      }
+    }
+  }
+
+  &__radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: t.$fg;
+    font-size: 14px;
+    cursor: pointer;
+
+    small {
+      display: block;
+      color: t.$fg2;
+      font-size: 13px;
+    }
+  }
+
+  &__sep {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid t.$border;
+  }
+}

@@ -75,7 +75,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       panel, trash, search, outline, preview, Share/Send modals, browser check)*
 - [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(MVP done with
       CSS bar summaries; pending: delete-all and `summary/{qid}/texts/` endpoints, search/filters UI)*
-- [ ] Settings tab (P1 settings).
+- [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*
 - [ ] Demo command with realistic forms & responses.
 
 ## Milestone 2 — Notifications & Drive sheet (≈3 w, partly parallel) → beta  ★ user requirements

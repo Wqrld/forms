@@ -278,6 +278,63 @@
           "description": "This response will be permanently deleted. This cannot be undone.",
           "success": "Response deleted."
         }
+      },
+      "settings": {
+        "read_only": "View only. You need editing access to change these settings.",
+        "publish_hint": "Settings are part of the draft: changes reach respondents when you publish. Accepting responses and the closed message apply immediately.",
+        "responses": {
+          "title": "Responses",
+          "reach": "Who can respond",
+          "reach_help": "Separate from who can edit the form (see Share).",
+          "reaches": {
+            "public": "Anyone with the link",
+            "public_help": "No sign-in needed.",
+            "authenticated": "Signed-in users",
+            "authenticated_help": "Anyone with an account on your identity provider.",
+            "restricted": "Only people with access",
+            "restricted_help": "People who have been given access to the form."
+          },
+          "collect_email": "Collect email addresses",
+          "collect": {
+            "none": "Don't collect",
+            "verified": "Verified (from sign-in)",
+            "input": "Respondent types it"
+          },
+          "collect_help": {
+            "none": "No email address is stored.",
+            "verified": "Respondents have to sign in, even on a public form.",
+            "input": "The address is not verified."
+          },
+          "copy": "Send respondents a copy",
+          "copies": {
+            "off": "Off",
+            "opt_in": "When requested",
+            "always": "Always"
+          },
+          "copy_help": "Sent only to verified addresses.",
+          "copy_needs_verified": "Needs verified email addresses: collect them from the sign-in.",
+          "limit_one": "Limit to one response",
+          "limit_one_help": "One response per signed-in respondent.",
+          "limit_one_best_effort": "Only enforced for signed-in respondents: anyone can answer a public form without signing in."
+        },
+        "availability": {
+          "title": "Availability",
+          "accepting": "Accepting responses",
+          "accepting_help": "When off, respondents see the message below.",
+          "accepting_draft": "Available once the form is published.",
+          "closed_message": "Message when closed",
+          "closed_message_help": "Shown to respondents when the form is not accepting responses."
+        },
+        "presentation": {
+          "title": "Presentation",
+          "confirmation_message": "Confirmation message",
+          "submit_another": "Show “Submit another response”"
+        },
+        "privacy": {
+          "title": "Privacy",
+          "notice": "Privacy notice",
+          "notice_help": "Shown above the submit button."
+        }
       }
     }
   },
@@ -560,6 +617,63 @@
           "description": "Cette réponse sera supprimée définitivement. Cette action est irréversible.",
           "success": "Réponse supprimée."
         }
+      },
+      "settings": {
+        "read_only": "Lecture seule. Il faut un accès en édition pour modifier ces paramètres.",
+        "publish_hint": "Les paramètres font partie du brouillon : les modifications atteignent les répondants à la publication. L'acceptation des réponses et le message de fermeture s'appliquent immédiatement.",
+        "responses": {
+          "title": "Réponses",
+          "reach": "Qui peut répondre",
+          "reach_help": "Distinct de qui peut modifier le formulaire (voir Partager).",
+          "reaches": {
+            "public": "Toute personne ayant le lien",
+            "public_help": "Pas de connexion nécessaire.",
+            "authenticated": "Utilisateurs connectés",
+            "authenticated_help": "Toute personne ayant un compte sur votre fournisseur d'identité.",
+            "restricted": "Seulement les personnes ayant accès",
+            "restricted_help": "Les personnes à qui l'accès au formulaire a été donné."
+          },
+          "collect_email": "Collecter les adresses e-mail",
+          "collect": {
+            "none": "Ne pas collecter",
+            "verified": "Vérifiée (via la connexion)",
+            "input": "Saisie par le répondant"
+          },
+          "collect_help": {
+            "none": "Aucune adresse e-mail n'est conservée.",
+            "verified": "Les répondants doivent se connecter, même sur un formulaire public.",
+            "input": "L'adresse n'est pas vérifiée."
+          },
+          "copy": "Envoyer une copie aux répondants",
+          "copies": {
+            "off": "Désactivé",
+            "opt_in": "Sur demande",
+            "always": "Toujours"
+          },
+          "copy_help": "Envoyée uniquement aux adresses vérifiées.",
+          "copy_needs_verified": "Nécessite des adresses vérifiées : collectez-les via la connexion.",
+          "limit_one": "Limiter à une réponse",
+          "limit_one_help": "Une réponse par répondant connecté.",
+          "limit_one_best_effort": "Appliqué uniquement aux répondants connectés : tout le monde peut répondre à un formulaire public sans se connecter."
+        },
+        "availability": {
+          "title": "Disponibilité",
+          "accepting": "Accepte les réponses",
+          "accepting_help": "Désactivé, les répondants voient le message ci-dessous.",
+          "accepting_draft": "Disponible une fois le formulaire publié.",
+          "closed_message": "Message à la fermeture",
+          "closed_message_help": "Affiché aux répondants quand le formulaire n'accepte pas de réponses."
+        },
+        "presentation": {
+          "title": "Présentation",
+          "confirmation_message": "Message de confirmation",
+          "submit_another": "Afficher « Envoyer une autre réponse »"
+        },
+        "privacy": {
+          "title": "Confidentialité",
+          "notice": "Mention de confidentialité",
+          "notice_help": "Affichée au-dessus du bouton d'envoi."
+        }
       }
     }
   },
@@ -650,6 +764,63 @@
           "title": "Dit antwoord verwijderen?",
           "description": "Dit antwoord wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
           "success": "Antwoord verwijderd."
+        }
+      },
+      "settings": {
+        "read_only": "Alleen lezen. Je hebt bewerkingsrechten nodig om deze instellingen te wijzigen.",
+        "publish_hint": "Instellingen maken deel uit van het concept: wijzigingen bereiken respondenten na publicatie. Antwoorden aannemen en het sluitingsbericht gelden direct.",
+        "responses": {
+          "title": "Antwoorden",
+          "reach": "Wie kan antwoorden",
+          "reach_help": "Los van wie het formulier kan bewerken (zie Delen).",
+          "reaches": {
+            "public": "Iedereen met de link",
+            "public_help": "Geen aanmelding nodig.",
+            "authenticated": "Aangemelde gebruikers",
+            "authenticated_help": "Iedereen met een account bij uw identiteitsprovider.",
+            "restricted": "Alleen mensen met toegang",
+            "restricted_help": "Mensen die toegang tot het formulier hebben gekregen."
+          },
+          "collect_email": "E-mailadressen verzamelen",
+          "collect": {
+            "none": "Niet verzamelen",
+            "verified": "Geverifieerd (via aanmelding)",
+            "input": "Door respondent ingevuld"
+          },
+          "collect_help": {
+            "none": "Er wordt geen e-mailadres bewaard.",
+            "verified": "Respondenten moeten zich aanmelden, ook bij een openbaar formulier.",
+            "input": "Het adres is niet geverifieerd."
+          },
+          "copy": "Respondenten een kopie sturen",
+          "copies": {
+            "off": "Uit",
+            "opt_in": "Op verzoek",
+            "always": "Altijd"
+          },
+          "copy_help": "Alleen verzonden naar geverifieerde adressen.",
+          "copy_needs_verified": "Vereist geverifieerde e-mailadressen: verzamel ze via de aanmelding.",
+          "limit_one": "Beperken tot één antwoord",
+          "limit_one_help": "Eén antwoord per aangemelde respondent.",
+          "limit_one_best_effort": "Alleen afgedwongen voor aangemelde respondenten: iedereen kan een openbaar formulier zonder aanmelding invullen."
+        },
+        "availability": {
+          "title": "Beschikbaarheid",
+          "accepting": "Neemt antwoorden aan",
+          "accepting_help": "Indien uit zien respondenten het onderstaande bericht.",
+          "accepting_draft": "Beschikbaar zodra het formulier is gepubliceerd.",
+          "closed_message": "Bericht bij sluiting",
+          "closed_message_help": "Getoond aan respondenten als het formulier geen antwoorden aanneemt."
+        },
+        "presentation": {
+          "title": "Presentatie",
+          "confirmation_message": "Bevestigingsbericht",
+          "submit_another": "“Nog een antwoord versturen” tonen"
+        },
+        "privacy": {
+          "title": "Privacy",
+          "notice": "Privacyverklaring",
+          "notice_help": "Getoond boven de verzendknop."
         }
       }
     }

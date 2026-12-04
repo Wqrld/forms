@@ -24,3 +24,4 @@ and this project adheres to
 - ✨(frontend) add form editor with blocks, gutter and properties panel
 - ✨(frontend) add public respond page
 - ✨(frontend) add responses tab with summary, table and export
+- ✨(frontend) add form settings tab
