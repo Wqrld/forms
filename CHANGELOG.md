@@ -22,3 +22,4 @@ and this project adheres to
 - 🎨(frontend) add design tokens mapping the prototype onto ui-kit tokens
 - ✨(frontend) add forms api hooks, forms explorer and form layout
 - ✨(frontend) add form editor with blocks, gutter and properties panel
+- ✨(frontend) add public respond page

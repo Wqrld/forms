@@ -184,6 +184,47 @@
         },
         "saving": "Saving…",
         "saved": "Saved"
+      },
+      "respond": {
+        "choose": "Choose",
+        "other": "Other:",
+        "other_text": "Other, please specify",
+        "required": "Required",
+        "your_email": "Your email",
+        "submit": "Submit",
+        "submit_another": "Submit another response",
+        "recorded": "Your response has been recorded",
+        "sign_in": "Sign in to respond",
+        "not_found": "This form does not exist",
+        "not_found_help": "Check the link, or ask its author for a new one.",
+        "too_many_attempts": "Too many attempts, please try again in a few minutes.",
+        "outdated": "The form was updated, please check your answers.",
+        "errors_summary_one": "1 question needs your attention",
+        "errors_summary_other": "{{count}} questions need your attention",
+        "email_verified": "Your email address ({{email}}) will be recorded with your response.",
+        "powered_by": "Powered by Forms",
+        "never_passwords": "Never submit passwords through a form",
+        "reason": {
+          "closed": "This form is no longer accepting responses",
+          "login_required": "Sign in to respond to this form.",
+          "not_invited": "You are not invited to respond to this form.",
+          "already_responded": "You have already responded to this form."
+        },
+        "errors": {
+          "required": "This question is required",
+          "invalid": "This answer is not valid",
+          "invalid_type": "This answer is not valid",
+          "invalid_email": "Enter a valid email address",
+          "invalid_url": "Enter a valid web address (https://…)",
+          "invalid_number": "Enter a number",
+          "out_of_range": "This number is out of the allowed range",
+          "invalid_date": "Enter a valid date",
+          "invalid_option": "This choice is not available",
+          "too_long": "This answer is too long",
+          "too_short": "This answer is too short",
+          "too_few_options": "Select more options",
+          "too_many_options": "Select fewer options"
+        }
       }
     }
   },
@@ -372,6 +413,47 @@
         },
         "saving": "Enregistrement…",
         "saved": "Enregistré"
+      },
+      "respond": {
+        "choose": "Choisir",
+        "other": "Autre :",
+        "other_text": "Autre, précisez",
+        "required": "Obligatoire",
+        "your_email": "Votre adresse e-mail",
+        "submit": "Envoyer",
+        "submit_another": "Envoyer une autre réponse",
+        "recorded": "Votre réponse a bien été enregistrée",
+        "sign_in": "Se connecter pour répondre",
+        "not_found": "Ce formulaire n'existe pas",
+        "not_found_help": "Vérifiez le lien ou demandez-en un nouveau à son auteur.",
+        "too_many_attempts": "Trop de tentatives, réessayez dans quelques minutes.",
+        "outdated": "Le formulaire a été mis à jour, vérifiez vos réponses.",
+        "errors_summary_one": "1 question demande votre attention",
+        "errors_summary_other": "{{count}} questions demandent votre attention",
+        "email_verified": "Votre adresse e-mail ({{email}}) sera enregistrée avec votre réponse.",
+        "powered_by": "Propulsé par Forms",
+        "never_passwords": "Ne transmettez jamais de mot de passe via un formulaire",
+        "reason": {
+          "closed": "Ce formulaire n'accepte plus de réponses",
+          "login_required": "Connectez-vous pour répondre à ce formulaire.",
+          "not_invited": "Vous n'êtes pas invité à répondre à ce formulaire.",
+          "already_responded": "Vous avez déjà répondu à ce formulaire."
+        },
+        "errors": {
+          "required": "Cette question est obligatoire",
+          "invalid": "Cette réponse n'est pas valide",
+          "invalid_type": "Cette réponse n'est pas valide",
+          "invalid_email": "Saisissez une adresse e-mail valide",
+          "invalid_url": "Saisissez une adresse web valide (https://…)",
+          "invalid_number": "Saisissez un nombre",
+          "out_of_range": "Ce nombre est hors des valeurs autorisées",
+          "invalid_date": "Saisissez une date valide",
+          "invalid_option": "Ce choix n'est pas disponible",
+          "too_long": "Cette réponse est trop longue",
+          "too_short": "Cette réponse est trop courte",
+          "too_few_options": "Sélectionnez plus d'options",
+          "too_many_options": "Sélectionnez moins d'options"
+        }
       }
     }
   },

@@ -1,0 +1,125 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
+import { APIError } from "@/features/api/APIError";
+import { authUrl } from "@/features/auth/authUrl";
+import { usePublicForm } from "../api/hooks";
+import { PublicForm, RespondReason } from "../api/types";
+import { RespondForm } from "./RespondForm";
+import { RespondHeader, RespondShell } from "./RespondShell";
+
+const Notice = ({ icon, children }: { icon: string; children: React.ReactNode }) => (
+  <div className="forms__respond-alert" role="status">
+    <span className="material-icons" aria-hidden="true">
+      {icon}
+    </span>
+    <div>{children}</div>
+  </div>
+);
+
+const Blocked = ({ data }: { data: PublicForm }) => {
+  const { t } = useTranslation();
+  const reason = data.reason as RespondReason;
+  if (reason === "login_required") {
+    return (
+      <Notice icon="lock">
+        <p>{t("respond.reason.login_required")}</p>
+        <Button
+          // `_top`: sign-in pages refuse to render inside an iframe.
+          onClick={() => window.open(authUrl().href, "_top")}
+        >
+          {t("respond.sign_in")}
+        </Button>
+      </Notice>
+    );
+  }
+  if (reason === "closed") {
+    return (
+      <Notice icon="lock">
+        {data.closed_message || t("respond.reason.closed")}
+      </Notice>
+    );
+  }
+  return <Notice icon="lock">{t(`respond.reason.${reason}`)}</Notice>;
+};
+
+export const RespondPage = ({ slug }: { slug: string | undefined }) => {
+  const { t } = useTranslation();
+  const { data, error, isPending, refetch } = usePublicForm(slug);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
+  // Bumped to remount the form (and drop its answers) for "Submit another response".
+  const [round, setRound] = useState(0);
+
+  if (!slug || (isPending && !error)) {
+    return (
+      <RespondShell>
+        <div className="forms__respond-center">
+          <Spinner size="xl" />
+        </div>
+      </RespondShell>
+    );
+  }
+
+  if (error || !data) {
+    const notFound = error instanceof APIError && error.code === 404;
+    return (
+      <RespondShell>
+        <RespondHeader
+          title={notFound ? t("respond.not_found") : t("api.error.unexpected")}
+        />
+        {notFound && <p className="forms__respond-help">{t("respond.not_found_help")}</p>}
+      </RespondShell>
+    );
+  }
+
+  const { schema, can_respond: canRespond } = data;
+
+  if (confirmation !== null) {
+    return (
+      <RespondShell>
+        <header className="forms__respond-head forms__respond-head--done">
+          <span className="forms__respond-done-icon" aria-hidden="true">
+            <span className="material-icons">check</span>
+          </span>
+          <h1>{schema.title}</h1>
+          <p role="status">{confirmation || t("respond.recorded")}</p>
+          {schema.settings?.allow_submit_another !== false && (
+            <div>
+              <Button
+                color="neutral"
+                variant="secondary"
+                onClick={() => {
+                  setConfirmation(null);
+                  setRound((n) => n + 1);
+                }}
+              >
+                {t("respond.submit_another")}
+              </Button>
+            </div>
+          )}
+        </header>
+      </RespondShell>
+    );
+  }
+
+  return (
+    <RespondShell>
+      <RespondHeader
+        title={schema.title}
+        description={canRespond ? schema.description : undefined}
+        showRequired={canRespond && (schema.questions ?? []).some((q) => q.required)}
+      />
+      {canRespond ? (
+        <RespondForm
+          key={round}
+          slug={slug}
+          data={data}
+          refetch={async () => (await refetch()).data}
+          onSubmitted={(c) => setConfirmation(c.confirmation_message)}
+        />
+      ) : (
+        <Blocked data={data} />
+      )}
+    </RespondShell>
+  );
+};
