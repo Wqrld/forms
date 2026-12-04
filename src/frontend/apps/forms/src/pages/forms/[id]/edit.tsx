@@ -1,8 +1,13 @@
-import { FormPlaceholder } from "@/features/forms/components/FormPlaceholder";
+import { useRouter } from "next/router";
+import { Editor } from "@/features/editor/components/Editor";
+import { useForm } from "@/features/forms/api/hooks";
 import { getFormLayout } from "@/features/layouts/components/form/FormLayout";
 
 export default function FormEditPage() {
-  return <FormPlaceholder />;
+  const { query } = useRouter();
+  const id = typeof query.id === "string" ? query.id : undefined;
+  const { data: form } = useForm(id);
+  return form ? <Editor form={form} /> : null;
 }
 
 FormEditPage.getLayout = getFormLayout;

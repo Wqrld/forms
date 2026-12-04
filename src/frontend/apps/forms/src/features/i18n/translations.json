@@ -91,6 +91,99 @@
           "label": "Copy link",
           "success": "Link copied."
         }
+      },
+      "editor": {
+        "conflict": "This form was modified elsewhere — reloaded.",
+        "types": {
+          "short_text": "Short answer",
+          "long_text": "Paragraph",
+          "email": "Email",
+          "single_choice": "Multiple choice",
+          "multiple_choice": "Checkboxes",
+          "dropdown": "Dropdown",
+          "linear_scale": "Linear scale",
+          "date": "Date",
+          "text_block": "Title and description"
+        },
+        "add_question": "Add question",
+        "add_below": "Add a question below",
+        "drag": "Drag to reorder",
+        "questions_count_one": "{{count}} question",
+        "questions_count_other": "{{count}} questions",
+        "title_placeholder": "Title",
+        "question_placeholder": "Question",
+        "untitled_question": "Untitled question",
+        "question_title": "Question title",
+        "question_description": "Help text",
+        "description_placeholder": "Help text (optional)",
+        "form_description": "Form description",
+        "form_description_placeholder": "Add a description",
+        "option_n": "Option {{n}}",
+        "option_label": "Option {{n}}",
+        "remove_option": "Remove option {{n}}",
+        "add_option": "Add option",
+        "or": "or",
+        "add_other": "add “Other”",
+        "other": "Other",
+        "remove_other": "Remove the “Other” option",
+        "scale": {
+          "min_label": "Label of the lowest value",
+          "max_label": "Label of the highest value"
+        },
+        "preview": {
+          "short_text": "Short answer text",
+          "long_text": "Long answer text",
+          "date": "dd/mm/yyyy",
+          "dropdown": "Choose"
+        },
+        "actions": {
+          "menu": "Question actions",
+          "move_up": "Move up",
+          "move_down": "Move down",
+          "duplicate": "Duplicate",
+          "delete": "Delete"
+        },
+        "delete": {
+          "title": "Delete this question?",
+          "description": "The answers already collected for this question are kept in the responses."
+        },
+        "validation": {
+          "none": "None",
+          "length": "Text length",
+          "email": "Email address",
+          "url": "URL",
+          "number": "Number"
+        },
+        "reach": {
+          "public": "Anyone with the link",
+          "authenticated": "Signed-in users",
+          "restricted": "Only invited people"
+        },
+        "panel": {
+          "form": "Form",
+          "question": "Question",
+          "question_n": "Question {{n}}",
+          "close": "Close",
+          "type": "Type",
+          "required": "Required",
+          "validation": "Answer must be",
+          "min": "Minimum",
+          "max": "Maximum",
+          "max_length": "Maximum length",
+          "allow_other": "“Other” option",
+          "min_selected": "Min. choices",
+          "max_selected": "Max. choices",
+          "options_count_one": "{{count}} option",
+          "options_count_other": "{{count}} options",
+          "from": "From",
+          "to": "To",
+          "status": "Status",
+          "responses": "Responses",
+          "reach": "Who can respond",
+          "select_hint": "Select a question to edit its settings."
+        },
+        "saving": "Saving…",
+        "saved": "Saved"
       }
     }
   },
@@ -186,6 +279,99 @@
           "label": "Copier le lien",
           "success": "Lien copié."
         }
+      },
+      "editor": {
+        "conflict": "Ce formulaire a été modifié ailleurs — il a été rechargé.",
+        "types": {
+          "short_text": "Réponse courte",
+          "long_text": "Paragraphe",
+          "email": "E-mail",
+          "single_choice": "Choix unique",
+          "multiple_choice": "Cases à cocher",
+          "dropdown": "Liste déroulante",
+          "linear_scale": "Échelle linéaire",
+          "date": "Date",
+          "text_block": "Titre et description"
+        },
+        "add_question": "Ajouter une question",
+        "add_below": "Ajouter une question en dessous",
+        "drag": "Glisser pour réordonner",
+        "questions_count_one": "{{count}} question",
+        "questions_count_other": "{{count}} questions",
+        "title_placeholder": "Titre",
+        "question_placeholder": "Question",
+        "untitled_question": "Question sans titre",
+        "question_title": "Intitulé de la question",
+        "question_description": "Texte d'aide",
+        "description_placeholder": "Texte d'aide (facultatif)",
+        "form_description": "Description du formulaire",
+        "form_description_placeholder": "Ajouter une description",
+        "option_n": "Option {{n}}",
+        "option_label": "Option {{n}}",
+        "remove_option": "Supprimer l'option {{n}}",
+        "add_option": "Ajouter une option",
+        "or": "ou",
+        "add_other": "ajouter « Autre »",
+        "other": "Autre",
+        "remove_other": "Supprimer l'option « Autre »",
+        "scale": {
+          "min_label": "Libellé de la valeur la plus basse",
+          "max_label": "Libellé de la valeur la plus haute"
+        },
+        "preview": {
+          "short_text": "Texte de réponse court",
+          "long_text": "Texte de réponse long",
+          "date": "jj/mm/aaaa",
+          "dropdown": "Choisir"
+        },
+        "actions": {
+          "menu": "Actions de la question",
+          "move_up": "Monter",
+          "move_down": "Descendre",
+          "duplicate": "Dupliquer",
+          "delete": "Supprimer"
+        },
+        "delete": {
+          "title": "Supprimer cette question ?",
+          "description": "Les réponses déjà collectées pour cette question sont conservées dans les réponses."
+        },
+        "validation": {
+          "none": "Aucune",
+          "length": "Longueur du texte",
+          "email": "Adresse e-mail",
+          "url": "URL",
+          "number": "Nombre"
+        },
+        "reach": {
+          "public": "Toute personne disposant du lien",
+          "authenticated": "Utilisateurs connectés",
+          "restricted": "Personnes invitées uniquement"
+        },
+        "panel": {
+          "form": "Formulaire",
+          "question": "Question",
+          "question_n": "Question {{n}}",
+          "close": "Fermer",
+          "type": "Type",
+          "required": "Obligatoire",
+          "validation": "La réponse doit être",
+          "min": "Minimum",
+          "max": "Maximum",
+          "max_length": "Longueur maximale",
+          "allow_other": "Option « Autre »",
+          "min_selected": "Choix min.",
+          "max_selected": "Choix max.",
+          "options_count_one": "{{count}} option",
+          "options_count_other": "{{count}} options",
+          "from": "De",
+          "to": "À",
+          "status": "Statut",
+          "responses": "Réponses",
+          "reach": "Qui peut répondre",
+          "select_hint": "Sélectionnez une question pour modifier ses paramètres."
+        },
+        "saving": "Enregistrement…",
+        "saved": "Enregistré"
       }
     }
   },

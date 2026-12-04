@@ -55,6 +55,10 @@ export const shouldToastError = (error: Error, meta?: Record<string, unknown>) =
     if (error.code === 401) {
       return false;
     }
+    // Draft conflicts are handled by the editor, which reloads the form.
+    if (error.code === 412) {
+      return false;
+    }
     if (error.code === 403 && !meta?.showErrorOn403) {
       return false;
     }

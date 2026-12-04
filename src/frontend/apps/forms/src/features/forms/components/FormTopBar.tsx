@@ -4,6 +4,7 @@ import {
   useToastProvider,
   VariantType,
 } from "@gouvfr-lasuite/ui-components";
+import { useIsMutating } from "@tanstack/react-query";
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -15,6 +16,7 @@ import {
   useMutationUpdateForm,
 } from "../api/hooks";
 import { Form } from "../api/types";
+import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
 
 const TABS = [
   { key: "edit", label: "form.tabs.questions" },
@@ -32,6 +34,7 @@ const Icon = ({ name }: { name: string }) => (
 const FormTitleInput = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const update = useMutationUpdateForm();
+  const onConflict = useDraftConflictHandler(form.id);
   const [value, setValue] = useState(form.title);
   const canEdit = form.abilities.update;
 
@@ -42,7 +45,15 @@ const FormTitleInput = ({ form }: { form: Form }) => {
     if (title === form.title) {
       return;
     }
-    update.mutate({ id: form.id, title }, { onError: () => setValue(form.title) });
+    update.mutate(
+      { id: form.id, title },
+      {
+        onError: (error) => {
+          setValue(form.title);
+          onConflict(error);
+        },
+      },
+    );
   };
 
   return (
@@ -70,6 +81,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
   const { pathname } = useRouter();
   const { toast } = useToastProvider();
   const publish = useMutationPublishForm();
+  const saving = useIsMutating() > 0;
 
   const canPublish =
     form.abilities.publish &&
@@ -104,6 +116,9 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           </Link>
           <FormTitleInput form={form} />
           <FormStatusBadge form={form} />
+          <span className="forms__form-topbar__save" role="status">
+            {saving ? t("editor.saving") : t("editor.saved")}
+          </span>
           {form.status !== "draft" && form.has_unpublished_changes && (
             <Badge type="warning">{t("form.unpublished_changes")}</Badge>
           )}
