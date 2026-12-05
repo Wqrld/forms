@@ -25,6 +25,7 @@ and this project adheres to
 - ✨(frontend) add public respond page
 - ✨(frontend) add responses tab with summary, table and export
 - ✨(frontend) add form settings tab
+- ✅(e2e) add playwright specs for the authoring and respond flows
 
 ### Fixed
 

@@ -19,7 +19,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers): start
    the stack (`DOCKER_USER=0:0 make run`; the `minio` container exited 1 on 2026-12-04 — check its
    logs/volume permissions first), `yarn build` once, fix what breaks, compare each screen with the
-   mockup/screenshots. Then a Playwright e2e spec for that flow.
+   mockup/screenshots. Then run the (never yet run) Playwright specs in
+   `src/frontend/apps/e2e/__tests__/app-forms/` (`make run-tests-e2e -- --project chromium`) and fix
+   selectors; consider `data-testid`s for blocks, title inputs, type select, save status.
 2. Rename the respond honeypot field `website` (browsers may autofill it → response silently
    dropped) in the backend `ResponseSubmitSerializer` and `RespondForm.tsx`.
 3. M1 backend chunk 3: accesses/invitations (as Drive) + users search (needs `pg_trgm`/`fuzzystrmatch`).
