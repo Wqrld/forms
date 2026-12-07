@@ -76,7 +76,8 @@
           "duplicate": "Duplicate",
           "favorite": "Add to favorites",
           "unfavorite": "Remove from favorites",
-          "delete": "Delete"
+          "delete": "Delete",
+          "send": "Send"
         },
         "delete": {
           "title": "Delete this form?",
@@ -365,6 +366,36 @@
           "notice": "Privacy notice",
           "notice_help": "Shown above the submit button."
         }
+      },
+      "send": {
+        "button": "Send",
+        "aria_label": "Send form",
+        "title": "Send “{{title}}”",
+        "done": "Done",
+        "copy": "Copy",
+        "change": "Change",
+        "link": {
+          "title": "Respond link",
+          "label": "Respond link"
+        },
+        "status": {
+          "accepting": "The form is accepting responses.",
+          "closed": "The form is not accepting responses right now."
+        },
+        "reach": {
+          "public": "Anyone with the link can respond.",
+          "authenticated": "Only signed-in users can respond.",
+          "restricted": "Only people with access can respond."
+        },
+        "share_hint": "This link is for respondents. To give colleagues access to the form and its responses, use Share.",
+        "embed": {
+          "title": "Embed in a website",
+          "width": "Width (px)",
+          "height": "Height (px)",
+          "code": "Embed code",
+          "copy": "Copy HTML",
+          "copied": "Embed code copied."
+        }
       }
     }
   },
@@ -445,7 +476,8 @@
           "duplicate": "Dupliquer",
           "favorite": "Ajouter aux favoris",
           "unfavorite": "Retirer des favoris",
-          "delete": "Supprimer"
+          "delete": "Supprimer",
+          "send": "Envoyer"
         },
         "delete": {
           "title": "Supprimer ce formulaire ?",
@@ -733,6 +765,36 @@
           "title": "Confidentialité",
           "notice": "Mention de confidentialité",
           "notice_help": "Affichée au-dessus du bouton d'envoi."
+        }
+      },
+      "send": {
+        "button": "Envoyer",
+        "aria_label": "Envoyer le formulaire",
+        "title": "Envoyer « {{title}} »",
+        "done": "Terminé",
+        "copy": "Copier",
+        "change": "Modifier",
+        "link": {
+          "title": "Lien de réponse",
+          "label": "Lien de réponse"
+        },
+        "status": {
+          "accepting": "Le formulaire accepte les réponses.",
+          "closed": "Le formulaire n'accepte pas de réponses pour le moment."
+        },
+        "reach": {
+          "public": "Toute personne ayant le lien peut répondre.",
+          "authenticated": "Seuls les utilisateurs connectés peuvent répondre.",
+          "restricted": "Seules les personnes ayant accès peuvent répondre."
+        },
+        "share_hint": "Ce lien s'adresse aux répondants. Pour donner accès au formulaire et à ses réponses à des collègues, utilisez Partager.",
+        "embed": {
+          "title": "Intégrer dans un site web",
+          "width": "Largeur (px)",
+          "height": "Hauteur (px)",
+          "code": "Code d'intégration",
+          "copy": "Copier le HTML",
+          "copied": "Code d'intégration copié."
         }
       }
     }

@@ -28,6 +28,7 @@ and this project adheres to
 - ✅(e2e) add playwright specs for the authoring and respond flows
 - ✨(backend) add form accesses, invitations and users search api
 - ✨(frontend) add share modal for form accesses and invitations
+- ✨(frontend) add send modal with respond link and embed code
 
 ### Fixed
 

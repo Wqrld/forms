@@ -25,12 +25,18 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    selectors; consider `data-testid`s for blocks, title inputs, type select, save status.
 2. ~~Share modal~~ (done: `src/features/share/`, ui-components `ShareModal` on the accesses/
    invitations/users-search API; editing-link reach/role settings omitted, no backend endpoint
-   yet); then Send modal (link + embed), demo command with realistic forms & responses, charts.
-3. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
+   yet); ~~Send modal~~ (done: `src/features/send/`, respond link + iframe embed snippet); then
+   demo command with realistic forms & responses, charts.
+3. Small gaps found while building the modals: `POST /forms/{id}/regenerate-slug/` (+ "Reset link"
+   in Send); edit-link configuration endpoint (`link_reach`/`link_role`, + Share modal settings);
+   respond page `?embed=1` mode (hide top bar/footer, doc 07); allow framing of `/f/*` in the dev
+   nginx conf (the static frontend serves it; Helm already sets `frame-ancestors` on the respond
+   ingress), keep `DENY` elsewhere (doc 08); responses delete-all + `summary/{qid}/texts/`.
+4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
    *Deferred to a later version by the user (2026-12-04).*
-4. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
+5. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
@@ -75,8 +81,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [ ] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,
       outline, SortableList, type selector, autosave, publish), preview, respond page, confirmation,
       Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
-      gutter/drag/properties/autosave/publish, respond page + confirmation, Share modal; pending:
-      grid, right panel, trash, search, outline, preview, Send modal, browser check)*
+      gutter/drag/properties/autosave/publish, respond page + confirmation, Share & Send modals;
+      pending: grid, right panel, trash, search, outline, preview, browser check)*
 - [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(MVP done with
       CSS bar summaries; pending: delete-all and `summary/{qid}/texts/` endpoints, search/filters UI)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*

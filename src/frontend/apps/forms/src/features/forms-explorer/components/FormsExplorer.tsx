@@ -17,6 +17,7 @@ import {
 } from "@/features/forms/api/hooks";
 import { FormListItem } from "@/features/forms/api/types";
 import { FormShareModal } from "@/features/share/components/FormShareModal";
+import { FormSendModal } from "@/features/send/components/FormSendModal";
 import { formatRelativeDate } from "@/features/forms/utils/date";
 import { useExplorerScope } from "../hooks/useExplorerScope";
 import { FormsExplorerEmpty } from "./FormsExplorerEmpty";
@@ -34,6 +35,7 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
   const modals = useModals();
   const [isOpen, setIsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
   const duplicate = useMutationDuplicateForm();
   const favorite = useMutationFavoriteForm();
   const remove = useMutationDeleteForm();
@@ -58,6 +60,12 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
             label: t("explorer.actions.open"),
             icon: <Icon name="edit" />,
             callback: () => router.push(`/forms/${form.id}/edit`),
+          },
+          {
+            label: t("explorer.actions.send"),
+            icon: <Icon name="send" />,
+            isHidden: form.status === "draft",
+            callback: () => setSendOpen(true),
           },
           {
             label: t("explorer.actions.share"),
@@ -102,6 +110,13 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
           onClick={() => setIsOpen((open) => !open)}
         />
       </DropdownMenu>
+      {sendOpen && (
+        <FormSendModal
+          isOpen
+          onClose={() => setSendOpen(false)}
+          formId={form.id}
+        />
+      )}
       {shareOpen && (
         <FormShareModal
           isOpen

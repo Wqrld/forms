@@ -14,6 +14,7 @@ import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatus
 import { useMutationPublishForm, useMutationUpdateForm } from "../api/hooks";
 import { Form } from "../api/types";
 import { FormShareModal } from "@/features/share/components/FormShareModal";
+import { FormSendModal } from "@/features/send/components/FormSendModal";
 import { flushPendingEdits } from "@/features/editor/hooks/flushRegistry";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
 
@@ -86,6 +87,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
   const publish = useMutationPublishForm();
   const saving = useIsMutating() > 0;
   const [shareOpen, setShareOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
 
   const canPublish =
     form.abilities.publish &&
@@ -141,6 +143,16 @@ export const FormTopBar = ({ form }: { form: Form }) => {
               {t("form.copy_link.label")}
             </Button>
           )}
+          {isPublished && (
+            <Button
+              variant="tertiary"
+              color="neutral"
+              icon={<Icon name="send" />}
+              onClick={() => setSendOpen(true)}
+            >
+              {t("send.button")}
+            </Button>
+          )}
           {form.abilities.accesses_view && (
             <Button
               variant="tertiary"
@@ -169,6 +181,13 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           isOpen={shareOpen}
           onClose={() => setShareOpen(false)}
           form={form}
+        />
+      )}
+      {isPublished && (
+        <FormSendModal
+          isOpen={sendOpen}
+          onClose={() => setSendOpen(false)}
+          formId={form.id}
         />
       )}
       <div className="forms__form-topbar__tabs" role="tablist">
