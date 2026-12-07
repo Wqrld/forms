@@ -287,7 +287,6 @@
   font-size: 14px;
 }
 
-.forms__summary-bars,
 .forms__summary-texts {
   display: flex;
   flex-direction: column;
@@ -297,24 +296,41 @@
   list-style: none;
 }
 
-.forms__summary-bar {
+.forms__chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.forms__chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forms__chart-bar {
   display: grid;
-  grid-template-columns: minmax(80px, 200px) 1fr 80px;
+  grid-template-columns: minmax(80px, 200px) 1fr 84px;
   align-items: center;
   gap: 12px;
-  font-size: 14px;
 
   &__label {
+    display: -webkit-box;
     overflow: hidden;
     color: t.$fg;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   &__track {
-    height: 8px;
+    height: 22px;
     background: t.$surface3;
-    border-radius: 4px;
+    border-radius: 3px;
     overflow: hidden;
   }
 
@@ -322,13 +338,110 @@
     display: block;
     height: 100%;
     background: t.$brand;
-    border-radius: 4px;
+    border-radius: 3px;
   }
 
   &__value {
     color: t.$fg2;
+    font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
+
+    b {
+      color: t.$fg;
+      font-weight: 600;
+    }
+  }
+}
+
+.forms__chart-note {
+  margin: 0;
+  color: t.$fg2;
+  font-size: 12px;
+}
+
+.forms__chart-stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: t.$fg2;
+
+  b {
+    color: t.$fg;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.forms__chart-hist {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 150px;
+  padding-top: 8px;
+  border-bottom: 1px solid t.$border;
+
+  &__col {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+    height: 100%;
+  }
+
+  &__count {
+    color: t.$fg2;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    display: block;
+    width: 100%;
+    max-width: 56px;
+    min-height: 0;
+    background: t.$brand;
+    border-radius: 3px 3px 0 0;
+  }
+
+  &__axis {
+    display: flex;
+    gap: 8px;
+    color: t.$fg2;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      flex: 1;
+      text-align: center;
+    }
+  }
+}
+
+.forms__chart-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forms__chart-date {
+  display: inline-flex;
+  gap: 8px;
+  padding: 4px 12px;
+  color: t.$fg;
+  font-size: 14px;
+  background: t.$surface2;
+  border-radius: 4px;
+
+  &__count {
+    color: t.$fg2;
   }
 }
 

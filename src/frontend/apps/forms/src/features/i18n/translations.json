@@ -288,7 +288,13 @@
           "more_one": "and {{count}} more answer, see the table",
           "more_other": "and {{count}} more answers, see the table",
           "other": "Other answers",
-          "average": "Average: {{value}}"
+          "average": "Average: {{value}}",
+          "average_label": "average",
+          "scale_range": "Scale from {{min}} to {{max}}",
+          "scale_value_one": "{{step}}: {{count}} answer ({{percent}}%)",
+          "scale_value_other": "{{step}}: {{count}} answers ({{percent}}%)",
+          "multiple_note": "Percentages are of respondents. People can pick several options, so the total can exceed 100%.",
+          "date_times": "×{{count}}"
         },
         "table": {
           "submitted_at": "Submitted at",
@@ -688,7 +694,13 @@
           "more_one": "et {{count}} autre réponse, voir le tableau",
           "more_other": "et {{count}} autres réponses, voir le tableau",
           "other": "Autres réponses",
-          "average": "Moyenne : {{value}}"
+          "average": "Moyenne : {{value}}",
+          "average_label": "de moyenne",
+          "scale_range": "Échelle de {{min}} à {{max}}",
+          "scale_value_one": "{{step}} : {{count}} réponse ({{percent}} %)",
+          "scale_value_other": "{{step}} : {{count}} réponses ({{percent}} %)",
+          "multiple_note": "Les pourcentages portent sur les répondants. Plusieurs options pouvant être choisies, le total peut dépasser 100 %.",
+          "date_times": "×{{count}}"
         },
         "table": {
           "submitted_at": "Envoyée le",
@@ -866,7 +878,13 @@
           "more_one": "en nog {{count}} antwoord, zie de tabel",
           "more_other": "en nog {{count}} antwoorden, zie de tabel",
           "other": "Overige antwoorden",
-          "average": "Gemiddelde: {{value}}"
+          "average": "Gemiddelde: {{value}}",
+          "average_label": "gemiddeld",
+          "scale_range": "Schaal van {{min}} tot {{max}}",
+          "scale_value_one": "{{step}}: {{count}} antwoord ({{percent}}%)",
+          "scale_value_other": "{{step}}: {{count}} antwoorden ({{percent}}%)",
+          "multiple_note": "Percentages gaan over respondenten. Mensen kunnen meerdere opties kiezen, dus het totaal kan boven 100% uitkomen.",
+          "date_times": "×{{count}}"
         },
         "table": {
           "submitted_at": "Verzonden op",

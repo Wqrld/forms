@@ -30,6 +30,7 @@ and this project adheres to
 - ✨(frontend) add share modal for form accesses and invitations
 - ✨(frontend) add send modal with respond link and embed code
 - ✨(backend) add realistic forms and responses to the demo command
+- ✨(frontend) add charts to the responses summary
 
 ### Fixed
 

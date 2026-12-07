@@ -2,36 +2,16 @@ import { Spinner } from "@gouvfr-lasuite/ui-components";
 import { useTranslation } from "react-i18next";
 import { useResponsesSummary } from "@/features/forms/api/hooks";
 import { Form, QuestionSummary } from "@/features/forms/api/types";
+import { DateList, Histogram, HorizontalBarChart } from "./charts";
 import { ResponsesEmpty } from "./ResponsesEmpty";
 
-type Bar = { key: string; label: string; count: number };
-
-const percent = (count: number, total: number) =>
-  total > 0 ? Math.round((count / total) * 100) : 0;
-
-const BarList = ({ bars, total }: { bars: Bar[]; total: number }) => (
-  <ul className="forms__summary-bars">
-    {bars.map((bar) => {
-      const pct = percent(bar.count, total);
-      return (
-        <li key={bar.key} className="forms__summary-bar">
-          <span className="forms__summary-bar__label">{bar.label}</span>
-          <span className="forms__summary-bar__track" aria-hidden="true">
-            <span
-              className="forms__summary-bar__fill"
-              style={{ width: `${pct}%` }}
-            />
-          </span>
-          <span className="forms__summary-bar__value">
-            {bar.count} · {pct}%
-          </span>
-        </li>
-      );
-    })}
-  </ul>
-);
-
-const TextAnswers = ({ answers, count }: { answers: string[]; count: number }) => {
+const TextAnswers = ({
+  answers,
+  count,
+}: {
+  answers: string[];
+  count: number;
+}) => {
   const { t } = useTranslation();
   return (
     <>
@@ -55,38 +35,43 @@ const SummaryCard = ({ summary }: { summary: QuestionSummary }) => {
   const { t } = useTranslation();
   let body: React.ReactNode;
   if ("options" in summary) {
-    const bars: Bar[] = summary.options.map((o) => ({
-      key: o.id,
-      label: o.label,
-      count: o.count,
-    }));
-    return (
-      <Card summary={summary}>
-        <BarList bars={bars} total={summary.count} />
+    body = (
+      <>
+        <HorizontalBarChart
+          label={summary.title}
+          data={summary.options.map((o) => ({
+            key: o.id,
+            label: o.label,
+            count: o.count,
+          }))}
+          total={summary.count}
+          multiple={summary.type === "multiple_choice"}
+        />
         {summary.other.length > 0 && (
           <>
-            <p className="forms__summary-subtitle">{t("responses.summary.other")}</p>
+            <p className="forms__summary-subtitle">
+              {t("responses.summary.other")}
+            </p>
             <TextAnswers answers={summary.other} count={summary.other.length} />
           </>
         )}
-      </Card>
-    );
-  }
-  if ("distribution" in summary) {
-    const bars: Bar[] = Object.entries(summary.distribution).map(([step, count]) => ({
-      key: step,
-      label: step,
-      count,
-    }));
-    body = (
-      <>
-        {summary.average !== null && (
-          <p className="forms__summary-subtitle">
-            {t("responses.summary.average", { value: summary.average })}
-          </p>
-        )}
-        <BarList bars={bars} total={summary.count} />
       </>
+    );
+  } else if ("distribution" in summary) {
+    body = (
+      <Histogram
+        label={summary.title}
+        distribution={summary.distribution}
+        total={summary.count}
+        average={summary.average}
+      />
+    );
+  } else if (summary.type === "date") {
+    body = (
+      <DateList
+        label={summary.title}
+        answers={summary.answers.map((answer) => String(answer))}
+      />
     );
   } else {
     body = (
