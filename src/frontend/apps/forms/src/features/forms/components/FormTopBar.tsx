@@ -11,11 +11,9 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatusBadge";
-import {
-  useMutationPublishForm,
-  useMutationUpdateForm,
-} from "../api/hooks";
+import { useMutationPublishForm, useMutationUpdateForm } from "../api/hooks";
 import { Form } from "../api/types";
+import { FormShareModal } from "@/features/share/components/FormShareModal";
 import { flushPendingEdits } from "@/features/editor/hooks/flushRegistry";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
 
@@ -87,6 +85,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
   const { toast } = useToastProvider();
   const publish = useMutationPublishForm();
   const saving = useIsMutating() > 0;
+  const [shareOpen, setShareOpen] = useState(false);
 
   const canPublish =
     form.abilities.publish &&
@@ -142,6 +141,16 @@ export const FormTopBar = ({ form }: { form: Form }) => {
               {t("form.copy_link.label")}
             </Button>
           )}
+          {form.abilities.accesses_view && (
+            <Button
+              variant="tertiary"
+              color="neutral"
+              icon={<Icon name="person_add" />}
+              onClick={() => setShareOpen(true)}
+            >
+              {t("share.button")}
+            </Button>
+          )}
           {form.abilities.publish && (
             <Button
               color="brand"
@@ -155,6 +164,13 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           )}
         </div>
       </div>
+      {form.abilities.accesses_view && (
+        <FormShareModal
+          isOpen={shareOpen}
+          onClose={() => setShareOpen(false)}
+          form={form}
+        />
+      )}
       <div className="forms__form-topbar__tabs" role="tablist">
         {TABS.map((tab) => {
           const active = pathname === `/forms/[id]/${tab.key}`;

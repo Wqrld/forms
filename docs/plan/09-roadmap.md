@@ -23,9 +23,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    mockup/screenshots. Then run the (never yet run) Playwright specs in
    `src/frontend/apps/e2e/__tests__/app-forms/` (`make run-tests-e2e -- --project chromium`) and fix
    selectors; consider `data-testid`s for blocks, title inputs, type select, save status.
-2. Share modal (ui-components `ShareModal`, as Drive's `ItemShareModal.tsx`) on the new
-   accesses/invitations/users-search API; then Send modal (link + embed), demo command with
-   realistic forms & responses, charts.
+2. ~~Share modal~~ (done: `src/features/share/`, ui-components `ShareModal` on the accesses/
+   invitations/users-search API; editing-link reach/role settings omitted, no backend endpoint
+   yet); then Send modal (link + embed), demo command with realistic forms & responses, charts.
 3. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
@@ -75,8 +75,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [ ] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,
       outline, SortableList, type selector, autosave, publish), preview, respond page, confirmation,
       Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
-      gutter/drag/properties/autosave/publish, respond page + confirmation; pending: grid, right
-      panel, trash, search, outline, preview, Share/Send modals, browser check)*
+      gutter/drag/properties/autosave/publish, respond page + confirmation, Share modal; pending:
+      grid, right panel, trash, search, outline, preview, Send modal, browser check)*
 - [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(MVP done with
       CSS bar summaries; pending: delete-all and `summary/{qid}/texts/` endpoints, search/filters UI)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*

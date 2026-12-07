@@ -3,6 +3,35 @@
     "translation": {
       "app_title": "Forms",
       "app_description": "Create forms, collect responses and analyse the results.",
+      "share": {
+        "button": "Share",
+        "aria_label": "Share form",
+        "title": "Share “{{title}}”",
+        "search_placeholder": "Name or email address",
+        "cannot_view": "You do not have access to the sharing of this form.",
+        "only_owner": "You are the only owner of this form. Make someone else an owner before changing your role.",
+        "link_hint": "Collaborators link: it opens the editor for people who already have access. To collect responses, use Send or the Settings tab.",
+        "copy_link": {
+          "success": "Collaborators link copied."
+        },
+        "roles": {
+          "reader": "Viewer",
+          "editor": "Editor",
+          "admin": "Administrator",
+          "owner": "Owner"
+        },
+        "roles_hint": {
+          "reader": "Can see the form and its responses",
+          "editor": "Can also change the questions and settings",
+          "admin": "Can also manage sharing and delete responses",
+          "owner": "Can also delete the form and appoint owners"
+        },
+        "errors": {
+          "invitation_email_already_registered": "This person already has an account: search for them by name or email to add them directly.",
+          "invitation_already_exists": "This email address is already invited to this form.",
+          "access_already_exists": "This person already has access to this form."
+        }
+      },
       "login": "Log in",
       "logout": "Log out",
       "api": {
@@ -43,6 +72,7 @@
         "actions": {
           "label": "Actions for {{title}}",
           "open": "Open",
+          "share": "Share",
           "duplicate": "Duplicate",
           "favorite": "Add to favorites",
           "unfavorite": "Remove from favorites",
@@ -342,6 +372,35 @@
     "translation": {
       "app_title": "Forms",
       "app_description": "Créez des formulaires, collectez des réponses et analysez les résultats.",
+      "share": {
+        "button": "Partager",
+        "aria_label": "Partager le formulaire",
+        "title": "Partager « {{title}} »",
+        "search_placeholder": "Nom ou adresse e-mail",
+        "cannot_view": "Vous n'avez pas accès au partage de ce formulaire.",
+        "only_owner": "Vous êtes l'unique propriétaire de ce formulaire. Nommez un autre propriétaire avant de changer votre rôle.",
+        "link_hint": "Lien collaborateurs : il ouvre l'éditeur pour les personnes qui ont déjà accès. Pour collecter des réponses, utilisez Envoyer ou l'onglet Paramètres.",
+        "copy_link": {
+          "success": "Lien collaborateurs copié."
+        },
+        "roles": {
+          "reader": "Lecteur",
+          "editor": "Éditeur",
+          "admin": "Administrateur",
+          "owner": "Propriétaire"
+        },
+        "roles_hint": {
+          "reader": "Peut voir le formulaire et ses réponses",
+          "editor": "Peut aussi modifier les questions et les paramètres",
+          "admin": "Peut aussi gérer le partage et supprimer des réponses",
+          "owner": "Peut aussi supprimer le formulaire et nommer des propriétaires"
+        },
+        "errors": {
+          "invitation_email_already_registered": "Cette personne a déjà un compte : recherchez-la par nom ou e-mail pour l'ajouter directement.",
+          "invitation_already_exists": "Cette adresse e-mail est déjà invitée à ce formulaire.",
+          "access_already_exists": "Cette personne a déjà accès à ce formulaire."
+        }
+      },
       "login": "Se connecter",
       "logout": "Se déconnecter",
       "api": {
@@ -382,6 +441,7 @@
         "actions": {
           "label": "Actions pour {{title}}",
           "open": "Ouvrir",
+          "share": "Partager",
           "duplicate": "Dupliquer",
           "favorite": "Ajouter aux favoris",
           "unfavorite": "Retirer des favoris",

@@ -16,6 +16,7 @@ import {
   useMutationFavoriteForm,
 } from "@/features/forms/api/hooks";
 import { FormListItem } from "@/features/forms/api/types";
+import { FormShareModal } from "@/features/share/components/FormShareModal";
 import { formatRelativeDate } from "@/features/forms/utils/date";
 import { useExplorerScope } from "../hooks/useExplorerScope";
 import { FormsExplorerEmpty } from "./FormsExplorerEmpty";
@@ -32,6 +33,7 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
   const router = useRouter();
   const modals = useModals();
   const [isOpen, setIsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const duplicate = useMutationDuplicateForm();
   const favorite = useMutationFavoriteForm();
   const remove = useMutationDeleteForm();
@@ -47,52 +49,67 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
   };
 
   return (
-    <DropdownMenu
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      options={[
-        {
-          label: t("explorer.actions.open"),
-          icon: <Icon name="edit" />,
-          callback: () => router.push(`/forms/${form.id}/edit`),
-        },
-        {
-          label: t("explorer.actions.duplicate"),
-          icon: <Icon name="content_copy" />,
-          isHidden: !form.abilities.duplicate,
-          callback: () =>
-            duplicate.mutate(form.id, {
-              onSuccess: (copy) => router.push(`/forms/${copy.id}/edit`),
-            }),
-        },
-        {
-          label: form.is_favorite
-            ? t("explorer.actions.unfavorite")
-            : t("explorer.actions.favorite"),
-          icon: <Icon name={form.is_favorite ? "star" : "star_border"} />,
-          isHidden: !form.abilities.favorite,
-          callback: () =>
-            favorite.mutate({ id: form.id, favorite: !form.is_favorite }),
-        },
-        { type: "separator" },
-        {
-          label: t("explorer.actions.delete"),
-          icon: <Icon name="delete" />,
-          variant: "danger",
-          isHidden: !form.abilities.destroy,
-          callback: onDelete,
-        },
-      ]}
-    >
-      <Button
-        variant="tertiary"
-        color="neutral"
-        size="small"
-        aria-label={t("explorer.actions.label", { title: form.title })}
-        icon={<Icon name="more_horiz" />}
-        onClick={() => setIsOpen((open) => !open)}
-      />
-    </DropdownMenu>
+    <>
+      <DropdownMenu
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        options={[
+          {
+            label: t("explorer.actions.open"),
+            icon: <Icon name="edit" />,
+            callback: () => router.push(`/forms/${form.id}/edit`),
+          },
+          {
+            label: t("explorer.actions.share"),
+            icon: <Icon name="person_add" />,
+            isHidden: !form.abilities.accesses_view,
+            callback: () => setShareOpen(true),
+          },
+          {
+            label: t("explorer.actions.duplicate"),
+            icon: <Icon name="content_copy" />,
+            isHidden: !form.abilities.duplicate,
+            callback: () =>
+              duplicate.mutate(form.id, {
+                onSuccess: (copy) => router.push(`/forms/${copy.id}/edit`),
+              }),
+          },
+          {
+            label: form.is_favorite
+              ? t("explorer.actions.unfavorite")
+              : t("explorer.actions.favorite"),
+            icon: <Icon name={form.is_favorite ? "star" : "star_border"} />,
+            isHidden: !form.abilities.favorite,
+            callback: () =>
+              favorite.mutate({ id: form.id, favorite: !form.is_favorite }),
+          },
+          { type: "separator" },
+          {
+            label: t("explorer.actions.delete"),
+            icon: <Icon name="delete" />,
+            variant: "danger",
+            isHidden: !form.abilities.destroy,
+            callback: onDelete,
+          },
+        ]}
+      >
+        <Button
+          variant="tertiary"
+          color="neutral"
+          size="small"
+          aria-label={t("explorer.actions.label", { title: form.title })}
+          icon={<Icon name="more_horiz" />}
+          onClick={() => setIsOpen((open) => !open)}
+        />
+      </DropdownMenu>
+      {shareOpen && (
+        <FormShareModal
+          isOpen
+          onClose={() => setShareOpen(false)}
+          form={form}
+        />
+      )}
+    </>
   );
 };
 
@@ -147,7 +164,9 @@ export const FormsExplorer = () => {
   return (
     <div className="forms__explorer">
       <div className="forms__explorer__head">
-        <h1 className="forms__explorer__title">{t(`explorer.scope.${scope}`)}</h1>
+        <h1 className="forms__explorer__title">
+          {t(`explorer.scope.${scope}`)}
+        </h1>
         {query.data && (
           <span className="forms__explorer__count">
             {t("explorer.count", { count })}

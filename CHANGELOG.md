@@ -27,6 +27,7 @@ and this project adheres to
 - ✨(frontend) add form settings tab
 - ✅(e2e) add playwright specs for the authoring and respond flows
 - ✨(backend) add form accesses, invitations and users search api
+- ✨(frontend) add share modal for form accesses and invitations
 
 ### Fixed
 
