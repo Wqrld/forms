@@ -315,7 +315,9 @@
           "scale_value_one": "{{step}}: {{count}} answer ({{percent}}%)",
           "scale_value_other": "{{step}}: {{count}} answers ({{percent}}%)",
           "multiple_note": "Percentages are of respondents. People can pick several options, so the total can exceed 100%.",
-          "date_times": "×{{count}}"
+          "date_times": "×{{count}}",
+          "see_all_one": "See the answer",
+          "see_all_other": "See all {{count}} answers"
         },
         "table": {
           "submitted_at": "Submitted at",
@@ -335,6 +337,22 @@
           "title": "Delete this response?",
           "description": "This response will be permanently deleted. This cannot be undone.",
           "success": "Response deleted."
+        },
+        "more": "More actions",
+        "delete_all": {
+          "label": "Delete all responses",
+          "title": "Delete all responses?",
+          "description_one": "The {{count}} response to this form will be permanently deleted. This cannot be undone.",
+          "description_other": "All {{count}} responses to this form will be permanently deleted. This cannot be undone.",
+          "success": "All responses deleted."
+        },
+        "texts": {
+          "title": "Answers",
+          "search": "Search answers",
+          "count_one": "{{count}} answer",
+          "count_other": "{{count}} answers",
+          "empty": "No answers match your search.",
+          "meta": "Response #{{number}} · {{date}}"
         }
       },
       "settings": {
@@ -748,7 +766,9 @@
           "scale_value_one": "{{step}} : {{count}} réponse ({{percent}} %)",
           "scale_value_other": "{{step}} : {{count}} réponses ({{percent}} %)",
           "multiple_note": "Les pourcentages portent sur les répondants. Plusieurs options pouvant être choisies, le total peut dépasser 100 %.",
-          "date_times": "×{{count}}"
+          "date_times": "×{{count}}",
+          "see_all_one": "Voir la réponse",
+          "see_all_other": "Voir les {{count}} réponses"
         },
         "table": {
           "submitted_at": "Envoyée le",
@@ -768,6 +788,22 @@
           "title": "Supprimer cette réponse ?",
           "description": "Cette réponse sera supprimée définitivement. Cette action est irréversible.",
           "success": "Réponse supprimée."
+        },
+        "more": "Plus d'actions",
+        "delete_all": {
+          "label": "Supprimer toutes les réponses",
+          "title": "Supprimer toutes les réponses ?",
+          "description_one": "La réponse à ce formulaire sera définitivement supprimée. Cette action est irréversible.",
+          "description_other": "Les {{count}} réponses à ce formulaire seront définitivement supprimées. Cette action est irréversible.",
+          "success": "Toutes les réponses ont été supprimées."
+        },
+        "texts": {
+          "title": "Réponses",
+          "search": "Rechercher dans les réponses",
+          "count_one": "{{count}} réponse",
+          "count_other": "{{count}} réponses",
+          "empty": "Aucune réponse ne correspond à votre recherche.",
+          "meta": "Réponse n°{{number}} · {{date}}"
         }
       },
       "settings": {
@@ -938,7 +974,9 @@
           "scale_value_one": "{{step}}: {{count}} antwoord ({{percent}}%)",
           "scale_value_other": "{{step}}: {{count}} antwoorden ({{percent}}%)",
           "multiple_note": "Percentages gaan over respondenten. Mensen kunnen meerdere opties kiezen, dus het totaal kan boven 100% uitkomen.",
-          "date_times": "×{{count}}"
+          "date_times": "×{{count}}",
+          "see_all_one": "Bekijk het antwoord",
+          "see_all_other": "Bekijk alle {{count}} antwoorden"
         },
         "table": {
           "submitted_at": "Verzonden op",
@@ -958,6 +996,22 @@
           "title": "Dit antwoord verwijderen?",
           "description": "Dit antwoord wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
           "success": "Antwoord verwijderd."
+        },
+        "more": "Meer acties",
+        "delete_all": {
+          "label": "Alle antwoorden verwijderen",
+          "title": "Alle antwoorden verwijderen?",
+          "description_one": "Het antwoord op dit formulier wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+          "description_other": "Alle {{count}} antwoorden op dit formulier worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+          "success": "Alle antwoorden zijn verwijderd."
+        },
+        "texts": {
+          "title": "Antwoorden",
+          "search": "Antwoorden doorzoeken",
+          "count_one": "{{count}} antwoord",
+          "count_other": "{{count}} antwoorden",
+          "empty": "Geen antwoorden gevonden.",
+          "meta": "Antwoord #{{number}} · {{date}}"
         }
       },
       "settings": {

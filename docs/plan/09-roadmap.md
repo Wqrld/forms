@@ -2,7 +2,7 @@
 
 Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 
-## Current status (2026-12-04) — read this first in a new session
+## Current status (2026-12-07) — read this first in a new session
 
 **Done & committed on `main`:** M0 backend/dev stack/frontend skeleton/mail pipeline; M1 backend
 models + question registry, forms & questions authoring API, public respond API, responses API
@@ -34,8 +34,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    `?embed=1` mode~~ (done: footer hidden, transparent compact layout); ~~framing of `/f/*`~~
    (done: `conf/default.conf` sends `X-Frame-Options: DENY` + `frame-ancestors 'none'` everywhere
    but `/f/`, which gets `frame-ancestors *`; the `next dev` server mirrors this in
-   `next.config.ts`, untested); ~~responses delete-all + `summary/{qid}/texts/`~~ (backend done; the
-   frontend for "delete all responses" and "see all answers" is still to do).
+   `next.config.ts`, untested); ~~responses delete-all + `summary/{qid}/texts/`~~ (done: backend,
+   plus the Responses "⋮" menu → "Delete all responses" and a "See all N answers" modal with
+   search on text summary cards, `QuestionTextsModal`).
 4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.

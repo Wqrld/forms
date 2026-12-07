@@ -460,3 +460,28 @@
   color: t.$fg2;
   font-size: 14px;
 }
+
+.forms__texts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__count,
+  &__empty {
+    margin: 0;
+    color: t.$fg2;
+    font-size: 14px;
+  }
+
+  &__meta {
+    display: block;
+    margin-bottom: 4px;
+    color: t.$fg2;
+    font-size: 12px;
+  }
+
+  &__more {
+    display: flex;
+    justify-content: center;
+  }
+}

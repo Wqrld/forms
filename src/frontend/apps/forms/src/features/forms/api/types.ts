@@ -104,7 +104,12 @@ export type ResponseDetail = ResponseRow & {
   schema: { title?: string; questions: Question[] };
 };
 
-type SummaryBase = { id: string; type: QuestionType; title: string; count: number };
+type SummaryBase = {
+  id: string;
+  type: QuestionType;
+  title: string;
+  count: number;
+};
 
 export type QuestionSummary =
   | (SummaryBase & {
@@ -120,6 +125,14 @@ export type QuestionSummary =
 export type ResponsesSummary = {
   response_count: number;
   questions: QuestionSummary[];
+};
+
+/** A text answer of a question, from `responses/summary/{qid}/texts/`. */
+export type QuestionText = {
+  id: string;
+  number: number;
+  submitted_at: string;
+  text: string;
 };
 
 export type ExportFormat = "csv" | "xlsx" | "ods";

@@ -1,16 +1,23 @@
-import { Spinner } from "@gouvfr-lasuite/ui-components";
+import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useResponsesSummary } from "@/features/forms/api/hooks";
 import { Form, QuestionSummary } from "@/features/forms/api/types";
 import { DateList, Histogram, HorizontalBarChart } from "./charts";
+import { QuestionTextsModal } from "./QuestionTextsModal";
 import { ResponsesEmpty } from "./ResponsesEmpty";
+
+type OpenTexts = (question: { id: string; title: string }) => void;
 
 const TextAnswers = ({
   answers,
   count,
+  onSeeAll,
 }: {
   answers: string[];
   count: number;
+  /** Opens every answer; without it, the remaining count is only mentioned. */
+  onSeeAll?: () => void;
 }) => {
   const { t } = useTranslation();
   return (
@@ -22,16 +29,36 @@ const TextAnswers = ({
           </li>
         ))}
       </ul>
-      {count > answers.length && (
+      {count > answers.length && !onSeeAll && (
         <p className="forms__summary-more">
           {t("responses.summary.more", { count: count - answers.length })}
         </p>
+      )}
+      {onSeeAll && count > answers.length && (
+        <div className="forms__summary-more">
+          <Button
+            variant="secondary"
+            color="neutral"
+            size="small"
+            onClick={onSeeAll}
+          >
+            {t("responses.summary.see_all", { count })}
+          </Button>
+        </div>
       )}
     </>
   );
 };
 
-const SummaryCard = ({ summary }: { summary: QuestionSummary }) => {
+const TEXT_TYPES = new Set(["short_text", "long_text", "email"]);
+
+const SummaryCard = ({
+  summary,
+  onOpenTexts,
+}: {
+  summary: QuestionSummary;
+  onOpenTexts: OpenTexts;
+}) => {
   const { t } = useTranslation();
   let body: React.ReactNode;
   if ("options" in summary) {
@@ -78,6 +105,11 @@ const SummaryCard = ({ summary }: { summary: QuestionSummary }) => {
       <TextAnswers
         answers={summary.answers.map((answer) => String(answer))}
         count={summary.count}
+        onSeeAll={
+          TEXT_TYPES.has(summary.type)
+            ? () => onOpenTexts({ id: summary.id, title: summary.title })
+            : undefined
+        }
       />
     );
   }
@@ -106,6 +138,9 @@ const Card = ({
 export const ResponsesSummaryView = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useResponsesSummary(form.id);
+  const [textsOf, setTextsOf] = useState<{ id: string; title: string } | null>(
+    null,
+  );
 
   if (isLoading) {
     return (
@@ -127,8 +162,17 @@ export const ResponsesSummaryView = ({ form }: { form: Form }) => {
   return (
     <div className="forms__summary">
       {data.questions.map((summary) => (
-        <SummaryCard key={summary.id} summary={summary} />
+        <SummaryCard
+          key={summary.id}
+          summary={summary}
+          onOpenTexts={setTextsOf}
+        />
       ))}
+      <QuestionTextsModal
+        formId={form.id}
+        question={textsOf}
+        onClose={() => setTextsOf(null)}
+      />
     </div>
   );
 };

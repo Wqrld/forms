@@ -10,6 +10,7 @@ import {
   Paginated,
   Question,
   QuestionInput,
+  QuestionText,
   ResponseDetail,
   ResponseRow,
   ResponsesSummary,
@@ -216,6 +217,33 @@ export const deleteResponse = async (
   });
 };
 
+/** Delete every response of the form (and reset its counters). */
+export const deleteAllResponses = async (formId: string): Promise<void> => {
+  await fetchAPI(`forms/${formId}/responses/delete-all/`, { method: "POST" });
+};
+
+/** Every text answer of one text question, newest first, filtered by `search`. */
+export const getQuestionTexts = async (
+  formId: string,
+  questionId: string,
+  search = "",
+  page = 1,
+): Promise<Paginated<QuestionText>> => {
+  const params: Record<string, string | number> = {
+    page,
+    page_size: RESPONSES_PAGE_SIZE,
+  };
+  if (search) {
+    params.q = search;
+  }
+  const response = await fetchAPI(
+    `forms/${formId}/responses/summary/${questionId}/texts/`,
+    { params },
+    { redirectOn40x: false },
+  );
+  return response.json();
+};
+
 export const getResponsesSummary = async (
   formId: string,
 ): Promise<ResponsesSummary> => {
@@ -238,5 +266,8 @@ export const exportResponses = async (
   });
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const match = /filename="?([^";]+)"?/.exec(disposition);
-  return { blob: await response.blob(), filename: match?.[1] ?? `responses.${format}` };
+  return {
+    blob: await response.blob(),
+    filename: match?.[1] ?? `responses.${format}`,
+  };
 };

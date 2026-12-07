@@ -38,6 +38,7 @@ and this project adheres to
 - ✨(backend) add delete-all responses and question texts endpoints
 - 🔒️(backend) throttle the regenerate-slug endpoint
 - ✨(frontend) add link settings to the share modal
+- ✨(frontend) add delete all responses and see all text answers
 
 ### Fixed
 

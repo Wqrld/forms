@@ -1,8 +1,16 @@
-import { Button, DropdownMenu, Switch } from "@gouvfr-lasuite/ui-components";
+import {
+  Button,
+  DropdownMenu,
+  Switch,
+  useModals,
+  useToastProvider,
+  VariantType,
+} from "@gouvfr-lasuite/ui-components";
 import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  useMutationDeleteAllResponses,
   useMutationExportResponses,
   useMutationToggleAccepting,
 } from "@/features/forms/api/hooks";
@@ -26,13 +34,32 @@ const EXPORT_FORMATS: { format: ExportFormat; label: string }[] = [
 
 const Toolbar = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
+  const modals = useModals();
+  const { toast } = useToastProvider();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const deleteAll = useMutationDeleteAllResponses();
   const exportResponses = useMutationExportResponses();
   const toggle = useMutationToggleAccepting();
   const isPublished = form.status !== "draft" && form.current_version !== null;
 
   const onExport = (format: ExportFormat) =>
     exportResponses.mutate({ formId: form.id, format });
+
+  const onDeleteAll = async () => {
+    const decision = await modals.deleteConfirmationModal({
+      title: t("responses.delete_all.title"),
+      children: t("responses.delete_all.description", {
+        count: form.response_count,
+      }),
+    });
+    if (decision === "delete") {
+      deleteAll.mutate(form.id, {
+        onSuccess: () =>
+          toast(t("responses.delete_all.success"), VariantType.SUCCESS),
+      });
+    }
+  };
 
   return (
     <div className="forms__responses__toolbar-actions">
@@ -65,6 +92,29 @@ const Toolbar = ({ form }: { form: Form }) => {
           >
             {t("responses.export.label")}
           </Button>
+        </DropdownMenu>
+      )}
+      {form.abilities.responses_delete && form.response_count > 0 && (
+        <DropdownMenu
+          isOpen={moreOpen}
+          onOpenChange={setMoreOpen}
+          options={[
+            {
+              label: t("responses.delete_all.label"),
+              icon: <Icon name="delete_sweep" />,
+              variant: "danger",
+              callback: onDeleteAll,
+            },
+          ]}
+        >
+          <Button
+            variant="tertiary"
+            color="neutral"
+            aria-label={t("responses.more")}
+            icon={<Icon name="more_vert" />}
+            disabled={deleteAll.isPending}
+            onClick={() => setMoreOpen((open) => !open)}
+          />
         </DropdownMenu>
       )}
     </div>

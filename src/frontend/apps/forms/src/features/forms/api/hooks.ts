@@ -37,6 +37,8 @@ export const formKeys = {
   responsesList: (id: string) => [...formKeys.responses(id), "list"] as const,
   responsesSummary: (id: string) =>
     [...formKeys.responses(id), "summary"] as const,
+  questionTexts: (id: string, questionId: string, search: string) =>
+    [...formKeys.responses(id), "texts", questionId, search] as const,
   response: (id: string, responseId: string) =>
     [...formKeys.responses(id), "detail", responseId] as const,
 };
@@ -52,7 +54,8 @@ export const useForms = (
     queryKey: formKeys.list(scope, filters),
     queryFn: ({ pageParam }) => api.getForms(scope, filters, pageParam),
     initialPageParam: 1,
-    getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
+    getNextPageParam: (last, pages) =>
+      last.next ? pages.length + 1 : undefined,
   });
 };
 
@@ -266,7 +269,11 @@ export const useMutationCreateQuestion = () => {
     mutationFn: ({
       formId,
       ...data
-    }: { formId: string; type: Question["type"]; position?: number } & QuestionInput) =>
+    }: {
+      formId: string;
+      type: Question["type"];
+      position?: number;
+    } & QuestionInput) =>
       api.createQuestion(formId, data, cachedRevision(queryClient, formId)),
     onSuccess: (data, { formId }) =>
       updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
@@ -303,8 +310,18 @@ export const useMutationDeleteQuestion = () => {
   const queryClient = useQueryClient();
   return useMutation({
     scope: DRAFT_SCOPE,
-    mutationFn: ({ formId, questionId }: { formId: string; questionId: string }) =>
-      api.deleteQuestion(formId, questionId, cachedRevision(queryClient, formId)),
+    mutationFn: ({
+      formId,
+      questionId,
+    }: {
+      formId: string;
+      questionId: string;
+    }) =>
+      api.deleteQuestion(
+        formId,
+        questionId,
+        cachedRevision(queryClient, formId),
+      ),
     onSuccess: (data, { formId, questionId }) =>
       updateQuestionsCache(queryClient, formId, data.draft_revision, (qs) =>
         removeQuestion(qs, questionId),
@@ -316,7 +333,13 @@ export const useMutationDuplicateQuestion = () => {
   const queryClient = useQueryClient();
   return useMutation({
     scope: DRAFT_SCOPE,
-    mutationFn: ({ formId, questionId }: { formId: string; questionId: string }) =>
+    mutationFn: ({
+      formId,
+      questionId,
+    }: {
+      formId: string;
+      questionId: string;
+    }) =>
       api.duplicateQuestion(
         formId,
         questionId,
@@ -363,7 +386,8 @@ export const useResponses = (formId: string, enabled = true) => {
     queryKey: formKeys.responsesList(formId),
     queryFn: ({ pageParam }) => api.getResponses(formId, pageParam),
     initialPageParam: 1,
-    getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
+    getNextPageParam: (last, pages) =>
+      last.next ? pages.length + 1 : undefined,
     enabled,
   });
 };
@@ -391,14 +415,56 @@ export const useResponse = (formId: string, responseId: string | null) => {
 export const useMutationDeleteResponse = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ formId, responseId }: { formId: string; responseId: string }) =>
-      api.deleteResponse(formId, responseId),
+    mutationFn: ({
+      formId,
+      responseId,
+    }: {
+      formId: string;
+      responseId: string;
+    }) => api.deleteResponse(formId, responseId),
     onSuccess: (_data, { formId }) => {
       // Not the whole `responses` key: the still open detail of the deleted response would
       // refetch and 404.
-      queryClient.invalidateQueries({ queryKey: formKeys.responsesList(formId) });
-      queryClient.invalidateQueries({ queryKey: formKeys.responsesSummary(formId) });
+      queryClient.invalidateQueries({
+        queryKey: formKeys.responsesList(formId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: formKeys.responsesSummary(formId),
+      });
       // The counter of the form changed.
+      queryClient.invalidateQueries({ queryKey: formKeys.detail(formId) });
+      invalidateLists(queryClient);
+    },
+  });
+};
+
+/** Text answers of one question, newest first; `fetchNextPage` loads the following page. */
+export const useQuestionTexts = (
+  formId: string,
+  questionId: string | null,
+  search = "",
+) => {
+  return useInfiniteQuery({
+    queryKey: formKeys.questionTexts(formId, questionId ?? "", search),
+    queryFn: ({ pageParam }) =>
+      api.getQuestionTexts(formId, questionId!, search, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) =>
+      last.next ? pages.length + 1 : undefined,
+    enabled: !!questionId,
+  });
+};
+
+export const useMutationDeleteAllResponses = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (formId: string) => api.deleteAllResponses(formId),
+    onSuccess: (_data, formId) => {
+      // Drop the open detail too: every response is gone.
+      queryClient.removeQueries({
+        queryKey: [...formKeys.responses(formId), "detail"],
+      });
+      queryClient.invalidateQueries({ queryKey: formKeys.responses(formId) });
       queryClient.invalidateQueries({ queryKey: formKeys.detail(formId) });
       invalidateLists(queryClient);
     },
@@ -408,7 +474,13 @@ export const useMutationDeleteResponse = () => {
 /** Fetch the export and save it through a temporary object URL. */
 export const useMutationExportResponses = () => {
   return useMutation({
-    mutationFn: async ({ formId, format }: { formId: string; format: ExportFormat }) => {
+    mutationFn: async ({
+      formId,
+      format,
+    }: {
+      formId: string;
+      format: ExportFormat;
+    }) => {
       const { blob, filename } = await api.exportResponses(formId, format);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
