@@ -88,8 +88,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
       gutter/drag/properties/autosave/publish, respond page + confirmation, Share & Send modals;
       pending: grid, right panel, trash, search, outline, preview, browser check)*
-- [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(charts done: bars,
-      histogram, date list; pending: delete-all and `summary/{qid}/texts/` endpoints, search/filters UI)*
+- [x] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(charts: bars,
+      histogram, date list; delete-all, "see all answers" modal, table search + period filter)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*
 - [x] Demo command with realistic forms & responses (fresh database only, not idempotent).
 

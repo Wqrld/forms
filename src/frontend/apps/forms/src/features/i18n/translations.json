@@ -323,7 +323,16 @@
           "submitted_at": "Submitted at",
           "email": "Email",
           "shown": "{{shown}} of {{count}} shown",
-          "load_more": "Load more"
+          "load_more": "Load more",
+          "search": "Search responses",
+          "period": "Submitted",
+          "periods": {
+            "all": "All time",
+            "24h": "Last 24 hours",
+            "7d": "Last 7 days",
+            "30d": "Last 30 days"
+          },
+          "no_match": "No responses match your filters."
         },
         "detail": {
           "title": "Response",
@@ -774,7 +783,16 @@
           "submitted_at": "Envoyée le",
           "email": "E-mail",
           "shown": "{{shown}} sur {{count}} affichées",
-          "load_more": "Charger plus"
+          "load_more": "Charger plus",
+          "search": "Rechercher dans les réponses",
+          "period": "Soumise",
+          "periods": {
+            "all": "Depuis toujours",
+            "24h": "Dernières 24 heures",
+            "7d": "7 derniers jours",
+            "30d": "30 derniers jours"
+          },
+          "no_match": "Aucune réponse ne correspond à vos filtres."
         },
         "detail": {
           "title": "Réponse",
@@ -982,7 +1000,16 @@
           "submitted_at": "Verzonden op",
           "email": "E-mail",
           "shown": "{{shown}} van {{count}} getoond",
-          "load_more": "Meer laden"
+          "load_more": "Meer laden",
+          "search": "Antwoorden zoeken",
+          "period": "Ingediend",
+          "periods": {
+            "all": "Altijd",
+            "24h": "Laatste 24 uur",
+            "7d": "Laatste 7 dagen",
+            "30d": "Laatste 30 dagen"
+          },
+          "no_match": "Geen antwoorden komen overeen met je filters."
         },
         "detail": {
           "title": "Antwoord",

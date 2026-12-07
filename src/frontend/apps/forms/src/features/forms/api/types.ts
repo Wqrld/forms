@@ -136,3 +136,11 @@ export type QuestionText = {
 };
 
 export type ExportFormat = "csv" | "xlsx" | "ods";
+
+/** Server-side filters of the responses list. */
+export type ResponseFilters = {
+  /** Searches the respondent email and the answers. */
+  q?: string;
+  /** ISO datetime: only the responses submitted at or after it. */
+  submittedAfter?: string;
+};

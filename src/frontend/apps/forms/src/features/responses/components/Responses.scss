@@ -498,3 +498,22 @@
     justify-content: center;
   }
 }
+
+.forms__responses__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.forms__responses__search {
+  flex: 1;
+  min-width: 220px;
+}
+
+.forms__responses__no-match {
+  margin: 0;
+  padding: 32px 0;
+  color: t.$fg2;
+  text-align: center;
+}

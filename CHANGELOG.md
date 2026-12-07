@@ -40,6 +40,7 @@ and this project adheres to
 - ✨(frontend) add link settings to the share modal
 - ✨(frontend) add delete all responses and see all text answers
 - 🎨(frontend) center the responses column and stick the form top bar
+- ✨(frontend) add search and period filter to the responses table
 
 ### Fixed
 

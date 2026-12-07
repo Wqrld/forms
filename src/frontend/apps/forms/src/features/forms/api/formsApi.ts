@@ -13,6 +13,7 @@ import {
   QuestionText,
   ResponseDetail,
   ResponseRow,
+  ResponseFilters,
   ResponsesSummary,
   WithDraftRevision,
 } from "./types";
@@ -189,11 +190,20 @@ export const RESPONSES_PAGE_SIZE = 50;
 export const getResponses = async (
   formId: string,
   page = 1,
+  filters: ResponseFilters = {},
 ): Promise<Paginated<ResponseRow>> => {
   const response = await fetchAPI(
     `forms/${formId}/responses/`,
     {
-      params: { page, page_size: RESPONSES_PAGE_SIZE, ordering: "-number" },
+      params: {
+        page,
+        page_size: RESPONSES_PAGE_SIZE,
+        ordering: "-number",
+        ...(filters.q ? { q: filters.q } : {}),
+        ...(filters.submittedAfter
+          ? { submitted_after: filters.submittedAfter }
+          : {}),
+      },
     },
     { redirectOn40x: false },
   );

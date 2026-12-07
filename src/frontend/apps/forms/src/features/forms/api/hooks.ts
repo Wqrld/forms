@@ -16,6 +16,7 @@ import {
   Paginated,
   Question,
   ExportFormat,
+  ResponseFilters,
   ResponseRow,
   QuestionInput,
   WithDraftRevision,
@@ -381,10 +382,14 @@ export const useMutationReorderQuestions = () => {
 };
 
 /** Responses of a form, newest first; `fetchNextPage` loads the following page. */
-export const useResponses = (formId: string, enabled = true) => {
+export const useResponses = (
+  formId: string,
+  filters: ResponseFilters = {},
+  enabled = true,
+) => {
   return useInfiniteQuery({
-    queryKey: formKeys.responsesList(formId),
-    queryFn: ({ pageParam }) => api.getResponses(formId, pageParam),
+    queryKey: [...formKeys.responsesList(formId), filters],
+    queryFn: ({ pageParam }) => api.getResponses(formId, pageParam, filters),
     initialPageParam: 1,
     getNextPageParam: (last, pages) =>
       last.next ? pages.length + 1 : undefined,
