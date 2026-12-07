@@ -1,4 +1,8 @@
-import { Button, useToastProvider, VariantType } from "@gouvfr-lasuite/ui-components";
+import {
+  Button,
+  useToastProvider,
+  VariantType,
+} from "@gouvfr-lasuite/ui-components";
 import { useTranslation } from "react-i18next";
 import { Form } from "@/features/forms/api/types";
 
@@ -9,7 +13,9 @@ export const ResponsesEmpty = ({ form }: { form: Form }) => {
   const isPublished = form.status !== "draft" && form.current_version !== null;
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(`${window.location.origin}/f/${form.slug}`);
+    await navigator.clipboard.writeText(
+      `${window.location.origin}/f/${form.slug}`,
+    );
     toast(t("form.copy_link.success"), VariantType.SUCCESS);
   };
 
@@ -18,7 +24,9 @@ export const ResponsesEmpty = ({ form }: { form: Form }) => {
       <span className="material-icons" aria-hidden="true">
         inbox
       </span>
-      <p className="forms__responses__empty-title">{t("responses.empty.title")}</p>
+      <p className="forms__responses__empty-title">
+        {t("responses.empty.title")}
+      </p>
       <p className="forms__responses__empty-text">
         {isPublished
           ? t("responses.empty.published")

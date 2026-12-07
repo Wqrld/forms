@@ -38,20 +38,27 @@ export const AnswerCell = ({
 export const ResponsesTableView = ({ form }: { form: Form }) => {
   const { t, i18n } = useTranslation();
   const [openId, setOpenId] = useState<string | null>(null);
-  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useResponses(form.id);
+  const {
+    data,
+    isLoading,
+    isError,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useResponses(form.id);
   const rows = flattenResponses(data);
   // Columns come from the published versions (as the answers do), not from the draft.
   const summary = useResponsesSummary(form.id);
-  const columns: (Pick<Question, "id" | "type" | "config"> & { title: string })[] =
-    summary.data
-      ? summary.data.questions.map((q) => ({
-          id: q.id,
-          type: q.type,
-          title: q.title,
-          config: "options" in q ? { options: q.options } : {},
-        }))
-      : form.questions.filter((q) => q.type !== "text_block");
+  const columns: (Pick<Question, "id" | "type" | "config"> & {
+    title: string;
+  })[] = summary.data
+    ? summary.data.questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        title: q.title,
+        config: "options" in q ? { options: q.options } : {},
+      }))
+    : form.questions.filter((q) => q.type !== "text_block");
   const hasEmails = rows.some((row) => row.respondent_email);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",
@@ -110,7 +117,10 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
                 {hasEmails && <td>{row.respondent_email}</td>}
                 {columns.map((question) => (
                   <td key={question.id}>
-                    <AnswerCell question={question} value={row.answers[question.id]} />
+                    <AnswerCell
+                      question={question}
+                      value={row.answers[question.id]}
+                    />
                   </td>
                 ))}
               </tr>
@@ -120,7 +130,10 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
       </div>
       <div className="forms__responses__more">
         <span className="forms__responses__more-count">
-          {t("responses.table.shown", { shown: rows.length, count: data?.pages[0].count ?? rows.length })}
+          {t("responses.table.shown", {
+            shown: rows.length,
+            count: data?.pages[0].count ?? rows.length,
+          })}
         </span>
         {hasNextPage && (
           <Button

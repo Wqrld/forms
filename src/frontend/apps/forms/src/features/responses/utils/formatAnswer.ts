@@ -76,7 +76,12 @@ export const formatAnswer = (
       return parts;
     }
     default:
-      return [{ text: plainText(value), muted: isRecord(value) || Array.isArray(value) }];
+      return [
+        {
+          text: plainText(value),
+          muted: isRecord(value) || Array.isArray(value),
+        },
+      ];
   }
 };
 

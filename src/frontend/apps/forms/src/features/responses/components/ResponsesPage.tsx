@@ -43,9 +43,7 @@ const Toolbar = ({ form }: { form: Form }) => {
           checked={form.accepting_responses}
           disabled={!form.abilities.toggle_accepting || toggle.isPending}
           onChange={(event) =>
-            toggle.mutate(
-              { id: form.id, accepting: event.target.checked },
-            )
+            toggle.mutate({ id: form.id, accepting: event.target.checked })
           }
         />
       )}
