@@ -169,6 +169,9 @@
         "copy_link": {
           "label": "Copy link",
           "success": "Link copied."
+        },
+        "preview": {
+          "label": "Preview"
         }
       },
       "editor": {
@@ -304,7 +307,11 @@
           "too_few_options": "Select more options",
           "too_many_options": "Select fewer options"
         },
-        "send_copy": "Send me a copy of my answers"
+        "send_copy": "Send me a copy of my answers",
+        "preview": {
+          "banner": "Preview — responses are not recorded",
+          "back": "Back to editor"
+        }
       },
       "responses": {
         "count_one": "{{count}} response",
@@ -688,6 +695,9 @@
         "copy_link": {
           "label": "Copier le lien",
           "success": "Lien copié."
+        },
+        "preview": {
+          "label": "Aperçu"
         }
       },
       "editor": {
@@ -823,7 +833,11 @@
           "too_few_options": "Sélectionnez plus d'options",
           "too_many_options": "Sélectionnez moins d'options"
         },
-        "send_copy": "M'envoyer une copie de mes réponses"
+        "send_copy": "M'envoyer une copie de mes réponses",
+        "preview": {
+          "banner": "Aperçu — les réponses ne sont pas enregistrées",
+          "back": "Retour à l’éditeur"
+        }
       },
       "responses": {
         "count_one": "{{count}} réponse",

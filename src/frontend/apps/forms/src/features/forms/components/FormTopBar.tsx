@@ -134,6 +134,17 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           )}
         </div>
         <div className="forms__form-topbar__actions">
+          <Button
+            variant="tertiary"
+            color="neutral"
+            icon={<Icon name="visibility" />}
+            onClick={() => {
+              flushPendingEdits();
+              window.open(`/forms/${form.id}/preview`, "_blank");
+            }}
+          >
+            {t("form.preview.label")}
+          </Button>
           {isPublished && (
             <Button
               variant="tertiary"

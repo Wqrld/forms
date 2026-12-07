@@ -48,7 +48,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 5b. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → pulled
-   forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → editor **preview** → **pre-filled
+   forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → ~~editor **preview**~~ (done: `/forms/<id>/preview`, no API submit) → **pre-filled
    links + hidden fields** (question `key`) → Drive
    sheet with the fake `DriveClient` → then the remaining M1 polish (grid, right panel, outline,
    preview).
@@ -97,7 +97,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
       gutter/drag/properties/autosave/publish, respond page + confirmation, Share & Send modals;
       trash view (`/forms?scope=trash`, 30-day retention hard-coded in the frontend) and title search;
-      pending: grid, right panel, outline, preview, browser check)*
+      pending: grid, right panel, outline)*
 - [x] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(charts: bars,
       histogram, date list; delete-all, "see all answers" modal, table search + period filter)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*

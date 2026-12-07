@@ -292,3 +292,31 @@ body.forms__embed {
 .forms__respond-head .forms__respond-help {
   align-self: flex-end;
 }
+
+.forms__respond-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: t.$fg;
+  background: t.$brand-tint;
+  border: 1px solid t.$border;
+  border-radius: 4px;
+
+  .material-icons {
+    font-size: 20px;
+  }
+
+  &__text {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  &__back {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}

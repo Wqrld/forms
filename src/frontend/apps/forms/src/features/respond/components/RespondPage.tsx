@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
@@ -49,14 +50,39 @@ const Blocked = ({ data }: { data: PublicForm }) => {
   return <Notice icon="lock">{t(`respond.reason.${reason}`)}</Notice>;
 };
 
-export const RespondPage = ({ slug }: { slug: string | undefined }) => {
+const PreviewBanner = ({ backHref }: { backHref: string }) => {
   const { t } = useTranslation();
-  const { data, error, isPending, refetch } = usePublicForm(slug);
+  return (
+    <div className="forms__respond-preview" role="status">
+      <span className="material-icons" aria-hidden="true">
+        visibility
+      </span>
+      <span className="forms__respond-preview__text">
+        {t("respond.preview.banner")}
+      </span>
+      <Link href={backHref} className="forms__respond-preview__back">
+        {t("respond.preview.back")}
+      </Link>
+    </div>
+  );
+};
+
+type RespondPageProps = {
+  slug?: string | undefined;
+  /** Editor preview: respond data built from the draft; nothing is fetched or submitted. */
+  preview?: { data: PublicForm; backHref: string };
+};
+
+export const RespondPage = ({ slug, preview }: RespondPageProps) => {
+  const { t } = useTranslation();
+  const live = usePublicForm(preview ? undefined : slug);
+  const { error, isPending, refetch } = live;
+  const data = preview ? preview.data : live.data;
   const [confirmation, setConfirmation] = useState<string | null>(null);
   // Bumped to remount the form (and drop its answers) for "Submit another response".
   const [round, setRound] = useState(0);
 
-  if (!slug || (isPending && !error)) {
+  if (!preview && (!slug || (isPending && !error))) {
     return (
       <RespondShell>
         <div className="forms__respond-center">
@@ -85,6 +111,7 @@ export const RespondPage = ({ slug }: { slug: string | undefined }) => {
   if (confirmation !== null) {
     return (
       <RespondShell>
+        {preview && <PreviewBanner backHref={preview.backHref} />}
         <header className="forms__respond-head forms__respond-head--done">
           <span className="forms__respond-done-icon" aria-hidden="true">
             <span className="material-icons">check</span>
@@ -112,6 +139,7 @@ export const RespondPage = ({ slug }: { slug: string | undefined }) => {
 
   return (
     <RespondShell>
+      {preview && <PreviewBanner backHref={preview.backHref} />}
       <RespondHeader
         title={schema.title}
         description={canRespond ? schema.description : undefined}
@@ -122,9 +150,10 @@ export const RespondPage = ({ slug }: { slug: string | undefined }) => {
       {canRespond ? (
         <RespondForm
           key={round}
-          slug={slug}
+          slug={slug ?? ""}
           data={data}
-          refetch={async () => (await refetch()).data}
+          preview={!!preview}
+          refetch={async () => (preview ? data : (await refetch()).data)}
           onSubmitted={(c) => setConfirmation(c.confirmation_message)}
         />
       ) : (

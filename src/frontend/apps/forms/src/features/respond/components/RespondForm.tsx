@@ -27,6 +27,8 @@ type Props = {
   /** Reloads the published schema. */
   refetch: () => Promise<PublicForm | undefined>;
   onSubmitted: (confirmation: ResponseConfirmation) => void;
+  /** Editor preview: same validation, but nothing is sent. */
+  preview?: boolean;
 };
 
 const focusControl = (id: string) => {
@@ -37,7 +39,13 @@ const focusControl = (id: string) => {
   }
 };
 
-export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
+export const RespondForm = ({
+  slug,
+  data,
+  refetch,
+  onSubmitted,
+  preview = false,
+}: Props) => {
   const { t } = useTranslation();
   const { toast } = useToastProvider();
   const submit = useMutationSubmitResponse(slug);
@@ -95,6 +103,13 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
     setEmailError(undefined);
     setOutdated(false);
     setFormError(undefined);
+
+    if (preview) {
+      onSubmitted({
+        confirmation_message: data.schema.settings?.confirmation_message ?? "",
+      });
+      return;
+    }
 
     submit.mutate(
       {
@@ -233,19 +248,21 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
       ))}
 
       {/* Honeypot: off-screen (not display:none, bots skip nothing), humans never see it. */}
-      <div className="forms__respond-hp" aria-hidden="true">
-        <label>
-          Leave this field empty
-          <input
-            type="text"
-            name="hp_trap"
-            tabIndex={-1}
-            autoComplete="off"
-            value={hpTrap}
-            onChange={(e) => setHpTrap(e.target.value)}
-          />
-        </label>
-      </div>
+      {!preview && (
+        <div className="forms__respond-hp" aria-hidden="true">
+          <label>
+            Leave this field empty
+            <input
+              type="text"
+              name="hp_trap"
+              tabIndex={-1}
+              autoComplete="off"
+              value={hpTrap}
+              onChange={(e) => setHpTrap(e.target.value)}
+            />
+          </label>
+        </div>
+      )}
 
       <div className="forms__respond-submit">
         {settings.privacy_notice && (
