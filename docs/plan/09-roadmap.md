@@ -6,7 +6,8 @@ Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 
 **Done & committed on `main`:** M0 backend/dev stack/frontend skeleton/mail pipeline; M1 backend
 models + question registry, forms & questions authoring API, public respond API, responses API
-(list/detail/delete/summary/CSV·XLSX·ODS export). 744 backend tests green, ruff + pylint 10/10.
+(list/detail/delete/summary/CSV·XLSX·ODS export), accesses + invitations (Celery email) + users
+search. Backend tests green (full suite not rerun after chunk 3), ruff + pylint 10/10.
 **M1 frontend MVP** (type-checked, linted, unit-tested — **not yet run in a browser nor built**):
 design tokens (`src/styles/_tokens.scss`, `@use "@/styles/tokens" as t;`), forms API hooks
 (`src/features/forms/api/`), explorer `/forms`, `FormLayout` (title, tabs, Publish, copy link),
@@ -22,13 +23,14 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    mockup/screenshots. Then run the (never yet run) Playwright specs in
    `src/frontend/apps/e2e/__tests__/app-forms/` (`make run-tests-e2e -- --project chromium`) and fix
    selectors; consider `data-testid`s for blocks, title inputs, type select, save status.
-2. M1 backend chunk 3: accesses/invitations (as Drive) + users search (needs `pg_trgm`/`fuzzystrmatch`).
-3. Demo command with realistic forms & responses; Share & Send modals; charts.
-4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
+2. Share modal (ui-components `ShareModal`, as Drive's `ItemShareModal.tsx`) on the new
+   accesses/invitations/users-search API; then Send modal (link + embed), demo command with
+   realistic forms & responses, charts.
+3. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
    *Deferred to a later version by the user (2026-12-04).*
-5. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
+4. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
@@ -67,7 +69,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [x] Question type registry (backend pydantic configs, answer validators, text renderers,
       aggregators, exporters) for P1 types: short_text, long_text, single_choice, multiple_choice,
       dropdown, linear_scale, date, email, text_block.
-- [ ] *(forms & questions part done; accesses/invitations/users search pending)* Authoring API (forms CRUD, trash, duplicate, questions CRUD/reorder, publish/discard,
+- [x] Authoring API (forms CRUD, trash, duplicate, questions CRUD/reorder, publish/discard,
       `If-Match` concurrency), accesses/invitations (copied from Drive), users search.
 - [x] Public API (`/public/forms/{slug}/` read & submit) with throttles, honeypot, reach checks.
 - [ ] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,

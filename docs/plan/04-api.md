@@ -37,9 +37,22 @@ All question writes bump `draft_revision` and return it; the client sends it bac
 Editor saves are debounced (≈800 ms) per question → small PATCHes; conflicts → toast "This form was
 modified by X — reload" (P1), real-time co-editing in P3.
 
-### Accesses & invitations (copied from Drive)
-`/forms/{id}/accesses/` (CRUD) · `/forms/{id}/invitations/` (CRUD, sends invitation email) ·
-`/users/?q=` (throttled, ≥5 chars, levenshtein/trigram) · `/users/me/`.
+### Accesses & invitations (copied from Drive, flat: no tree/inheritance)
+| Method & path | Notes | Ability |
+|---|---|---|
+| `GET /forms/{id}/accesses/` | owners/admins: every access with emails; readers/editors: owners and admins only, without emails; strangers: `[]` | `accesses_view` |
+| `POST /forms/{id}/accesses/` `{user_id \| team, role}` | 400 if both/neither or already has an access; only owners grant `owner`; emails the user (Celery) | `accesses_manage` |
+| `GET\|PATCH\|PUT\|DELETE /forms/{id}/accesses/{aid}/` | only `role` changes; the access `abilities` carry `set_role_to`; the last owner can be neither demoted nor removed | per-access `abilities` |
+| `GET\|POST /forms/{id}/invitations/` | paginated, owners/admins only (others get an empty list / 404); email lower-cased, 400 `invitation_email_already_registered` if a user has it, 400 if already invited; sends the invitation email through Celery (`core.tasks.send_invitation_email`, on commit) | `accesses_manage` |
+| `GET\|PATCH\|PUT\|DELETE /forms/{id}/invitations/{iid}/` | only `role` changes (email is fixed); only owners set `owner` | per-invitation `abilities` |
+| `GET /users/?q=&form_id=` | throttled (`user_list_burst` 30/min, `user_list_sustained` 180/h); `q` of at least 5 chars else `[]`; with `@`: levenshtein distance ≤ 3 on the email, else trigram similarity; max `API_USERS_LIST_LIMIT` (5) results; `form_id` hides users who already have an access; returns `{id, email, full_name, short_name}` only | authenticated |
+| `GET /users/me/` · `PATCH /users/{id}/` | current user · own `language` / `last_release_note_seen` | self |
+
+Invitations convert to accesses when the invited address first signs in (`User._convert_valid_invitations`,
+valid for `INVITATION_VALIDITY_DURATION`). The invitation email reuses the generic mail layout
+(`mail/{html,text}/template`) with a title, message and "Open" button linking to `/forms/{id}/`;
+it is skipped when `EMAIL_HOST` is not configured. Postgres extensions `pg_trgm` and
+`fuzzystrmatch` are created by migration `0004`, with a trigram GIN index on `forms_user.email`.
 
 ### Responses (author side)
 | Method & path | Notes | Ability |

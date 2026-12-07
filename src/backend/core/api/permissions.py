@@ -84,3 +84,25 @@ class ResponsePermission(permissions.BasePermission):
         check_form_visible(view.form, request.user)
         ability = self.ABILITIES.get(view.action)
         return view.form.get_abilities(request.user).get(ability, False)
+
+
+class FormAccessPermission(IsAuthenticated):
+    """Permission class of the accesses and invitations nested under a form."""
+
+    def has_permission(self, request, view):
+        """Creating needs to manage the accesses of the parent form."""
+        if not super().has_permission(request, view):
+            return False
+        check_form_visible(view.form, request.user)
+        if view.action == "create":
+            return view.form.get_abilities(request.user)["accesses_manage"]
+        return True
+
+    def has_object_permission(self, request, view, obj):
+        """Check the ability of the action on the object, and that the role may be set."""
+        abilities = obj.get_abilities(request.user)
+        requested_role = request.data.get("role") if request.data else None
+        if requested_role and "set_role_to" in abilities:
+            if requested_role not in abilities["set_role_to"]:
+                return False
+        return abilities.get(view.action, False)

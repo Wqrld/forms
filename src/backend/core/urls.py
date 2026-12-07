@@ -18,6 +18,8 @@ router.register("public/forms", viewsets.PublicFormViewSet, basename="public_for
 form_related_router = SimpleRouter()
 form_related_router.register("questions", viewsets.QuestionViewSet, basename="form_questions")
 form_related_router.register("responses", viewsets.ResponseViewSet, basename="form_responses")
+form_related_router.register("accesses", viewsets.FormAccessViewSet, basename="form_accesses")
+form_related_router.register("invitations", viewsets.InvitationViewSet, basename="form_invitations")
 form_related_router.register("exports", viewsets.ExportViewSet, basename="form_exports")
 
 urlpatterns = [

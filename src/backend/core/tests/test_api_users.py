@@ -2,8 +2,11 @@
 Test users API endpoints in the forms core app.
 """
 
+from unittest import mock
+
 import pytest
 from rest_framework.test import APIClient
+from rest_framework.throttling import SimpleRateThrottle
 
 from core import factories, models
 from core.api import serializers
@@ -145,15 +148,116 @@ def test_api_users_retrieve_authenticated_other():
     }
 
 
-def test_api_users_list_not_exposed():
-    """The users list endpoint is not exposed: there is no route for it."""
-    user = factories.UserFactory()
+def test_api_users_list_anonymous():
+    """Anonymous users cannot search users."""
+    factories.UserFactory(email="alice@example.org")
 
+    response = APIClient().get("/api/v1.0/users/?q=alice@example.org")
+
+    assert response.status_code == 401
+
+
+def test_api_users_list_query_too_short():
+    """A query of less than 5 characters finds nothing."""
+    factories.UserFactory(email="alice@example.org")
     client = APIClient()
-    assert client.get("/api/v1.0/users/").status_code == 404
+    client.force_login(factories.UserFactory())
 
+    assert client.get("/api/v1.0/users/").json() == []
+    assert client.get("/api/v1.0/users/?q=").json() == []
+    assert client.get("/api/v1.0/users/?q=alic").json() == []
+
+
+def test_api_users_list_by_email_tolerates_typos():
+    """An email-like query matches by levenshtein distance, closest first."""
+    exact = factories.UserFactory(email="alice.martin@example.org")
+    typo = factories.UserFactory(email="alice.martn@example.org")
+    factories.UserFactory(email="bob.durand@example.org")
+    client = APIClient()
+    client.force_login(factories.UserFactory())
+
+    response = client.get("/api/v1.0/users/?q=alice.martin@example.org")
+
+    assert response.status_code == 200
+    assert [u["id"] for u in response.json()] == [str(exact.id), str(typo.id)]
+
+
+def test_api_users_list_by_trigram():
+    """A query without @ matches by trigram similarity on the email."""
+    alice = factories.UserFactory(email="alice.martin@example.org")
+    factories.UserFactory(email="bob.durand@example.net")
+    client = APIClient()
+    client.force_login(factories.UserFactory())
+
+    response = client.get("/api/v1.0/users/?q=alice.martin")
+
+    assert [u["id"] for u in response.json()] == [str(alice.id)]
+
+
+def test_api_users_list_exposes_limited_fields():
+    """Only what is needed to pick a user is exposed."""
+    alice = factories.UserFactory(email="alice.martin@example.org")
+    client = APIClient()
+    client.force_login(factories.UserFactory())
+
+    response = client.get("/api/v1.0/users/?q=alice.martin@example.org")
+
+    assert response.json() == [
+        {
+            "id": str(alice.id),
+            "email": alice.email,
+            "full_name": alice.full_name,
+            "short_name": alice.short_name,
+        }
+    ]
+
+
+def test_api_users_list_excludes_inactive_users():
+    """Inactive users are not found."""
+    factories.UserFactory(email="alice.martin@example.org", is_active=False)
+    client = APIClient()
+    client.force_login(factories.UserFactory())
+
+    assert client.get("/api/v1.0/users/?q=alice.martin@example.org").json() == []
+
+
+def test_api_users_list_excludes_users_of_the_form():
+    """With `form_id`, users who already have an access to the form are not listed."""
+    form = factories.FormFactory()
+    member = factories.UserFactory(email="alice.martin@example.org")
+    other = factories.UserFactory(email="alice.martin@example.net")
+    factories.FormAccessFactory(form=form, user=member)
+    client = APIClient()
+    client.force_login(factories.UserFactory())
+
+    response = client.get(f"/api/v1.0/users/?q=alice.martin&form_id={form.id}")
+
+    assert [u["id"] for u in response.json()] == [str(other.id)]
+
+
+def test_api_users_list_limited(settings):
+    """The number of results is limited."""
+    settings.API_USERS_LIST_LIMIT = 2
+    for i in range(4):
+        factories.UserFactory(email=f"alice.martin{i}@example.org")
+    client = APIClient()
+    client.force_login(factories.UserFactory())
+
+    assert len(client.get("/api/v1.0/users/?q=alice.martin").json()) == 2
+
+
+def test_api_users_list_throttled():
+    """The search is throttled, the rest of the users API is not."""
+    client = APIClient()
+    user = factories.UserFactory()
     client.force_login(user)
-    assert client.get("/api/v1.0/users/").status_code == 404
+
+    with mock.patch.dict(SimpleRateThrottle.THROTTLE_RATES, {"user_list_burst": "2/minute"}):
+        statuses = [client.get("/api/v1.0/users/?q=alice.martin").status_code for _ in range(3)]
+        me = client.get("/api/v1.0/users/me/").status_code
+
+    assert statuses == [200, 200, 429]
+    assert me == 200
 
 
 def test_api_users_create_anonymous():
@@ -166,7 +270,7 @@ def test_api_users_create_anonymous():
         },
         format="json",
     )
-    assert response.status_code == 404
+    assert response.status_code == 401
     assert models.User.objects.exists() is False
 
 
@@ -185,7 +289,7 @@ def test_api_users_create_authenticated():
         },
         format="json",
     )
-    assert response.status_code == 404
+    assert response.status_code == 405
     assert models.User.objects.exclude(id=user.id).exists() is False
 
 
@@ -432,7 +536,7 @@ def test_api_users_delete_list_anonymous():
     client = APIClient()
     response = client.delete("/api/v1.0/users/")
 
-    assert response.status_code == 404
+    assert response.status_code == 401
     assert models.User.objects.count() == 2
 
 
@@ -448,7 +552,7 @@ def test_api_users_delete_list_authenticated():
         "/api/v1.0/users/",
     )
 
-    assert response.status_code == 404
+    assert response.status_code == 405
     assert models.User.objects.count() == 3
 
 

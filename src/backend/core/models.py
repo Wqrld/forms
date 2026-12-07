@@ -201,6 +201,10 @@ class User(AbstractBaseUser, BaseModel, auth_models.PermissionsMixin):
         db_table = "forms_user"
         verbose_name = _("user")
         verbose_name_plural = _("users")
+        indexes = [
+            # Speeds up the trigram search of the users list
+            GinIndex(fields=["email"], name="user_email_trgm_idx", opclasses=["gin_trgm_ops"]),
+        ]
 
     def __str__(self):
         return self.email or self.admin_email or str(self.id)

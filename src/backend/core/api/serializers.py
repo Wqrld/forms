@@ -243,3 +243,115 @@ class ResponseSubmitSerializer(serializers.Serializer):
         if has_nul(answers):
             raise serializers.ValidationError(_("Invalid character."), code="invalid_character")
         return answers
+
+
+class UserSearchSerializer(serializers.ModelSerializer):
+    """Serialize the users found by a search: what is needed to pick one, nothing more."""
+
+    class Meta:
+        model = models.User
+        fields = ["id", "email", "full_name", "short_name"]
+        read_only_fields = fields
+
+
+class UserLightSerializer(UserSearchSerializer):
+    """Serialize users without their email, for the readers of a form."""
+
+    class Meta(UserSearchSerializer.Meta):
+        fields = ["id", "full_name", "short_name"]
+        read_only_fields = fields
+
+
+class FormAccessSerializer(serializers.ModelSerializer):
+    """Serialize form accesses."""
+
+    user_id = serializers.PrimaryKeyRelatedField(
+        queryset=models.User.objects.filter(is_active=True),
+        write_only=True,
+        source="user",
+        required=False,
+        allow_null=True,
+    )
+    user = UserSearchSerializer(read_only=True)
+    team = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    abilities = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = models.FormAccess
+        fields = ["id", "user", "user_id", "team", "role", "abilities"]
+        read_only_fields = ["id", "abilities"]
+
+    def get_abilities(self, instance) -> dict:
+        """Return abilities of the logged-in user on the instance."""
+        request = self.context.get("request")
+        return instance.get_abilities(request.user) if request else {}
+
+    def validate(self, attrs):
+        """On creation, exactly one of user and team, not already having an access."""
+        if self.instance is not None:
+            return attrs
+
+        user, team = attrs.get("user"), attrs.get("team", "")
+        if bool(user) == bool(team):
+            raise serializers.ValidationError(
+                _("Either user or team must be set, not both."), code="access_user_or_team"
+            )
+        existing = models.FormAccess.objects.filter(form_id=self.context["form_id"])
+        if (user and existing.filter(user=user).exists()) or (
+            team and existing.filter(team=team).exists()
+        ):
+            raise serializers.ValidationError(
+                _("This user or team already has an access to this form."),
+                code="access_already_exists",
+            )
+        return attrs
+
+    def update(self, instance, validated_data):
+        """Only the role can change: the targeted user or team is fixed."""
+        validated_data.pop("user", None)
+        validated_data.pop("team", None)
+        return super().update(instance, validated_data)
+
+
+class FormAccessLightSerializer(FormAccessSerializer):
+    """Serialize form accesses for the users who cannot manage them: no email."""
+
+    user = UserLightSerializer(read_only=True)
+
+    class Meta(FormAccessSerializer.Meta):
+        read_only_fields = ["id", "user", "team", "role", "abilities"]
+
+
+class InvitationSerializer(serializers.ModelSerializer):
+    """Serialize invitations."""
+
+    abilities = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = models.Invitation
+        fields = ["id", "abilities", "created_at", "email", "form", "role", "issuer", "is_expired"]
+        read_only_fields = ["id", "abilities", "created_at", "form", "issuer", "is_expired"]
+
+    def get_abilities(self, invitation) -> dict:
+        """Return abilities of the logged-in user on the instance."""
+        request = self.context.get("request")
+        return invitation.get_abilities(request.user) if request else {}
+
+    def validate(self, attrs):
+        """On creation, the email must be new for this form and not belong to a known user."""
+        if self.instance is not None:
+            attrs.pop("email", None)  # the address of an invitation cannot change
+            return attrs
+
+        attrs["email"] = attrs["email"].lower()
+        attrs["form_id"] = self.context["form_id"]
+        attrs["issuer"] = self.context["request"].user
+        if models.Invitation.objects.filter(
+            form_id=attrs["form_id"], email__iexact=attrs["email"]
+        ).exists():
+            raise serializers.ValidationError(
+                {"email": _("This email is already invited to this form.")},
+                code="invitation_already_exists",
+            )
+        models.Invitation(email=attrs["email"], form_id=attrs["form_id"]).clean()
+        return attrs

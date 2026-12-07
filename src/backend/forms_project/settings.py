@@ -303,6 +303,16 @@ class Base(Configuration):
                 environ_name="THROTTLE_RESPONSE_SUBMIT_FORM",
                 environ_prefix=None,
             ),
+            "user_list_sustained": values.Value(
+                default="180/hour",
+                environ_name="API_USERS_LIST_THROTTLE_RATE_SUSTAINED",
+                environ_prefix=None,
+            ),
+            "user_list_burst": values.Value(
+                default="30/minute",
+                environ_name="API_USERS_LIST_THROTTLE_RATE_BURST",
+                environ_prefix=None,
+            ),
             "export": values.Value(
                 default="10/hour",
                 environ_name="THROTTLE_EXPORT",
@@ -341,6 +351,9 @@ class Base(Configuration):
     EMAIL_FROM = values.Value("from@example.com")
 
     AUTH_USER_MODEL = "core.User"
+    API_USERS_LIST_LIMIT = values.PositiveIntegerValue(
+        default=5, environ_name="API_USERS_LIST_LIMIT", environ_prefix=None
+    )
     INVITATION_VALIDITY_DURATION = values.PositiveIntegerValue(
         604800, environ_name="INVITATION_VALIDITY_DURATION", environ_prefix=None
     )  # 7 days, in seconds

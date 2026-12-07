@@ -4,9 +4,11 @@ import json
 import logging
 
 from django.conf import settings
+from django.contrib.postgres.search import TrigramSimilarity
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F, Max
+from django.db.models.expressions import RawSQL
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -17,13 +19,16 @@ from django.utils.translation import gettext_lazy as _
 
 import rest_framework as drf
 from django_filters.rest_framework import DjangoFilterBackend
+from lasuite.drf.models.choices import PRIVILEGED_ROLES
 from lasuite.drf.throttling import MonitoredScopedRateThrottle
 from rest_framework import viewsets
 from rest_framework.exceptions import ErrorDetail
 from rest_framework.permissions import AllowAny
+from rest_framework.throttling import UserRateThrottle
 
 from core import exports, models, responses
 from core.questions import AnswersValidationError, clean_answers
+from core.tasks import send_invitation_email
 
 from . import filters, permissions, serializers
 from .utils import (
@@ -38,13 +43,70 @@ logger = logging.getLogger(__name__)
 # pylint: disable=too-many-ancestors
 
 
-class UserViewSet(drf.mixins.UpdateModelMixin, viewsets.GenericViewSet):
-    """User ViewSet"""
+class UserListThrottleBurst(UserRateThrottle):
+    """Throttle of the users search, short term."""
+
+    scope = "user_list_burst"
+
+
+class UserListThrottleSustained(UserRateThrottle):
+    """Throttle of the users search, long term."""
+
+    scope = "user_list_sustained"
+
+
+class UserViewSet(drf.mixins.UpdateModelMixin, drf.mixins.ListModelMixin, viewsets.GenericViewSet):
+    """User ViewSet: search users by email, and the current user."""
 
     permission_classes = [permissions.IsSelf]
     queryset = models.User.objects.all().filter(is_active=True)
     serializer_class = serializers.UserSerializer
     pagination_class = None
+    throttle_classes = []
+
+    def get_throttles(self):
+        """Only the search is throttled."""
+        self.throttle_classes = []
+        if self.action == "list":
+            self.throttle_classes = [UserListThrottleBurst, UserListThrottleSustained]
+        return super().get_throttles()
+
+    def get_serializer_class(self):
+        """The search exposes the least possible of the users."""
+        if self.action == "list":
+            return serializers.UserSearchSerializer
+        return super().get_serializer_class()
+
+    def get_queryset(self):
+        """
+        On list: the users matching the `q` query (at least 5 characters), by levenshtein
+        distance when it looks like an email (typos tolerated), else by trigram similarity
+        on the email. `form_id` excludes the users who already have an access to the form.
+        """
+        queryset = self.queryset
+        if self.action != "list":
+            return queryset
+
+        if form_id := self.request.query_params.get("form_id", ""):
+            queryset = queryset.exclude(formaccess__form_id=form_id)
+
+        if not (query := self.request.query_params.get("q", "")) or len(query) < 5:
+            return queryset.none()
+
+        if "@" in query:
+            return (
+                queryset.annotate(distance=RawSQL("levenshtein(email::text, %s::text)", (query,)))
+                .filter(distance__lte=3)
+                .order_by("distance", "email")[: settings.API_USERS_LIST_LIMIT]
+            )
+
+        # Filter first by similarity with the index, then compute the scores to sort
+        return (
+            queryset.filter(email__trigram_word_similar=query)
+            .annotate(similarity=TrigramSimilarity("email", query))
+            .filter(similarity__gt=0.2)
+            .order_by("-similarity", "email")[: settings.API_USERS_LIST_LIMIT]
+        )
 
     @drf.decorators.action(
         detail=False,
@@ -224,6 +286,141 @@ class FormChildMixin:
         return get_object_or_404(
             queryset.annotate_user_roles(self.request.user), pk=self.kwargs["form_id"]
         )
+
+
+class FormAccessViewSet(
+    FormChildMixin,
+    drf.mixins.CreateModelMixin,
+    drf.mixins.DestroyModelMixin,
+    drf.mixins.ListModelMixin,
+    drf.mixins.RetrieveModelMixin,
+    drf.mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """
+    Accesses of a form, nested under `/forms/{form_id}/`.
+
+    Whoever can see the form lists its owners and administrators (without their email);
+    owners and administrators list everybody and manage the accesses. Only owners grant
+    the owner role, and the last owner can be neither removed nor demoted.
+    """
+
+    pagination_class = None
+    permission_classes = [permissions.FormAccessPermission]
+    serializer_class = serializers.FormAccessSerializer
+
+    def get_serializer_class(self):
+        """Light serializer, without emails, for the users who cannot manage accesses."""
+        if self.form.get_role(self.request.user) in PRIVILEGED_ROLES:
+            return serializers.FormAccessSerializer
+        return serializers.FormAccessLightSerializer
+
+    def get_serializer_context(self):
+        """Add the id of the form to the context of the serializer."""
+        context = super().get_serializer_context()
+        context["form_id"] = self.kwargs["form_id"]
+        return context
+
+    def get_queryset(self):
+        """Accesses of the form, annotated with the roles of the current user."""
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no form
+            return models.FormAccess.objects.none()
+        queryset = (
+            models.FormAccess.objects.filter(form_id=self.kwargs["form_id"])
+            .select_related("user")
+            .annotate_user_roles(self.request.user)
+        )
+        if self.action == "list":
+            role = self.form.get_role(self.request.user)
+            if not role:
+                return queryset.none()
+            if role not in PRIVILEGED_ROLES:
+                return queryset.filter(role__in=PRIVILEGED_ROLES)
+        return queryset
+
+    def perform_create(self, serializer):
+        """Grant the access, then tell the user by email."""
+        if (
+            serializer.validated_data["role"] == models.RoleChoices.OWNER
+            and self.form.get_role(self.request.user) != models.RoleChoices.OWNER
+        ):
+            raise drf.exceptions.PermissionDenied(
+                _("Only owners of a form can assign other users as owners.")
+            )
+        access = serializer.save(form_id=self.kwargs["form_id"])
+        if access.user and access.user_id != self.request.user.id:
+            _send_invitation_email(self.request, access.form_id, access.user.email, access.role)
+
+
+class InvitationViewSet(
+    FormChildMixin,
+    drf.mixins.CreateModelMixin,
+    drf.mixins.DestroyModelMixin,
+    drf.mixins.ListModelMixin,
+    drf.mixins.RetrieveModelMixin,
+    drf.mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """
+    Invitations of people without an account to a form, nested under `/forms/{form_id}/`.
+
+    Owners and administrators manage them. Creating one sends an email (through Celery);
+    the invitation becomes an access when the invited person first signs in.
+    """
+
+    pagination_class = Pagination
+    permission_classes = [permissions.FormAccessPermission]
+    serializer_class = serializers.InvitationSerializer
+
+    def get_serializer_context(self):
+        """Add the id of the form to the context of the serializer."""
+        context = super().get_serializer_context()
+        context["form_id"] = self.kwargs["form_id"]
+        return context
+
+    def get_queryset(self):
+        """Invitations of the form, only visible to owners and administrators."""
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no form
+            return models.Invitation.objects.none()
+        queryset = (
+            models.Invitation.objects.filter(form_id=self.kwargs["form_id"])
+            .annotate_user_roles(self.request.user)
+            .order_by("-created_at")
+        )
+        if self.form.get_role(self.request.user) not in PRIVILEGED_ROLES:
+            return queryset.none()
+        return queryset
+
+    def _check_role(self, serializer):
+        """Only owners invite other people as owners."""
+        if (
+            serializer.validated_data.get("role") == models.RoleChoices.OWNER
+            and self.form.get_role(self.request.user) != models.RoleChoices.OWNER
+        ):
+            raise drf.exceptions.PermissionDenied(
+                _("Only owners of a form can invite other users as owners.")
+            )
+
+    def perform_create(self, serializer):
+        """Save the invitation then send the email."""
+        self._check_role(serializer)
+        invitation = serializer.save()
+        _send_invitation_email(self.request, invitation.form_id, invitation.email, invitation.role)
+
+    def perform_update(self, serializer):
+        """Change the role of the invitation."""
+        self._check_role(serializer)
+        super().perform_update(serializer)
+
+
+def _send_invitation_email(request, form_id, email, role):
+    """Queue the invitation email once the transaction is committed."""
+    sender = request.user
+    transaction.on_commit(
+        lambda: send_invitation_email.delay(
+            str(form_id), email, role, str(sender.id), sender.language or settings.LANGUAGE_CODE
+        )
+    )
 
 
 class QuestionViewSet(FormChildMixin, viewsets.ModelViewSet):
