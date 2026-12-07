@@ -41,6 +41,7 @@ and this project adheres to
 - ✨(frontend) add delete all responses and see all text answers
 - 🎨(frontend) center the responses column and stick the form top bar
 - ✨(frontend) add search and period filter to the responses table
+- ✨(frontend) add trash view and title search to the forms explorer
 
 ### Fixed
 

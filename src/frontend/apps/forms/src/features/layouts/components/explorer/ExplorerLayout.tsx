@@ -7,8 +7,10 @@ import { useTranslation } from "react-i18next";
 import { redirect } from "@/features/api/fetchApi";
 import { useAuth } from "@/features/auth/Auth";
 import { NewFormButton } from "@/features/forms-explorer/components/NewFormButton";
-import { useExplorerScope } from "@/features/forms-explorer/hooks/useExplorerScope";
-import { FormScope } from "@/features/forms/api/types";
+import {
+  ExplorerScope,
+  useExplorerScope,
+} from "@/features/forms-explorer/hooks/useExplorerScope";
 import { SpinnerPage } from "@/features/ui/components/spinner/SpinnerPage";
 import { GlobalLayout } from "../global/GlobalLayout";
 import { HeaderIcon, HeaderRight } from "../header/Header";
@@ -23,11 +25,12 @@ export const getExplorerLayout = (page: React.ReactElement) => {
   );
 };
 
-const NAV_ITEMS: { scope: FormScope; icon: string }[] = [
+const NAV_ITEMS: { scope: ExplorerScope; icon: string }[] = [
   { scope: "mine", icon: "description" },
   { scope: "shared", icon: "group" },
   { scope: "recent", icon: "schedule" },
   { scope: "favorites", icon: "star_border" },
+  { scope: "trash", icon: "delete" },
 ];
 
 /**

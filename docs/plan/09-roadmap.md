@@ -87,7 +87,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       outline, SortableList, type selector, autosave, publish), preview, respond page, confirmation,
       Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
       gutter/drag/properties/autosave/publish, respond page + confirmation, Share & Send modals;
-      pending: grid, right panel, trash, search, outline, preview, browser check)*
+      trash view (`/forms?scope=trash`, 30-day retention hard-coded in the frontend) and title search;
+      pending: grid, right panel, outline, preview, browser check)*
 - [x] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(charts: bars,
       histogram, date list; delete-all, "see all answers" modal, table search + period filter)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*

@@ -1,11 +1,22 @@
 import { useRouter } from "next/router";
 import { FormScope } from "@/features/forms/api/types";
 
-export const SCOPES: FormScope[] = ["mine", "shared", "recent", "favorites"];
+/** The list scopes of the API plus the trash view, which has its own endpoint. */
+export type ExplorerScope = FormScope | "trash";
+
+export const SCOPES: ExplorerScope[] = [
+  "mine",
+  "shared",
+  "recent",
+  "favorites",
+  "trash",
+];
 
 /** Scope of the explorer, read from `/forms?scope=…` (default: mine). */
-export const useExplorerScope = (): FormScope => {
+export const useExplorerScope = (): ExplorerScope => {
   const { query } = useRouter();
   const scope = Array.isArray(query.scope) ? query.scope[0] : query.scope;
-  return SCOPES.includes(scope as FormScope) ? (scope as FormScope) : "mine";
+  return SCOPES.includes(scope as ExplorerScope)
+    ? (scope as ExplorerScope)
+    : "mine";
 };

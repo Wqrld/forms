@@ -33,6 +33,7 @@ export const formKeys = {
   lists: () => [...formKeys.all, "list"] as const,
   list: (scope: FormScope, filters: FormsFilters) =>
     [...formKeys.lists(), scope, filters] as const,
+  trashbin: () => [...formKeys.all, "trashbin"] as const,
   detail: (id: string) => [...formKeys.all, "detail", id] as const,
   responses: (id: string) => [...formKeys.all, "responses", id] as const,
   responsesList: (id: string) => [...formKeys.responses(id), "list"] as const,
@@ -60,7 +61,19 @@ export const useForms = (
   });
 };
 
-/** Flatten the pages of `useForms`. */
+/** Paginated list of the forms in the trash. */
+export const useTrashbin = (enabled = true) => {
+  return useInfiniteQuery({
+    enabled,
+    queryKey: formKeys.trashbin(),
+    queryFn: ({ pageParam }) => api.getTrashbin(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) =>
+      last.next ? pages.length + 1 : undefined,
+  });
+};
+
+/** Flatten the pages of `useForms` / `useTrashbin`. */
 export const flattenForms = (
   data: InfiniteData<Paginated<FormListItem>> | undefined,
 ): FormListItem[] => data?.pages.flatMap((page) => page.results) ?? [];
@@ -95,6 +108,9 @@ const setFormCache = (queryClient: QueryClient, form: Form) => {
 
 const invalidateLists = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ queryKey: formKeys.lists() });
+
+const invalidateTrashbin = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: formKeys.trashbin() });
 
 /**
  * Draft writes run one after the other (react-query mutation scope), so each one reads the
@@ -146,6 +162,30 @@ export const useMutationDeleteForm = () => {
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: formKeys.detail(id) });
       invalidateLists(queryClient);
+      invalidateTrashbin(queryClient);
+    },
+  });
+};
+
+export const useMutationRestoreForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.restoreForm(id),
+    onSuccess: () => {
+      invalidateLists(queryClient);
+      invalidateTrashbin(queryClient);
+    },
+  });
+};
+
+export const useMutationHardDeleteForm = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.hardDeleteForm(id),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: formKeys.detail(id) });
+      invalidateLists(queryClient);
+      invalidateTrashbin(queryClient);
     },
   });
 };

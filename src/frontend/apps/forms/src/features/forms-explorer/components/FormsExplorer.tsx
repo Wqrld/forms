@@ -1,12 +1,13 @@
 import {
   Button,
   DropdownMenu,
+  Input,
   Spinner,
   useModals,
 } from "@gouvfr-lasuite/ui-components";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   flattenForms,
@@ -21,6 +22,7 @@ import { FormSendModal } from "@/features/send/components/FormSendModal";
 import { formatRelativeDate } from "@/features/forms/utils/date";
 import { useExplorerScope } from "../hooks/useExplorerScope";
 import { FormsExplorerEmpty } from "./FormsExplorerEmpty";
+import { TrashList } from "./TrashList";
 import { FormStatusBadge } from "./FormStatusBadge";
 
 const Icon = ({ name }: { name: string }) => (
@@ -166,15 +168,34 @@ const FormRow = ({ form }: { form: FormListItem }) => {
   );
 };
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 /** Form list of the current user, for the scope selected in the left panel. */
 export const FormsExplorer = () => {
   const { t } = useTranslation();
   const scope = useExplorerScope();
   const { isReady } = useRouter();
+  const [input, setInput] = useState("");
+  const [title, setTitle] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setTitle(input.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [input]);
+
+  const isTrash = scope === "trash";
   // The scope is read from the URL, which is only known once the router is ready.
-  const query = useForms(scope, {}, isReady);
+  const query = useForms(
+    isTrash ? "mine" : scope,
+    { title },
+    isReady && !isTrash,
+  );
   const forms = flattenForms(query.data);
   const count = query.data?.pages[0]?.count ?? 0;
+
+  if (isTrash) {
+    return <TrashList />;
+  }
 
   return (
     <div className="forms__explorer">
@@ -188,13 +209,32 @@ export const FormsExplorer = () => {
           </span>
         )}
       </div>
+      <div className="forms__explorer__search">
+        <Input
+          label={t("explorer.search.label")}
+          hideLabel
+          placeholder={t("explorer.search.placeholder")}
+          type="search"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+        />
+      </div>
       <div className="forms__explorer__card">
         {query.isLoading || !isReady ? (
           <div className="forms__explorer__loading">
             <Spinner />
           </div>
         ) : forms.length === 0 ? (
-          <FormsExplorerEmpty showCreate={scope === "mine"} />
+          title ? (
+            <div className="forms__explorer-empty">
+              <span className="material-icons" aria-hidden="true">
+                search_off
+              </span>
+              <strong>{t("explorer.search.empty")}</strong>
+            </div>
+          ) : (
+            <FormsExplorerEmpty showCreate={scope === "mine"} />
+          )
         ) : (
           <div className="forms__explorer-grid__wrap">
             <table className="forms__explorer-grid">

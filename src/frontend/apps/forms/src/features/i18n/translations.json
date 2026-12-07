@@ -81,7 +81,8 @@
           "mine": "My forms",
           "shared": "Shared with me",
           "recent": "Recent",
-          "favorites": "Favorites"
+          "favorites": "Favorites",
+          "trash": "Trash"
         },
         "columns": {
           "name": "Name",
@@ -104,7 +105,33 @@
           "title": "Delete this form?",
           "description": "\"{{title}}\" will be moved to the trash."
         },
-        "create": "Create a form"
+        "create": "Create a form",
+        "search": {
+          "label": "Search forms",
+          "placeholder": "Search by title",
+          "empty": "No forms match your search."
+        },
+        "trash": {
+          "notice_one": "Forms in the trash are deleted forever after {{count}} day.",
+          "notice_other": "Forms in the trash are deleted forever after {{count}} days.",
+          "restore": "Restore",
+          "restored": "\"{{title}}\" was restored.",
+          "deleted": "\"{{title}}\" was deleted forever.",
+          "deleted_column": "Deleted",
+          "time_left": "Time left",
+          "days_left_one": "{{count}} day left",
+          "days_left_other": "{{count}} days left",
+          "days_left_zero": "Less than a day left",
+          "delete_forever": {
+            "action": "Delete forever",
+            "title": "Delete this form forever?",
+            "description": "\"{{title}}\" and all its responses will be permanently deleted. This cannot be undone."
+          },
+          "empty": {
+            "title": "The trash is empty",
+            "description": "Forms you delete appear here until they are removed for good."
+          }
+        }
       },
       "401": {
         "title": "You need to be logged in to access this page.",
@@ -541,7 +568,8 @@
           "mine": "Mes formulaires",
           "shared": "Partagés avec moi",
           "recent": "Récents",
-          "favorites": "Favoris"
+          "favorites": "Favoris",
+          "trash": "Corbeille"
         },
         "columns": {
           "name": "Nom",
@@ -564,7 +592,33 @@
           "title": "Supprimer ce formulaire ?",
           "description": "« {{title}} » sera déplacé dans la corbeille."
         },
-        "create": "Créer un formulaire"
+        "create": "Créer un formulaire",
+        "search": {
+          "label": "Rechercher des formulaires",
+          "placeholder": "Rechercher par titre",
+          "empty": "Aucun formulaire ne correspond à votre recherche."
+        },
+        "trash": {
+          "notice_one": "Les formulaires de la corbeille sont supprimés définitivement après {{count}} jour.",
+          "notice_other": "Les formulaires de la corbeille sont supprimés définitivement après {{count}} jours.",
+          "restore": "Restaurer",
+          "restored": "« {{title}} » a été restauré.",
+          "deleted": "« {{title}} » a été supprimé définitivement.",
+          "deleted_column": "Supprimé",
+          "time_left": "Temps restant",
+          "days_left_one": "{{count}} jour restant",
+          "days_left_other": "{{count}} jours restants",
+          "days_left_zero": "Moins d'un jour restant",
+          "delete_forever": {
+            "action": "Supprimer définitivement",
+            "title": "Supprimer définitivement ce formulaire ?",
+            "description": "« {{title}} » et toutes ses réponses seront supprimés définitivement. Cette action est irréversible."
+          },
+          "empty": {
+            "title": "La corbeille est vide",
+            "description": "Les formulaires que vous supprimez apparaissent ici avant leur suppression définitive."
+          }
+        }
       },
       "401": {
         "title": "Vous devez être connecté pour accéder à cette page.",
@@ -941,6 +995,32 @@
         "empty": {
           "title": "Nog niets hier",
           "description": "Formulieren die je maakt of die met je zijn gedeeld, verschijnen hier."
+        },
+        "search": {
+          "label": "Formulieren zoeken",
+          "placeholder": "Zoeken op titel",
+          "empty": "Geen formulieren komen overeen met je zoekopdracht."
+        },
+        "trash": {
+          "notice_one": "Formulieren in de prullenbak worden na {{count}} dag definitief verwijderd.",
+          "notice_other": "Formulieren in de prullenbak worden na {{count}} dagen definitief verwijderd.",
+          "restore": "Herstellen",
+          "restored": "\"{{title}}\" is hersteld.",
+          "deleted": "\"{{title}}\" is definitief verwijderd.",
+          "deleted_column": "Verwijderd",
+          "time_left": "Resterende tijd",
+          "days_left_one": "Nog {{count}} dag",
+          "days_left_other": "Nog {{count}} dagen",
+          "days_left_zero": "Nog minder dan een dag",
+          "delete_forever": {
+            "action": "Definitief verwijderen",
+            "title": "Dit formulier definitief verwijderen?",
+            "description": "\"{{title}}\" en alle antwoorden worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt."
+          },
+          "empty": {
+            "title": "De prullenbak is leeg",
+            "description": "Formulieren die je verwijdert verschijnen hier tot ze definitief worden gewist."
+          }
         }
       },
       "401": {

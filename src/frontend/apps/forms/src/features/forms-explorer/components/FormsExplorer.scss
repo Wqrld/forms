@@ -50,6 +50,17 @@
     }
   }
 
+  &__search {
+    max-width: 360px;
+    margin-bottom: 16px;
+  }
+
+  &__notice {
+    margin: 0 0 16px;
+    color: t.$fg2;
+    font-size: 13px;
+  }
+
   &__count {
     color: t.$fg2;
     font-size: 13px;
@@ -116,6 +127,11 @@
         text-decoration: underline;
       }
     }
+  }
+
+  &__title {
+    color: t.$fg;
+    font-weight: 500;
   }
 
   &__icon {

@@ -36,6 +36,21 @@ export const getForms = async (
   return response.json();
 };
 
+export const getTrashbin = async (
+  page = 1,
+): Promise<Paginated<FormListItem>> => {
+  const response = await fetchAPI("forms/trashbin/", { params: { page } });
+  return response.json();
+};
+
+export const restoreForm = async (id: string): Promise<void> => {
+  await fetchAPI(`forms/${id}/restore/`, { method: "POST" });
+};
+
+export const hardDeleteForm = async (id: string): Promise<void> => {
+  await fetchAPI(`forms/${id}/hard-delete/`, { method: "DELETE" });
+};
+
 export const getForm = async (id: string): Promise<Form> => {
   const response = await fetchAPI(`forms/${id}/`);
   return response.json();
