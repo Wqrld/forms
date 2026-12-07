@@ -313,6 +313,11 @@ class Base(Configuration):
                 environ_name="API_USERS_LIST_THROTTLE_RATE_BURST",
                 environ_prefix=None,
             ),
+            "regenerate_slug": values.Value(
+                default="5/minute",
+                environ_name="THROTTLE_REGENERATE_SLUG",
+                environ_prefix=None,
+            ),
             "export": values.Value(
                 default="10/hour",
                 environ_name="THROTTLE_EXPORT",

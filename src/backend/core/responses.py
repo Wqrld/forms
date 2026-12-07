@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+from django.db.models.fields.json import KeyTextTransform
 from django.utils.translation import gettext as _
 
 from core.questions import get_question_type
@@ -66,6 +67,32 @@ def summarize(form):
             for column in columns
         ],
     }
+
+
+TEXT_TYPES = ("short_text", "long_text", "email")
+
+
+def get_text_column(form, question_id):
+    """
+    Column of a question of the form whose answers are text: None if the form has no such
+    question, False if its type is not a text type.
+    """
+    for column in get_columns(list(form.versions.all())):
+        if column["id"] == question_id:
+            return column if column["type"] in TEXT_TYPES else False
+    return None
+
+
+def filter_texts(form, question_id, search=""):
+    """Responses that answered the question, newest first, as dicts with the answer as `text`."""
+    queryset = (
+        form.responses.filter(answers__has_key=question_id)
+        .annotate(text=KeyTextTransform(question_id, "answers"))
+        .exclude(text="")
+    )
+    if search:
+        queryset = queryset.filter(text__icontains=search)
+    return queryset.order_by("-number").values("id", "number", "submitted_at", "text")
 
 
 def iter_table(form):

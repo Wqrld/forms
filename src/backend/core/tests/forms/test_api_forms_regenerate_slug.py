@@ -62,3 +62,17 @@ def test_api_forms_regenerate_slug_deleted_form():
     assert stranger.post(f"/api/v1.0/forms/{form.id}/regenerate-slug/").status_code == 404
     form.refresh_from_db()
     assert form.slug == old_slug
+
+
+def test_api_forms_regenerate_slug_is_throttled():
+    """A user can reset links at most 5 times per minute."""
+    user = factories.UserFactory()
+    form = factories.FormFactory(users=[(user, "owner")])
+    client = APIClient()
+    client.force_authenticate(user)
+
+    statuses = [
+        client.post(f"/api/v1.0/forms/{form.id}/regenerate-slug/").status_code for _ in range(6)
+    ]
+
+    assert statuses == [200] * 5 + [429]

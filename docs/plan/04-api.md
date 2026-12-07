@@ -59,9 +59,9 @@ it is skipped when `EMAIL_HOST` is not configured. Postgres extensions `pg_trgm`
 |---|---|---|
 | `GET /forms/{id}/responses/?page=&ordering=&submitted_after=&q=` | table rows: `{id, number, submitted_at, respondent_email, answers}` | `responses_list` |
 | `GET /forms/{id}/responses/{rid}/` | single response incl. version schema it answered | `responses_list` |
-| `DELETE /forms/{id}/responses/{rid}/` · `POST /forms/{id}/responses/delete-all/` | marks drive sheet dirty | `responses_delete` |
+| `DELETE /forms/{id}/responses/{rid}/` · `POST /forms/{id}/responses/delete-all/` (204, resets `response_count`/`last_response_at`) | marks drive sheet dirty | `responses_delete` |
 | `GET /forms/{id}/responses/summary/` | per-question aggregates (see below) | `responses_list` |
-| `GET /forms/{id}/responses/summary/{qid}/texts/?page=` | paginated free-text answers | `responses_list` |
+| `GET /forms/{id}/responses/summary/{qid}/texts/?q=&page=&page_size=` | paginated text answers of one `short_text`/`long_text`/`email` question, newest first, `{id, number, submitted_at, text}`; 404 unknown question, 400 other types | `responses_list` |
 | `POST /forms/{id}/exports/` `{format: csv\|xlsx\|ods}` | async for > 5 000 rows (Celery → S3 → notification); sync stream otherwise | `responses_export` |
 | `GET /forms/{id}/responses/{rid}/files/{fid}/` | media-auth style signed redirect to S3 (P2) | `responses_list` |
 

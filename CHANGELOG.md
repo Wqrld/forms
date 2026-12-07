@@ -35,6 +35,8 @@ and this project adheres to
 - ✨(frontend) add reset link and respond page embed mode
 - 🔒️(nginx) allow framing of the respond page only
 - ✨(backend) add form link configuration endpoint
+- ✨(backend) add delete-all responses and question texts endpoints
+- 🔒️(backend) throttle the regenerate-slug endpoint
 - ✨(frontend) add link settings to the share modal
 
 ### Fixed

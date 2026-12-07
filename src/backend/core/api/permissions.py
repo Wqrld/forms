@@ -78,6 +78,8 @@ class ResponsePermission(permissions.BasePermission):
         "list": "responses_list",
         "retrieve": "responses_list",
         "summary": "responses_list",
+        "texts": "responses_list",
+        "delete_all": "responses_delete",
         "destroy": "responses_delete",
         "create": "responses_export",
     }

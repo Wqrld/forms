@@ -241,6 +241,15 @@ class ResponseSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class QuestionTextSerializer(serializers.Serializer):
+    """A text answer of a question, with the response it belongs to."""
+
+    id = serializers.UUIDField(read_only=True)
+    number = serializers.IntegerField(read_only=True)
+    submitted_at = serializers.DateTimeField(read_only=True)
+    text = serializers.CharField(read_only=True)
+
+
 class ResponseDetailSerializer(ResponseSerializer):
     """Serialize a response with the version of the form that it answered."""
 

@@ -153,6 +153,7 @@ class FormViewSet(
     serializer_class = serializers.FormSerializer
     list_serializer_class = serializers.FormListSerializer
     trashbin_serializer_class = serializers.FormListSerializer
+    throttle_scope = None
 
     def get_queryset(self):
         """Annotate the forms with the roles and favorite status of the current user."""
@@ -258,7 +259,13 @@ class FormViewSet(
         form.save(update_fields=["accepting_responses", "updated_at"])
         return drf.response.Response(self.get_serializer(form).data)
 
-    @drf.decorators.action(detail=True, methods=["post"], url_path="regenerate-slug")
+    @drf.decorators.action(
+        detail=True,
+        methods=["post"],
+        url_path="regenerate-slug",
+        throttle_classes=[MonitoredScopedRateThrottle],
+        throttle_scope="regenerate_slug",
+    )
     def regenerate_slug(self, request, *args, **kwargs):
         """Replace the slug of the form: the previous respond link stops working."""
         form = self.get_object()
@@ -575,6 +582,9 @@ class ResponseViewSet(
 
     - List: `GET /responses/?page=&page_size=&ordering=&submitted_after=&q=`
     - Summary: `GET /responses/summary/`, the aggregates of every question.
+    - Texts: `GET /responses/summary/{question_id}/texts/?q=&page=`, every text answer of one
+      question, newest first.
+    - Delete all: `POST /responses/delete-all/`.
     """
 
     pagination_class = Pagination
@@ -607,6 +617,37 @@ class ResponseViewSet(
     def summary(self, request, *args, **kwargs):
         """Aggregate the answers of every question of the form."""
         return drf.response.Response(responses.summarize(self.form))
+
+    @drf.decorators.action(
+        detail=False,
+        methods=["get"],
+        url_path=r"summary/(?P<question_id>[^/.]+)/texts",
+        serializer_class=serializers.QuestionTextSerializer,
+    )
+    def texts(self, request, *args, question_id=None, **kwargs):
+        """List every text answer of a question (the summary only has a sample), newest first."""
+        column = responses.get_text_column(self.form, question_id)
+        if column is None:
+            raise drf.exceptions.NotFound()
+        if column is False:
+            raise drf.exceptions.ValidationError(
+                {"question_id": [_("This question does not have text answers.")]}
+            )
+        queryset = responses.filter_texts(
+            self.form, question_id, request.query_params.get("q", "").strip()
+        )
+        page = self.paginate_queryset(queryset)
+        return self.get_paginated_response(self.get_serializer(page, many=True).data)
+
+    @drf.decorators.action(detail=False, methods=["post"], url_path="delete-all")
+    @transaction.atomic
+    def delete_all(self, request, *args, **kwargs):
+        """Delete every response of the form and reset its counters."""
+        self.form.responses.all().delete()
+        models.Form.objects.filter(pk=self.form.pk).update(
+            response_count=0, last_response_at=None, updated_at=timezone.now()
+        )
+        return drf.response.Response(status=204)
 
 
 class ExportViewSet(FormChildMixin, viewsets.GenericViewSet):

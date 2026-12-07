@@ -29,12 +29,13 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    `create_demo`); ~~charts~~ (done: `features/responses/components/charts/`, in-house
    HTML/CSS charts; no responses-over-time chart, the summary API has no timestamps).
 3. Small gaps found while building the modals: ~~`POST /forms/{id}/regenerate-slug/` (+ "Reset
-   link" in Send)~~ (done; the 5/min throttle of doc 04 is not implemented yet); ~~edit-link
+   link" in Send)~~ (done, throttled 5/min per user, `THROTTLE_REGENERATE_SLUG`); ~~edit-link
    configuration endpoint (`link_reach`/`link_role`, + Share modal settings)~~ (done); ~~respond page
    `?embed=1` mode~~ (done: footer hidden, transparent compact layout); ~~framing of `/f/*`~~
    (done: `conf/default.conf` sends `X-Frame-Options: DENY` + `frame-ancestors 'none'` everywhere
    but `/f/`, which gets `frame-ancestors *`; the `next dev` server mirrors this in
-   `next.config.ts`, untested); responses delete-all + `summary/{qid}/texts/`.
+   `next.config.ts`, untested); ~~responses delete-all + `summary/{qid}/texts/`~~ (backend done; the
+   frontend for "delete all responses" and "see all answers" is still to do).
 4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
