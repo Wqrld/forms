@@ -8,7 +8,13 @@ import { PublicForm, RespondReason } from "../api/types";
 import { RespondForm } from "./RespondForm";
 import { RespondHeader, RespondShell } from "./RespondShell";
 
-const Notice = ({ icon, children }: { icon: string; children: React.ReactNode }) => (
+const Notice = ({
+  icon,
+  children,
+}: {
+  icon: string;
+  children: React.ReactNode;
+}) => (
   <div className="forms__respond-alert" role="status">
     <span className="material-icons" aria-hidden="true">
       {icon}
@@ -67,7 +73,9 @@ export const RespondPage = ({ slug }: { slug: string | undefined }) => {
         <RespondHeader
           title={notFound ? t("respond.not_found") : t("api.error.unexpected")}
         />
-        {notFound && <p className="forms__respond-help">{t("respond.not_found_help")}</p>}
+        {notFound && (
+          <p className="forms__respond-help">{t("respond.not_found_help")}</p>
+        )}
       </RespondShell>
     );
   }
@@ -107,7 +115,9 @@ export const RespondPage = ({ slug }: { slug: string | undefined }) => {
       <RespondHeader
         title={schema.title}
         description={canRespond ? schema.description : undefined}
-        showRequired={canRespond && (schema.questions ?? []).some((q) => q.required)}
+        showRequired={
+          canRespond && (schema.questions ?? []).some((q) => q.required)
+        }
       />
       {canRespond ? (
         <RespondForm

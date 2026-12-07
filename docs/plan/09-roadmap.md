@@ -45,7 +45,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    *Deferred to a later version by the user (2026-12-04).*
 5. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
-6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → Drive
+6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → pulled
+   forward by the user: **QR code** tab in Send (PNG/SVG) → editor **preview** → **pre-filled
+   links + hidden fields** (question `key`) → Drive
    sheet with the fake `DriveClient` → then the remaining M1 polish (grid, right panel, outline,
    preview).
 
@@ -104,8 +106,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       🔔 popover; response notification (with burst coalescing); respondent receipt
       (verified_only); invitation; export_ready; drive_sync_failed; unsubscribe link.
       *(done 2026-12-07: models, `notifications/me/` API, `mail` queue, response notification +
-      burst summary mails, signed unsubscribe API + List-Unsubscribe; pending: respondent receipt,
-      🔔 popover, unsubscribe page, digest, export_ready, drive_sync_failed, Helm worker `-Q celery,mail`)*
+      burst summary mails, signed unsubscribe API + List-Unsubscribe, respondent receipt
+      (+ opt-in checkbox), 🔔 popover, unsubscribe page; pending: digest, export_ready, drive_sync_failed, Helm worker `-Q celery,mail`)*
 - **Drive upstream PR**: `PUT items/{id}/content/` + external API action + tests + docs
   (**start in Milestone 0**, before M1 models — the review cycle is the critical path).
 - [ ] Menshen: configure the forms → drive rule + `action:forms-sync-responses`; add Menshen to

@@ -1,0 +1,58 @@
+@use "@/styles/tokens" as t;
+
+.forms__notif {
+  position: relative;
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: t.$fg2;
+    background: transparent;
+    border: 0;
+    border-radius: t.$radius;
+    cursor: pointer;
+
+    &:hover {
+      background-color: t.$hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.$border-focus;
+    }
+  }
+
+  &__pop {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 300px;
+    padding: 12px;
+    background-color: t.$bg;
+    border: 1px solid t.$border;
+    border-radius: t.$radius;
+    box-shadow: t.$shadow;
+    font-size: t.$font-answer;
+    color: t.$fg;
+  }
+
+  &__radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+
+    small {
+      display: block;
+      font-size: t.$font-help;
+      color: t.$fg2;
+    }
+  }
+}

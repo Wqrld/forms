@@ -45,6 +45,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
+  const [sendCopy, setSendCopy] = useState(false);
   const [hpTrap, setHpTrap] = useState("");
   const [outdated, setOutdated] = useState(false);
   const [formError, setFormError] = useState<string>();
@@ -54,6 +55,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
   const questions: PublicQuestion[] = data.schema.questions ?? [];
   const settings = data.schema.settings ?? {};
   const askEmail = settings.collect_email === "input";
+  const askCopy = settings.send_respondent_copy === "opt_in";
 
   const showErrors = (
     next: Record<string, string>,
@@ -99,6 +101,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
         version: data.version,
         answers: buildAnswers(questions, drafts),
         ...(askEmail && { respondent_email: email.trim() }),
+        ...(askCopy && { send_copy: sendCopy }),
         hp_trap: hpTrap,
       },
       {
@@ -149,23 +152,30 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
       onSubmit={onSubmit}
       noValidate
     >
-      {data.schema.settings?.collect_email === "verified" && data.user_email && (
-        <p className="forms__respond-who">
-          {t("respond.email_verified", { email: data.user_email })}
-        </p>
-      )}
+      {data.schema.settings?.collect_email === "verified" &&
+        data.user_email && (
+          <p className="forms__respond-who">
+            {t("respond.email_verified", { email: data.user_email })}
+          </p>
+        )}
       {outdated && (
         <div className="forms__respond-alert" role="status">
           {t("respond.outdated")}
         </div>
       )}
       {formError && (
-        <div className="forms__respond-alert forms__respond-alert--error" role="alert">
+        <div
+          className="forms__respond-alert forms__respond-alert--error"
+          role="alert"
+        >
           {formError}
         </div>
       )}
       {errorCount > 0 && (
-        <div className="forms__respond-alert forms__respond-alert--error" role="alert">
+        <div
+          className="forms__respond-alert forms__respond-alert--error"
+          role="alert"
+        >
           {t("respond.errors_summary", { count: errorCount })}
         </div>
       )}
@@ -240,6 +250,16 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
       <div className="forms__respond-submit">
         {settings.privacy_notice && (
           <p className="forms__respond-help">{settings.privacy_notice}</p>
+        )}
+        {askCopy && (
+          <label className="forms__respond-choice">
+            <input
+              type="checkbox"
+              checked={sendCopy}
+              onChange={(e) => setSendCopy(e.target.checked)}
+            />
+            <span>{t("respond.send_copy")}</span>
+          </label>
         )}
         <div>
           <Button type="submit" disabled={submit.isPending}>

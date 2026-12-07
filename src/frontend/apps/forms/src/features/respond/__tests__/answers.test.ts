@@ -68,7 +68,9 @@ describe("buildAnswers", () => {
   });
 
   it("keeps a scale answer of 0", () => {
-    expect(buildAnswers([q("d", "linear_scale")], { d: "0" })).toEqual({ d: 0 });
+    expect(buildAnswers([q("d", "linear_scale")], { d: "0" })).toEqual({
+      d: 0,
+    });
   });
 });
 
@@ -116,7 +118,10 @@ describe("parseAnswerErrors", () => {
 describe("firstErrorCode", () => {
   it("reads the code of the first error", () => {
     expect(
-      firstErrorCode({ type: "client_error", errors: [{ code: "version_outdated" }] }),
+      firstErrorCode({
+        type: "client_error",
+        errors: [{ code: "version_outdated" }],
+      }),
     ).toBe("version_outdated");
     expect(firstErrorCode(null)).toBeUndefined();
   });

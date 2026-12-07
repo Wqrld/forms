@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) send respondents a copy of their answers, verified emails only by default
+- ✨(frontend) add the notifications bell, the unsubscribe page and the copy checkbox
 - ✨(backend) email collaborators about new responses, with burst summaries and one-click unsubscribe
 - 🎉(project) bootstrap forms proposal: design, plan and prototype
 - 🔧(project) add Makefile, compose stack, Keycloak realm and dev tooling

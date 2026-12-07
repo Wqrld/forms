@@ -14,6 +14,7 @@ import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatus
 import { useMutationPublishForm, useMutationUpdateForm } from "../api/hooks";
 import { Form } from "../api/types";
 import { FormShareModal } from "@/features/share/components/FormShareModal";
+import { NotificationsMenu } from "@/features/notifications/components/NotificationsMenu";
 import { FormSendModal } from "@/features/send/components/FormSendModal";
 import { flushPendingEdits } from "@/features/editor/hooks/flushRegistry";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
@@ -152,6 +153,9 @@ export const FormTopBar = ({ form }: { form: Form }) => {
             >
               {t("send.button")}
             </Button>
+          )}
+          {form.abilities.notifications_subscribe && (
+            <NotificationsMenu formId={form.id} />
           )}
           {form.abilities.accesses_view && (
             <Button

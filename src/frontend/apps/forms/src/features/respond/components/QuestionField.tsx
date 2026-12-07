@@ -98,7 +98,9 @@ export const QuestionField = ({ question, draft, error, onChange }: Props) => {
           name={question.id}
           rows={4}
           maxLength={
-            typeof config.max_length === "number" ? config.max_length : undefined
+            typeof config.max_length === "number"
+              ? config.max_length
+              : undefined
           }
           value={value as string}
           onChange={(e) => onChange(e.target.value)}
@@ -277,7 +279,9 @@ export const QuestionField = ({ question, draft, error, onChange }: Props) => {
       <span className="material-icons" aria-hidden="true">
         error_outline
       </span>
-      {t(`respond.errors.${error}`, { defaultValue: t("respond.errors.invalid") })}
+      {t(`respond.errors.${error}`, {
+        defaultValue: t("respond.errors.invalid"),
+      })}
     </p>
   ) : null;
   const className = `forms__respond-question${error ? " forms__respond-question--error" : ""}`;

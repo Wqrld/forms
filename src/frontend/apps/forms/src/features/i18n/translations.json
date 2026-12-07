@@ -303,7 +303,8 @@
           "too_short": "This answer is too short",
           "too_few_options": "Select more options",
           "too_many_options": "Select fewer options"
-        }
+        },
+        "send_copy": "Send me a copy of my answers"
       },
       "responses": {
         "count_one": "{{count}} response",
@@ -483,6 +484,25 @@
           "copy": "Copy HTML",
           "copied": "Embed code copied."
         }
+      },
+      "notifications": {
+        "button": "Email notifications",
+        "title": "Email me about new responses",
+        "include_answers": "Include answers in emails",
+        "mode": {
+          "each": "For every response",
+          "each_help": "Bursts are grouped: 20+ responses in 10 minutes send one email.",
+          "off": "Don't email me"
+        }
+      },
+      "unsubscribe": {
+        "title": "Stop emails about “{{title}}”?",
+        "help": "You will no longer receive an email for each new response to this form. You can turn them back on from the form.",
+        "button": "Unsubscribe",
+        "done_title": "You are unsubscribed",
+        "done": "You will no longer receive emails about new responses to “{{title}}”.",
+        "invalid_title": "This link does not work",
+        "invalid": "This link is invalid or has expired. Open the form to manage its notifications."
       }
     }
   },
@@ -790,7 +810,8 @@
           "too_short": "Cette réponse est trop courte",
           "too_few_options": "Sélectionnez plus d'options",
           "too_many_options": "Sélectionnez moins d'options"
-        }
+        },
+        "send_copy": "M'envoyer une copie de mes réponses"
       },
       "responses": {
         "count_one": "{{count}} réponse",
@@ -970,6 +991,25 @@
           "copy": "Copier le HTML",
           "copied": "Code d'intégration copié."
         }
+      },
+      "notifications": {
+        "button": "Notifications par e-mail",
+        "title": "M'envoyer un e-mail pour les nouvelles réponses",
+        "include_answers": "Inclure les réponses dans les e-mails",
+        "mode": {
+          "each": "Pour chaque réponse",
+          "each_help": "Les rafales sont regroupées : plus de 20 réponses en 10 minutes envoient un seul e-mail.",
+          "off": "Ne pas m'envoyer d'e-mail"
+        }
+      },
+      "unsubscribe": {
+        "title": "Arrêter les e-mails sur « {{title}} » ?",
+        "help": "Vous ne recevrez plus d'e-mail à chaque nouvelle réponse à ce formulaire. Vous pouvez les réactiver depuis le formulaire.",
+        "button": "Se désabonner",
+        "done_title": "Vous êtes désabonné",
+        "done": "Vous ne recevrez plus d'e-mails sur les nouvelles réponses à « {{title}} ».",
+        "invalid_title": "Ce lien ne fonctionne pas",
+        "invalid": "Ce lien est invalide ou a expiré. Ouvrez le formulaire pour gérer ses notifications."
       }
     }
   },
@@ -1177,6 +1217,25 @@
           "notice": "Privacyverklaring",
           "notice_help": "Getoond boven de verzendknop."
         }
+      },
+      "notifications": {
+        "button": "E-mailmeldingen",
+        "title": "Mail mij over nieuwe antwoorden",
+        "include_answers": "Antwoorden in e-mails opnemen",
+        "mode": {
+          "each": "Bij elk antwoord",
+          "each_help": "Pieken worden gegroepeerd: meer dan 20 antwoorden in 10 minuten sturen één e-mail.",
+          "off": "Mail mij niet"
+        }
+      },
+      "unsubscribe": {
+        "title": "Stoppen met e-mails over “{{title}}”?",
+        "help": "Je ontvangt geen e-mail meer bij elk nieuw antwoord op dit formulier. Je kunt ze weer aanzetten vanuit het formulier.",
+        "button": "Afmelden",
+        "done_title": "Je bent afgemeld",
+        "done": "Je ontvangt geen e-mails meer over nieuwe antwoorden op “{{title}}”.",
+        "invalid_title": "Deze link werkt niet",
+        "invalid": "Deze link is ongeldig of verlopen. Open het formulier om de meldingen te beheren."
       }
     }
   }

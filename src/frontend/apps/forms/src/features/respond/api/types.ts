@@ -4,10 +4,7 @@ import { Question } from "@/features/forms/api/types";
 export type PublicQuestion = Omit<Question, "position"> & { position?: number };
 
 export type RespondReason =
-  | "closed"
-  | "login_required"
-  | "not_invited"
-  | "already_responded";
+  "closed" | "login_required" | "not_invited" | "already_responded";
 
 export type PublicSettings = {
   collect_email?: "none" | "verified" | "input";
@@ -48,6 +45,8 @@ export type ResponseSubmit = {
   version: number;
   answers: Record<string, AnswerValue>;
   respondent_email?: string;
+  /** Ticked "send me a copy" (`send_respondent_copy` = `opt_in`). */
+  send_copy?: boolean;
   /** Honeypot: humans leave it empty. */
   hp_trap: string;
 };
