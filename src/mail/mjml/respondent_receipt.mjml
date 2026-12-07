@@ -1,0 +1,45 @@
+<mjml>
+  <mj-include path="./partial/header.mjml" />
+
+  <mj-body background-color="#F5F6F8">
+    <mj-raw>{% load i18n %}</mj-raw>
+    <mj-wrapper css-class="wrapper">
+      <mj-section padding="20px 20px 0px 20px">
+        <mj-column>
+          <mj-image src="{{logo_img}}" width="160px" align="left" alt="{% trans 'Logo email' %}" />
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0px 20px 20px 20px">
+        <mj-column>
+          <mj-text>
+            <h1>{{intro}}</h1>
+          </mj-text>
+          <mj-text font-size="14px" color="#626A80">
+            {% trans "Submitted" %} {{meta}}
+          </mj-text>
+          <mj-raw>{% for row in answers %}</mj-raw>
+          <mj-text font-size="14px" padding-bottom="0px">
+            <strong>{{row.question}}</strong><br />
+            <span style="white-space: pre-line;">{{row.answer}}</span>
+          </mj-text>
+          <mj-raw>{% endfor %}</mj-raw>
+          <mj-raw>{% if privacy_notice %}</mj-raw>
+          <mj-divider border-width="1px" border-style="solid" border-color="#E1E3E8" />
+          <mj-text font-size="14px" color="#626A80">
+            <span style="white-space: pre-line;">{{privacy_notice}}</span>
+          </mj-text>
+          <mj-raw>{% endif %}</mj-raw>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0px 20px 20px 20px">
+        <mj-column>
+          <mj-divider border-width="1px" border-style="solid" border-color="#E1E3E8" />
+          <mj-text font-size="14px" color="#626A80">
+            <p>{% trans "You received this because you asked for a copy of your answers." %}</p>
+            <p>{% blocktrans %}Brought to you by {{brandname}}{% endblocktrans %}</p>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

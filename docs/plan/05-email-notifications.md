@@ -145,3 +145,16 @@ A public form + "send a copy to the typed address" = an open mail relay. Mitigat
   subscription id, valid `NOTIFICATION_UNSUBSCRIBE_MAX_AGE` (90 days). The mail links to the app page
   `{EMAIL_URL_APP}/notifications/unsubscribe?t=` (to build); `List-Unsubscribe` points at the API.
 - Generated `core/templates/mail/` is gitignored (built by `make mails-build` / in the image).
+
+### Respondent receipt (chunk 2)
+- The submit serializer takes `send_copy` (bool). The enqueue decision is made at submit time
+  (`always`, or `opt_in` and `send_copy`); `send_respondent_receipt(response_id)` only resolves the
+  recipient: the signed-in respondent at their **account email** (any reach, any mode), else, in
+  `FORMS_RESPONDENT_RECEIPT_MODE=any`, the typed address, never on `response_reach=public`.
+- Typed addresses are limited by cache counters per recipient (3/h, `FORMS_RECEIPT_RATE_PER_RECIPIENT`)
+  and per form (100/h, `FORMS_RECEIPT_RATE_PER_FORM`); a refused one leaves a `failed` EmailDelivery
+  ("rate limited"). Mail content: all answers (cut at 2000 chars), privacy notice of the published
+  version, no unsubscribe link, `EmailDelivery.kind=respondent_receipt`.
+- Frontend: bell (`features/notifications`) with modes each/off + include-answers switch (daily
+  digest omitted until implemented); public page `/notifications/unsubscribe?t=` served by the
+  default `try_files $uri.html`. The respond page shows the copy checkbox when `opt_in`.

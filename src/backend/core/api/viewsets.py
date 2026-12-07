@@ -28,7 +28,7 @@ from rest_framework.throttling import UserRateThrottle
 
 from core import exports, models, notifications, responses
 from core.questions import AnswersValidationError, clean_answers
-from core.tasks import notify_new_response, send_invitation_email
+from core.tasks import notify_new_response, send_invitation_email, send_respondent_receipt
 
 from . import filters, permissions, serializers
 from .utils import (
@@ -841,7 +841,9 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
                     }
                 ) from err
             email = self._get_email(settings_, data)
-            self._create_response(form, version, answers, email)
+            copy_setting = settings_["send_respondent_copy"]
+            send_copy = copy_setting == "always" or (copy_setting == "opt_in" and data["send_copy"])
+            self._create_response(form, version, answers, email, send_copy)
         return drf.response.Response(
             {"confirmation_message": settings_["confirmation_message"]},
             status=drf.status.HTTP_201_CREATED,
@@ -860,7 +862,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         return None
 
     @transaction.atomic
-    def _create_response(self, form, version, answers, email):
+    def _create_response(self, form, version, answers, email, send_copy=False):
         """Store the response with the next number of the form, and update its counters."""
         models.Form.objects.select_for_update().get(pk=form.pk)
         last = form.responses.aggregate(last=Max("number"))["last"] or 0
@@ -878,6 +880,8 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             response_count=F("response_count") + 1, last_response_at=timezone.now()
         )
         transaction.on_commit(lambda: notify_new_response.delay(str(response.id)))
+        if send_copy:
+            transaction.on_commit(lambda: send_respondent_receipt.delay(str(response.id)))
 
 
 class ConfigView(drf.views.APIView):

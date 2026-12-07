@@ -440,6 +440,18 @@ class Base(Configuration):
         60 * 60 * 24 * 90, environ_name="NOTIFICATION_UNSUBSCRIBE_MAX_AGE", environ_prefix=None
     )
 
+    # Who gets a copy of their answers: `verified_only` (the signed-in respondent, at the email
+    # of their account) or `any` (also typed addresses, rate limited, never on public forms).
+    FORMS_RESPONDENT_RECEIPT_MODE = values.Value(
+        "verified_only", environ_name="FORMS_RESPONDENT_RECEIPT_MODE", environ_prefix=None
+    )
+    FORMS_RECEIPT_RATE_PER_RECIPIENT = values.PositiveIntegerValue(
+        3, environ_name="FORMS_RECEIPT_RATE_PER_RECIPIENT", environ_prefix=None
+    )
+    FORMS_RECEIPT_RATE_PER_FORM = values.PositiveIntegerValue(
+        100, environ_name="FORMS_RECEIPT_RATE_PER_FORM", environ_prefix=None
+    )
+
     # Celery
     CELERY_BROKER_URL = values.Value("redis://redis:6379/0")
     CELERY_BROKER_TRANSPORT_OPTIONS = values.DictValue({})

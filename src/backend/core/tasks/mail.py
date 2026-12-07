@@ -1,5 +1,6 @@
 """Mail tasks: emails are always sent from a Celery worker, never in the request."""
 
+import hashlib
 import logging
 import smtplib
 
@@ -278,3 +279,93 @@ def send_response_summary(form_id):
     # and their summary row stays `failed`.
     if errors:
         logger.warning("Summary mail of the form %s failed: %s", form_id, errors[0])
+
+
+RECEIPT_RATE_WINDOW = 60 * 60
+RECEIPT_MAX_ANSWER_LENGTH = 2000
+
+
+def _receipt_recipient(response):
+    """
+    Where the copy of a response goes, or None. The signed-in respondent gets it at the email of
+    their account. A typed address is only trusted in `any` mode, never on a public form.
+    """
+    if response.respondent_id and response.respondent.is_active and response.respondent.email:
+        return response.respondent.email
+    if (
+        settings.FORMS_RESPONDENT_RECEIPT_MODE == "any"
+        and response.respondent_email
+        and response.form.response_reach != models.LinkReachChoices.PUBLIC
+    ):
+        return response.respondent_email
+    return None
+
+
+def _receipt_rate_allows(response, recipient):
+    """Count a typed-address receipt against the per recipient and per form hourly limits."""
+    digest = hashlib.sha256(recipient.lower().encode()).hexdigest()
+    for key, limit in (
+        (f"receipt_rate:to:{digest}", settings.FORMS_RECEIPT_RATE_PER_RECIPIENT),
+        (f"receipt_rate:form:{response.form_id}", settings.FORMS_RECEIPT_RATE_PER_FORM),
+    ):
+        cache.add(key, 0, RECEIPT_RATE_WINDOW)
+        if cache.incr(key) > limit:
+            return False
+    return True
+
+
+@shared_task(
+    autoretry_for=(smtplib.SMTPException, ConnectionError),
+    max_retries=5,
+    retry_backoff=True,
+    ignore_result=True,
+)
+def send_respondent_receipt(response_id):
+    """Mail the respondent a copy of their answers, at most once per response."""
+    if not settings.EMAIL_HOST:
+        logger.debug("EMAIL_HOST host is not set, skipping email sending")
+        return
+
+    response = (
+        models.Response.objects.select_related("form", "form_version", "respondent")
+        .filter(pk=response_id, form__hard_deleted_at__isnull=True)
+        .first()
+    )
+    if response is None:
+        return
+    recipient = _receipt_recipient(response)
+    if recipient is None:
+        return
+
+    delivery, created = models.EmailDelivery.objects.get_or_create(
+        kind=models.EmailDeliveryKindChoices.RESPONDENT_RECEIPT,
+        response=response,
+        recipient=recipient,
+        defaults={"form": response.form},
+    )
+    if delivery.status == models.EmailDeliveryStatusChoices.SENT:
+        return
+    typed = not response.respondent_id
+    if created and typed and not _receipt_rate_allows(response, recipient):
+        delivery.mark_failed("rate limited")
+        return
+
+    form = response.form
+    language = (response.respondent and response.respondent.language) or settings.LANGUAGE_CODE
+    with override(language):
+        rows, _ = notifications.build_answer_rows(
+            response, max_rows=len(response.answers), max_length=RECEIPT_MAX_ANSWER_LENGTH
+        )
+        subject = gettext("Copy of your answers to “%(form)s”") % {"form": form.title}
+        context = {
+            **_base_context(form),
+            "title": subject,
+            "intro": gettext("Thank you! Here is a copy of your answers to “%(form)s”.")
+            % {"form": form.title},
+            "meta": notifications.format_date(response.submitted_at),
+            "answers": rows,
+            "privacy_notice": response.form_version.schema["settings"].get("privacy_notice", ""),
+        }
+        error = _deliver(delivery, "respondent_receipt", subject, recipient, context)
+    if error:
+        raise error

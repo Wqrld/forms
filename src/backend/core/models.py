@@ -1073,6 +1073,7 @@ class EmailDeliveryKindChoices(models.TextChoices):
 
     RESPONSE_NOTIFICATION = "response_notification", _("Response notification")
     RESPONSE_SUMMARY = "response_summary", _("Responses summary")
+    RESPONDENT_RECEIPT = "respondent_receipt", _("Respondent receipt")
 
 
 class EmailDeliveryStatusChoices(models.TextChoices):

@@ -35,3 +35,35 @@ def test_api_public_forms_submit_invalid_does_not_notify(
 
     assert response.status_code == 400
     delay.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("copy_setting", "send_copy", "expected"),
+    [
+        ("off", True, False),
+        ("opt_in", False, False),
+        ("opt_in", True, True),
+        ("always", False, True),
+    ],
+)
+def test_api_public_forms_submit_queues_the_receipt(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    client, form, django_capture_on_commit_callbacks, copy_setting, send_copy, expected
+):
+    """The copy is queued when the form always sends it, or asks and the respondent ticked."""
+    form.settings.send_respondent_copy = copy_setting
+    form.save()
+    form.mark_draft_changed()
+    form.publish(form.creator)
+
+    with (
+        mock.patch("core.api.viewsets.notify_new_response.delay"),
+        mock.patch("core.api.viewsets.send_respondent_receipt.delay") as delay,
+    ):
+        with django_capture_on_commit_callbacks(execute=True):
+            response = submit(client, form, send_copy=send_copy)
+
+    assert response.status_code == 201
+    if expected:
+        delay.assert_called_once_with(str(models.Response.objects.get().id))
+    else:
+        delay.assert_not_called()

@@ -287,6 +287,8 @@ class ResponseSubmitSerializer(serializers.Serializer):
     version = serializers.IntegerField(min_value=1)
     answers = serializers.DictField()
     respondent_email = serializers.EmailField(required=False)
+    # The respondent ticked "send me a copy" (`send_respondent_copy` = `opt_in`).
+    send_copy = serializers.BooleanField(required=False, default=False)
     hp_trap = serializers.CharField(required=False, allow_blank=True)
 
     def validate_answers(self, answers):

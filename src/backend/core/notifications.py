@@ -34,11 +34,11 @@ def truncate(text, length=MAX_ANSWER_LENGTH):
     return text if len(text) <= length else text[: length - 1].rstrip() + "…"
 
 
-def build_answer_rows(response):
+def build_answer_rows(response, max_rows=MAX_ANSWERS, max_length=MAX_ANSWER_LENGTH):
     """
     The `(question title, text)` pairs of the answered questions of a response, in the order of
     its version, each text rendered by the question type. Returns `(rows, hidden_count)` where
-    `hidden_count` is the number of answers left out to keep the mail short.
+    `hidden_count` is the number of answers beyond `max_rows`, left out to keep the mail short.
     """
     rows = []
     for question in response.form_version.schema["questions"]:
@@ -50,8 +50,8 @@ def build_answer_rows(response):
         except KeyError:  # a type that does not exist anymore
             continue
         if text:
-            rows.append({"question": question["title"], "answer": truncate(text)})
-    return rows[:MAX_ANSWERS], max(len(rows) - MAX_ANSWERS, 0)
+            rows.append({"question": question["title"], "answer": truncate(text, max_length)})
+    return rows[:max_rows], max(len(rows) - max_rows, 0)
 
 
 def format_date(value):
