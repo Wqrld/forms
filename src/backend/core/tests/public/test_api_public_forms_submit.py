@@ -188,7 +188,7 @@ def test_api_public_forms_submit_unpublished_changes_ignored(client, form):
 
 def test_api_public_forms_submit_honeypot(client, form):
     """Bots filling the honeypot get a success, but nothing is stored."""
-    response = submit(client, form, website="https://spam.example.org")
+    response = submit(client, form, hp_trap="https://spam.example.org")
 
     assert response.status_code == 201
     assert not models.Response.objects.exists()
@@ -198,7 +198,7 @@ def test_api_public_forms_submit_honeypot(client, form):
 
 def test_api_public_forms_submit_empty_honeypot(client, form):
     """An empty honeypot is what humans send."""
-    assert submit(client, form, website="").status_code == 201
+    assert submit(client, form, hp_trap="").status_code == 201
 
 
 def test_api_public_forms_submit_signed_in_respondent(client, form):

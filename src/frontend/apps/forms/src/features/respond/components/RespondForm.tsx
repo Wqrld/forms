@@ -45,7 +45,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
-  const [website, setWebsite] = useState("");
+  const [hpTrap, setHpTrap] = useState("");
   const [outdated, setOutdated] = useState(false);
   const [formError, setFormError] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
@@ -99,7 +99,7 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
         version: data.version,
         answers: buildAnswers(questions, drafts),
         ...(askEmail && { respondent_email: email.trim() }),
-        website,
+        hp_trap: hpTrap,
       },
       {
         onSuccess: (confirmation) => onSubmitted(confirmation),
@@ -225,14 +225,14 @@ export const RespondForm = ({ slug, data, refetch, onSubmitted }: Props) => {
       {/* Honeypot: off-screen (not display:none, bots skip nothing), humans never see it. */}
       <div className="forms__respond-hp" aria-hidden="true">
         <label>
-          Website
+          Leave this field empty
           <input
             type="text"
-            name="website"
+            name="hp_trap"
             tabIndex={-1}
             autoComplete="off"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
+            value={hpTrap}
+            onChange={(e) => setHpTrap(e.target.value)}
           />
         </label>
       </div>

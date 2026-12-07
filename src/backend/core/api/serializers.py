@@ -231,12 +231,12 @@ def has_nul(value):
 
 # pylint: disable=abstract-method
 class ResponseSubmitSerializer(serializers.Serializer):
-    """A submission of a respondent. `website` is the honeypot: humans leave it empty."""
+    """A submission of a respondent. `hp_trap` is the honeypot: humans leave it empty."""
 
     version = serializers.IntegerField(min_value=1)
     answers = serializers.DictField()
     respondent_email = serializers.EmailField(required=False)
-    website = serializers.CharField(required=False, allow_blank=True)
+    hp_trap = serializers.CharField(required=False, allow_blank=True)
 
     def validate_answers(self, answers):
         """The database cannot store the NUL character."""

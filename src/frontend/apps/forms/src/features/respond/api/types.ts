@@ -49,7 +49,7 @@ export type ResponseSubmit = {
   answers: Record<string, AnswerValue>;
   respondent_email?: string;
   /** Honeypot: humans leave it empty. */
-  website: string;
+  hp_trap: string;
 };
 
 export type ResponseConfirmation = { confirmation_message: string };

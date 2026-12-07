@@ -495,7 +495,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         version = form.current_version
         settings_ = version.schema["settings"]
         # Bots fill the honeypot: pretend that it worked.
-        if not data.get("website"):
+        if not data.get("hp_trap"):
             try:
                 answers = clean_answers(version.schema["questions"], data["answers"])
             except AnswersValidationError as err:
