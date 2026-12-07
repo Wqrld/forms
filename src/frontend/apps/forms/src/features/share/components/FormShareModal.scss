@@ -1,5 +1,8 @@
+@use "@/styles/tokens" as t;
+
 .forms__share__link-hint {
   margin: 0;
+  padding: 0 16px;
   font-size: 14px;
-  color: var(--c--contextuals--content--semantic--neutral--tertiary);
+  color: t.$fg3;
 }

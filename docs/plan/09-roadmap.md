@@ -21,7 +21,10 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    *Done 2026-12-07:* the 17 chromium Playwright specs pass (`make run-tests-e2e -- --project
    chromium`; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to an installed chrome-headless-shell if
    `playwright install` hangs); the only app bug found was CORS rejecting `If-Match` (editor writes).
-   **Still to do:** a visual pass comparing each screen with the mockup/screenshots.
+   Visual pass against the mockup done the same day (properties panel column, badges, Select clear
+   buttons, modal stacking, search inputs). Known leftovers: header is ui-kit's 48px one (prototype
+   64px, Help/account/theme), Send is not brand-coloured. Dev login with demo data: `forms`/`forms`
+   (`make demo` asks to confirm the flush).
 2. ~~Share modal~~ (done: `src/features/share/`, ui-components `ShareModal` on the accesses/
    invitations/users-search API, plus the collaborators-link reach/role settings); ~~Send modal~~ (done: `src/features/send/`, respond link + iframe embed snippet);
    ~~demo command with realistic forms & responses~~ (done: `demo/defaults.py` blueprints,

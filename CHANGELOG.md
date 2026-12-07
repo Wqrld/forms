@@ -49,3 +49,4 @@ and this project adheres to
 - 🐛(backend) rename the respond honeypot field so browsers do not autofill it
 - 🐛(backend) allow the If-Match header in CORS preflights
 - 💚(e2e) fix the forms e2e specs on their first run
+- 💄(frontend) align editor, explorer, settings and share modal with the prototype

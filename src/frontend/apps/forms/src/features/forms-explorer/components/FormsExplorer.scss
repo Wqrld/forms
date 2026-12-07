@@ -187,3 +187,9 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+// Status badges: square-ish chips (4px), as in the prototype, not ui-kit pills.
+.c__badge {
+  border-radius: t.$radius;
+  font-weight: 500;
+}

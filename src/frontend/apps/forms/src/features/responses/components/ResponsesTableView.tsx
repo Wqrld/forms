@@ -185,13 +185,12 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
         <Input
           className="forms__responses__search"
           label={t("responses.table.search")}
-          hideLabel
-          placeholder={t("responses.table.search")}
           type="search"
           value={input}
           onChange={(event) => setInput(event.target.value)}
         />
         <Select
+          clearable={false}
           label={t("responses.table.period")}
           value={period}
           options={SUBMITTED_PERIODS.map((value) => ({

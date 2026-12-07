@@ -1,9 +1,19 @@
 import { Button, Input, Select, Switch } from "@gouvfr-lasuite/ui-components";
 import { useTranslation } from "react-i18next";
 import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatusBadge";
-import { Form, Question, QuestionInput, QuestionType } from "@/features/forms/api/types";
+import {
+  Form,
+  Question,
+  QuestionInput,
+  QuestionType,
+} from "@/features/forms/api/types";
 import { BlockActions } from "./BlockMenu";
-import { isChoiceType, getOptions, normalizeChoiceConfig, QUESTION_TYPES } from "../utils/questions";
+import {
+  isChoiceType,
+  getOptions,
+  normalizeChoiceConfig,
+  QUESTION_TYPES,
+} from "../utils/questions";
 
 type Props = {
   form: Form;
@@ -75,11 +85,15 @@ const ValidationSettings = ({
   return (
     <>
       <Select
+        clearable={false}
         label={t("editor.panel.validation")}
         fullWidth
         disabled={disabled}
         value={kind}
-        options={kinds.map((k) => ({ value: k, label: t(`editor.validation.${k}`) }))}
+        options={kinds.map((k) => ({
+          value: k,
+          label: t(`editor.validation.${k}`),
+        }))}
         onChange={(event) => {
           const next = String(event.target.value);
           onEdit({ validation: next === "none" ? null : { kind: next } }, true);
@@ -144,7 +158,9 @@ export const PropertiesPanel = ({
   const { config } = question;
   const isBlock = question.type === "text_block";
   const setConfig = (patch: Record<string, unknown>) =>
-    onEdit({ config: normalizeChoiceConfig(question.type, { ...config, ...patch }) });
+    onEdit({
+      config: normalizeChoiceConfig(question.type, { ...config, ...patch }),
+    });
 
   return (
     <aside className="forms__panel" aria-label={t("editor.panel.question")}>
@@ -159,12 +175,17 @@ export const PropertiesPanel = ({
           color="neutral"
           size="small"
           aria-label={t("editor.panel.close")}
-          icon={<span className="material-icons" aria-hidden="true">close</span>}
+          icon={
+            <span className="material-icons" aria-hidden="true">
+              close
+            </span>
+          }
           onClick={onClose}
         />
       </div>
 
       <Select
+        clearable={false}
         label={t("editor.panel.type")}
         fullWidth
         disabled={readOnly}
@@ -173,7 +194,9 @@ export const PropertiesPanel = ({
           value: type,
           label: t(`editor.types.${type}`),
         }))}
-        onChange={(event) => onChangeType(String(event.target.value) as QuestionType)}
+        onChange={(event) =>
+          onChangeType(String(event.target.value) as QuestionType)
+        }
       />
 
       {!isBlock && (
@@ -188,7 +211,11 @@ export const PropertiesPanel = ({
       )}
 
       {question.type === "short_text" && (
-        <ValidationSettings question={question} disabled={readOnly} onEdit={onEdit} />
+        <ValidationSettings
+          question={question}
+          disabled={readOnly}
+          onEdit={onEdit}
+        />
       )}
 
       {question.type === "long_text" && (
@@ -201,14 +228,20 @@ export const PropertiesPanel = ({
         />
       )}
 
-      {(question.type === "single_choice" || question.type === "multiple_choice") && (
+      {(question.type === "single_choice" ||
+        question.type === "multiple_choice") && (
         <Switch
           label={t("editor.panel.allow_other")}
           labelSide="left"
           fullWidth
           disabled={readOnly}
           checked={config.allow_other === true}
-          onChange={(event) => onEdit({ config: { ...config, allow_other: event.target.checked } }, true)}
+          onChange={(event) =>
+            onEdit(
+              { config: { ...config, allow_other: event.target.checked } },
+              true,
+            )
+          }
         />
       )}
 
@@ -233,50 +266,101 @@ export const PropertiesPanel = ({
 
       {isChoiceType(question.type) && (
         <p className="forms__panel__hint">
-          {t("editor.panel.options_count", { count: getOptions(config).length })}
+          {t("editor.panel.options_count", {
+            count: getOptions(config).length,
+          })}
         </p>
       )}
 
       {question.type === "linear_scale" && (
         <div className="forms__panel__pair">
           <Select
+            clearable={false}
             label={t("editor.panel.from")}
             fullWidth
             disabled={readOnly}
             value={String(typeof config.min === "number" ? config.min : 1)}
             options={["0", "1"].map((v) => ({ value: v, label: v }))}
-            onChange={(event) => onEdit({ config: { ...config, min: Number(event.target.value) } }, true)}
+            onChange={(event) =>
+              onEdit(
+                { config: { ...config, min: Number(event.target.value) } },
+                true,
+              )
+            }
           />
           <Select
+            clearable={false}
             label={t("editor.panel.to")}
             fullWidth
             disabled={readOnly}
             value={String(typeof config.max === "number" ? config.max : 5)}
-            options={Array.from({ length: 9 }, (_, i) => String(i + 2)).map((v) => ({
-              value: v,
-              label: v,
-            }))}
-            onChange={(event) => onEdit({ config: { ...config, max: Number(event.target.value) } }, true)}
+            options={Array.from({ length: 9 }, (_, i) => String(i + 2)).map(
+              (v) => ({
+                value: v,
+                label: v,
+              }),
+            )}
+            onChange={(event) =>
+              onEdit(
+                { config: { ...config, max: Number(event.target.value) } },
+                true,
+              )
+            }
           />
         </div>
       )}
 
       {actions && !readOnly && (
         <div className="forms__panel__actions">
-          <Button variant="tertiary" size="small" disabled={!actions.onMoveUp} onClick={actions.onMoveUp}
-            icon={<span className="material-icons" aria-hidden="true">arrow_upward</span>}>
+          <Button
+            variant="tertiary"
+            size="small"
+            disabled={!actions.onMoveUp}
+            onClick={actions.onMoveUp}
+            icon={
+              <span className="material-icons" aria-hidden="true">
+                arrow_upward
+              </span>
+            }
+          >
             {t("editor.actions.move_up")}
           </Button>
-          <Button variant="tertiary" size="small" disabled={!actions.onMoveDown} onClick={actions.onMoveDown}
-            icon={<span className="material-icons" aria-hidden="true">arrow_downward</span>}>
+          <Button
+            variant="tertiary"
+            size="small"
+            disabled={!actions.onMoveDown}
+            onClick={actions.onMoveDown}
+            icon={
+              <span className="material-icons" aria-hidden="true">
+                arrow_downward
+              </span>
+            }
+          >
             {t("editor.actions.move_down")}
           </Button>
-          <Button variant="tertiary" size="small" onClick={actions.onDuplicate}
-            icon={<span className="material-icons" aria-hidden="true">content_copy</span>}>
+          <Button
+            variant="tertiary"
+            size="small"
+            onClick={actions.onDuplicate}
+            icon={
+              <span className="material-icons" aria-hidden="true">
+                content_copy
+              </span>
+            }
+          >
             {t("editor.actions.duplicate")}
           </Button>
-          <Button variant="tertiary" color="error" size="small" onClick={actions.onDelete}
-            icon={<span className="material-icons" aria-hidden="true">delete</span>}>
+          <Button
+            variant="tertiary"
+            color="error"
+            size="small"
+            onClick={actions.onDelete}
+            icon={
+              <span className="material-icons" aria-hidden="true">
+                delete
+              </span>
+            }
+          >
             {t("editor.actions.delete")}
           </Button>
         </div>

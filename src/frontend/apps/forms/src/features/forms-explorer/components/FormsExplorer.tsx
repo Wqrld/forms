@@ -212,8 +212,6 @@ export const FormsExplorer = () => {
       <div className="forms__explorer__search">
         <Input
           label={t("explorer.search.label")}
-          hideLabel
-          placeholder={t("explorer.search.placeholder")}
           type="search"
           value={input}
           onChange={(event) => setInput(event.target.value)}

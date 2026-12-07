@@ -8,7 +8,10 @@ import {
   useMutationReorderQuestions,
 } from "@/features/forms/api/hooks";
 import { Form, Question, QuestionType } from "@/features/forms/api/types";
-import { useDraftConflictHandler, useQuestionDrafts } from "../hooks/useQuestionDrafts";
+import {
+  useDraftConflictHandler,
+  useQuestionDrafts,
+} from "../hooks/useQuestionDrafts";
 import {
   configForTypeChange,
   defaultConfig,
@@ -36,7 +39,8 @@ export const Editor = ({ form }: { form: Form }) => {
   const [overId, setOverId] = useState<string | null>(null);
 
   const questions = useMemo(
-    () => [...form.questions].sort((a, b) => a.position - b.position).map(merge),
+    () =>
+      [...form.questions].sort((a, b) => a.position - b.position).map(merge),
     [form.questions, merge],
   );
   const numbers = useMemo(() => questionNumbers(questions), [questions]);
@@ -76,7 +80,10 @@ export const Editor = ({ form }: { form: Form }) => {
       setSelectedId(null);
     }
     discard(question.id);
-    remove.mutate({ formId: form.id, questionId: question.id }, { onError: onConflict });
+    remove.mutate(
+      { formId: form.id, questionId: question.id },
+      { onError: onConflict },
+    );
   };
 
   const actionsFor = (question: Question, index: number) => ({
@@ -87,7 +94,10 @@ export const Editor = ({ form }: { form: Form }) => {
       ),
     onDelete: () => doDelete(question),
     onMoveUp: index > 0 ? () => moveTo(question.id, index - 1) : undefined,
-    onMoveDown: index < questions.length - 1 ? () => moveTo(question.id, index + 1) : undefined,
+    onMoveDown:
+      index < questions.length - 1
+        ? () => moveTo(question.id, index + 1)
+        : undefined,
   });
 
   const changeType = (question: Question, type: QuestionType) => {
@@ -112,7 +122,8 @@ export const Editor = ({ form }: { form: Form }) => {
   };
 
   const dragProps = (question: Question, index: number) => ({
-    isDragOver: dragId !== null && overId === question.id && dragId !== question.id,
+    isDragOver:
+      dragId !== null && overId === question.id && dragId !== question.id,
     onDragStart: (event: DragEvent<HTMLElement>) => {
       setDragId(question.id);
       event.dataTransfer.effectAllowed = "move";
@@ -144,8 +155,14 @@ export const Editor = ({ form }: { form: Form }) => {
 
   return (
     <div className="forms__editor">
-      <div className="forms__editor__canvas" onClick={() => setSelectedId(null)}>
-        <div className="forms__editor__doc" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="forms__editor__canvas"
+        onClick={() => setSelectedId(null)}
+      >
+        <div
+          className="forms__editor__doc"
+          onClick={(event) => event.stopPropagation()}
+        >
           <FormHeaderBlock form={form} readOnly={readOnly} />
           <div className="forms__editor__blocks">
             {questions.map((question, index) => (
@@ -166,12 +183,18 @@ export const Editor = ({ form }: { form: Form }) => {
           </div>
           {!readOnly && (
             <div className="forms__editor__add">
-              <TypePicker onPick={(type) => addQuestion(type, questions.length)}>
+              <TypePicker
+                onPick={(type) => addQuestion(type, questions.length)}
+              >
                 {({ toggle }) => (
                   <Button
                     variant="secondary"
                     color="neutral"
-                    icon={<span className="material-icons" aria-hidden="true">add</span>}
+                    icon={
+                      <span className="material-icons" aria-hidden="true">
+                        add
+                      </span>
+                    }
                     onClick={toggle}
                   >
                     {t("editor.add_question")}
@@ -187,16 +210,22 @@ export const Editor = ({ form }: { form: Form }) => {
           )}
         </div>
       </div>
-      <PropertiesPanel
-        form={form}
-        question={selected}
-        number={selected ? numbers[selected.id] : undefined}
-        readOnly={readOnly}
-        actions={selected ? actionsFor(selected, questions.indexOf(selected)) : null}
-        onEdit={(patch, immediate) => selected && edit(selected.id, patch, immediate)}
-        onChangeType={(type) => selected && changeType(selected, type)}
-        onClose={() => setSelectedId(null)}
-      />
+      <div className="forms__editor__side">
+        <PropertiesPanel
+          form={form}
+          question={selected}
+          number={selected ? numbers[selected.id] : undefined}
+          readOnly={readOnly}
+          actions={
+            selected ? actionsFor(selected, questions.indexOf(selected)) : null
+          }
+          onEdit={(patch, immediate) =>
+            selected && edit(selected.id, patch, immediate)
+          }
+          onChangeType={(type) => selected && changeType(selected, type)}
+          onClose={() => setSelectedId(null)}
+        />
+      </div>
     </div>
   );
 };

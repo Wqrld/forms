@@ -287,3 +287,8 @@
 body.forms__embed {
   background: transparent;
 }
+
+// "* Required" sits at the right edge of the header, as in the prototype.
+.forms__respond-head .forms__respond-help {
+  align-self: flex-end;
+}

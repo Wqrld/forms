@@ -134,6 +134,7 @@ export const SettingsPage = ({ form }: { form: Form }) => {
           help={t(`settings.responses.collect_help.${settings.collect_email}`)}
         >
           <Select
+            clearable={false}
             label={t("settings.responses.collect_email")}
             hideLabel
             disabled={readOnly}
@@ -143,7 +144,9 @@ export const SettingsPage = ({ form }: { form: Form }) => {
               label: t(`settings.responses.collect.${value}`),
             }))}
             onChange={(event) =>
-              setSettings({ collect_email: String(event.target.value) as CollectEmail })
+              setSettings({
+                collect_email: String(event.target.value) as CollectEmail,
+              })
             }
           />
         </Row>
@@ -156,6 +159,7 @@ export const SettingsPage = ({ form }: { form: Form }) => {
           }
         >
           <Select
+            clearable={false}
             label={t("settings.responses.copy")}
             hideLabel
             disabled={readOnly || !canSendCopy(settings)}
@@ -165,7 +169,9 @@ export const SettingsPage = ({ form }: { form: Form }) => {
               label: t(`settings.responses.copies.${value}`),
             }))}
             onChange={(event) =>
-              setSettings({ send_respondent_copy: String(event.target.value) as SendCopy })
+              setSettings({
+                send_respondent_copy: String(event.target.value) as SendCopy,
+              })
             }
           />
         </Row>
@@ -201,13 +207,13 @@ export const SettingsPage = ({ form }: { form: Form }) => {
           <Switch
             label={t("settings.availability.accepting")}
             disabled={
-              !form.abilities.toggle_accepting || !isPublished || toggle.isPending
+              !form.abilities.toggle_accepting ||
+              !isPublished ||
+              toggle.isPending
             }
             checked={form.accepting_responses}
             onChange={(event) =>
-              toggle.mutate(
-                { id: form.id, accepting: event.target.checked },
-              )
+              toggle.mutate({ id: form.id, accepting: event.target.checked })
             }
           />
         </Row>
@@ -226,7 +232,9 @@ export const SettingsPage = ({ form }: { form: Form }) => {
           label={t("settings.presentation.confirmation_message")}
           value={settings.confirmation_message}
           disabled={readOnly}
-          onSave={(confirmation_message) => setSettings({ confirmation_message })}
+          onSave={(confirmation_message) =>
+            setSettings({ confirmation_message })
+          }
         />
         <Row title={t("settings.presentation.submit_another")}>
           <Switch
