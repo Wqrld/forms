@@ -1,5 +1,10 @@
 import { fetchAPI } from "@/features/api/fetchApi";
-import { FormRole, Paginated } from "@/features/forms/api/types";
+import {
+  Form,
+  FormRole,
+  LinkReach,
+  Paginated,
+} from "@/features/forms/api/types";
 import { FormAccess, FormInvitation, ShareUser } from "./types";
 
 const json = (body: unknown) => JSON.stringify(body);
@@ -87,6 +92,19 @@ export const searchUsers = async (
 ): Promise<ShareUser[]> => {
   const response = await fetchAPI("users/", {
     params: { q, form_id: formId },
+  });
+  return response.json();
+};
+
+/** Who the collaborators link lets in, and as what (not who can respond). */
+export const updateLinkConfiguration = async (
+  formId: string,
+  linkReach: LinkReach,
+  linkRole?: FormRole,
+): Promise<Pick<Form, "link_reach" | "link_role">> => {
+  const response = await fetchAPI(`forms/${formId}/link-configuration/`, {
+    method: "PUT",
+    body: json({ link_reach: linkReach, link_role: linkRole ?? null }),
   });
   return response.json();
 };

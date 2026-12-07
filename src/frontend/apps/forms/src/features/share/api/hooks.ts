@@ -4,7 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { FormRole } from "@/features/forms/api/types";
+import { formKeys } from "@/features/forms/api/hooks";
+import { Form, FormRole, LinkReach } from "@/features/forms/api/types";
 import * as api from "./shareApi";
 import { USER_SEARCH_MIN_LENGTH } from "./types";
 
@@ -129,5 +130,28 @@ export const useMutationDeleteInvitation = (formId: string) => {
     mutationFn: (invitationId: string) =>
       api.deleteInvitation(formId, invitationId),
     onSuccess: invalidate.invitations,
+  });
+};
+
+/** Update the edit link of the form, and merge the result in the form caches. */
+export const useMutationUpdateLinkConfiguration = (formId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: META,
+    mutationFn: ({
+      linkReach,
+      linkRole,
+    }: {
+      linkReach: LinkReach;
+      linkRole?: FormRole;
+    }) => api.updateLinkConfiguration(formId, linkReach, linkRole),
+    onSuccess: (link) => {
+      queryClient.setQueryData<Form>(formKeys.detail(formId), (old) =>
+        old
+          ? { ...old, link_reach: link.link_reach, link_role: link.link_role }
+          : old,
+      );
+      queryClient.invalidateQueries({ queryKey: formKeys.lists() });
+    },
   });
 };

@@ -71,3 +71,27 @@ export const shareErrorMessage = (
   }
   return errorToString(error);
 };
+
+/** `link_select_options` of the abilities: allowed link roles by link reach. */
+export const getLinkSelectOptions = (
+  abilities: Record<string, unknown>,
+): Record<string, string[]> => {
+  const options = abilities.link_select_options;
+  return options && typeof options === "object"
+    ? (options as Record<string, string[]>)
+    : {};
+};
+
+/** The role to send with a reach: none for restricted, else the current one among the allowed. */
+export const linkRoleForReach = (
+  reach: string,
+  current: string | undefined,
+  options: Record<string, string[]>,
+): "reader" | "editor" | undefined => {
+  const allowed = options[reach] ?? [];
+  if (allowed.length === 0) {
+    return undefined;
+  }
+  return (allowed.includes(current ?? "") ? current : allowed[0]) as
+    "reader" | "editor";
+};

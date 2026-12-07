@@ -34,6 +34,8 @@ and this project adheres to
 - ✨(backend) add regenerate-slug endpoint
 - ✨(frontend) add reset link and respond page embed mode
 - 🔒️(nginx) allow framing of the respond page only
+- ✨(backend) add form link configuration endpoint
+- ✨(frontend) add link settings to the share modal
 
 ### Fixed
 

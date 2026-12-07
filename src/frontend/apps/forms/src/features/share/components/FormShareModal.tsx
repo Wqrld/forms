@@ -7,7 +7,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/Auth";
-import { FormRole } from "@/features/forms/api/types";
+import { useForm } from "@/features/forms/api/hooks";
+import { FormRole, LinkReach } from "@/features/forms/api/types";
 import { FormListItem } from "@/features/forms/api/types";
 import {
   useFormAccesses,
@@ -16,13 +17,16 @@ import {
   useMutationCreateInvitation,
   useMutationDeleteAccess,
   useMutationDeleteInvitation,
+  useMutationUpdateLinkConfiguration,
   useMutationUpdateAccess,
   useMutationUpdateInvitation,
   useUserSearch,
 } from "../api/hooks";
 import {
+  getLinkSelectOptions,
   invitableRoles,
   isEmailInvite,
+  linkRoleForReach,
   ROLES,
   shareErrorMessage,
   toModalAccess,
@@ -73,8 +77,33 @@ export const FormShareModal = ({
   const updateAccess = useMutationUpdateAccess(form.id);
   const deleteAccess = useMutationDeleteAccess(form.id);
   const createInvitation = useMutationCreateInvitation(form.id);
+  const updateLinkConfiguration = useMutationUpdateLinkConfiguration(form.id);
   const updateInvitation = useMutationUpdateInvitation(form.id);
   const deleteInvitation = useMutationDeleteInvitation(form.id);
+
+  // `link_reach` and `link_role` are only on the detail (the explorer passes a list item).
+  const canConfigureLink = !!form.abilities.link_configuration;
+  const { data: detail } = useForm(
+    isOpen && canConfigureLink ? form.id : undefined,
+  );
+  const linkOptions = getLinkSelectOptions(form.abilities);
+  const linkReach = detail?.link_reach;
+  const linkRole = detail?.link_role === "editor" ? "editor" : "reader";
+
+  const linkReachChoices = (
+    ["restricted", "authenticated", "public"] as const
+  ).map((reach) => ({
+    value: reach,
+    label: t(`share.link.reach.${reach}`),
+    subText: t(`share.link.reach_hint.${reach}`),
+    isDisabled: !(reach in linkOptions),
+  }));
+  const linkRoleChoices = (["reader", "editor"] as const).map((role) => ({
+    value: role,
+    label: t(`share.link.role.${role}`),
+    subText: t(`share.link.role_hint.${role}`),
+    isDisabled: !(linkOptions[linkReach ?? ""] ?? []).includes(role),
+  }));
 
   useEffect(
     () => () => {
@@ -220,8 +249,35 @@ export const FormShareModal = ({
           ? t("share.only_owner")
           : undefined
       }
+      linkSettings={canConfigureLink && !!detail}
+      linkReach={linkReach}
+      linkRole={linkRole}
+      showLinkRole={linkReach !== undefined && linkReach !== "restricted"}
+      linkReachChoices={linkReachChoices}
+      linkRoleChoices={linkRoleChoices}
+      onUpdateLinkReach={(value) =>
+        updateLinkConfiguration.mutate(
+          {
+            linkReach: value as LinkReach,
+            linkRole: linkRoleForReach(value, detail?.link_role, linkOptions),
+          },
+          { onError: showError },
+        )
+      }
+      onUpdateLinkRole={(value) =>
+        updateLinkConfiguration.mutate(
+          {
+            linkReach: linkReach ?? "restricted",
+            linkRole: value as FormRole,
+          },
+          { onError: showError },
+        )
+      }
       outsideSearchContent={
         <>
+          {canConfigureLink && (
+            <p className="forms__share__link-hint">{t("share.link.hint")}</p>
+          )}
           <p className="forms__share__link-hint">{t("share.link_hint")}</p>
           <ShareModalCopyLinkFooter
             onCopyLink={copyEditorLink}

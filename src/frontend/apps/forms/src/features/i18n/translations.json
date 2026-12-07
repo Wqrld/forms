@@ -14,6 +14,27 @@
         "copy_link": {
           "success": "Collaborators link copied."
         },
+        "link": {
+          "reach": {
+            "restricted": "Only people with access",
+            "authenticated": "Any signed-in user",
+            "public": "Anyone with the link"
+          },
+          "reach_hint": {
+            "restricted": "Only people added below can open the form editor",
+            "authenticated": "Any signed-in user with the collaborators link can open the editor",
+            "public": "Anyone with the collaborators link can open the editor"
+          },
+          "role": {
+            "reader": "View the form",
+            "editor": "Edit the form"
+          },
+          "role_hint": {
+            "reader": "Can see the questions, not the responses",
+            "editor": "Can change the questions and settings, not see the responses"
+          },
+          "hint": "This is about opening and editing the form, not about answering it. Who can respond is set in Send and in the Settings tab."
+        },
         "roles": {
           "reader": "Viewer",
           "editor": "Editor",
@@ -425,6 +446,27 @@
         "link_hint": "Lien collaborateurs : il ouvre l'éditeur pour les personnes qui ont déjà accès. Pour collecter des réponses, utilisez Envoyer ou l'onglet Paramètres.",
         "copy_link": {
           "success": "Lien collaborateurs copié."
+        },
+        "link": {
+          "reach": {
+            "restricted": "Uniquement les personnes ayant accès",
+            "authenticated": "Tout utilisateur connecté",
+            "public": "Toute personne disposant du lien"
+          },
+          "reach_hint": {
+            "restricted": "Seules les personnes ajoutées ci-dessous peuvent ouvrir l'éditeur",
+            "authenticated": "Tout utilisateur connecté disposant du lien collaborateurs peut ouvrir l'éditeur",
+            "public": "Toute personne disposant du lien collaborateurs peut ouvrir l'éditeur"
+          },
+          "role": {
+            "reader": "Consulter le formulaire",
+            "editor": "Modifier le formulaire"
+          },
+          "role_hint": {
+            "reader": "Peut voir les questions, pas les réponses",
+            "editor": "Peut modifier les questions et les paramètres, pas voir les réponses"
+          },
+          "hint": "Il s'agit d'ouvrir et de modifier le formulaire, pas d'y répondre. Qui peut répondre se règle dans Envoyer et dans l'onglet Paramètres."
         },
         "roles": {
           "reader": "Lecteur",
