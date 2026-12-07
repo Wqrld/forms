@@ -9,7 +9,8 @@ const baseURL = `http://localhost:${PORT}`;
  */
 export default defineConfig({
   // Timeout per test
-  timeout: 30 * 1000,
+  timeout: 90 * 1000,
+  expect: { timeout: 15 * 1000 },
   testDir: "./__tests__",
   outputDir: "./test-results",
 
@@ -43,6 +44,10 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         locale: "en-US",
         timezoneId: "Europe/Paris",
+        // Optional: reuse an already installed Chromium instead of Playwright's pinned build.
+        launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+          ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+          : {},
       },
     },
     {

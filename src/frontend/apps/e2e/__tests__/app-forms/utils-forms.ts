@@ -1,4 +1,10 @@
-import { APIResponse, Browser, BrowserContext, expect, Page } from "@playwright/test";
+import {
+  APIResponse,
+  Browser,
+  BrowserContext,
+  expect,
+  Page,
+} from "@playwright/test";
 import { exec } from "child_process";
 import path from "path";
 
@@ -13,7 +19,8 @@ import path from "path";
  */
 
 export const API_ORIGIN =
-  process.env.E2E_API_ORIGIN || `http://localhost:${process.env.BACKEND_PORT || 8701}`;
+  process.env.E2E_API_ORIGIN ||
+  `http://localhost:${process.env.BACKEND_PORT || 8701}`;
 export const API = `${API_ORIGIN}/api/v1.0`;
 export const BASE_URL = `http://localhost:${process.env.PORT || 8700}`;
 
@@ -30,15 +37,24 @@ export const clearDb = async () => {
   });
 };
 
-export const uniqueId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+export const uniqueId = () =>
+  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 export const uniqueTitle = (prefix = "E2E form") => `${prefix} ${uniqueId()}`;
 
 /** Logs `email` in (a fresh random user by default) through the e2e endpoint. */
-export const login = async (page: Page, email = `e2e-${uniqueId()}@example.org`) => {
+export const login = async (
+  page: Page,
+  email = `e2e-${uniqueId()}@example.org`,
+) => {
   await clearDb();
-  const response = await page.request.post(`${API}/e2e/user-auth/`, { data: { email } });
-  expect(response.ok(), "e2e user-auth endpoint (is the backend running in e2e mode?)").toBe(true);
+  const response = await page.request.post(`${API}/e2e/user-auth/`, {
+    data: { email },
+  });
+  expect(
+    response.ok(),
+    "e2e user-auth endpoint (is the backend running in e2e mode?)",
+  ).toBe(true);
   return email;
 };
 
@@ -65,7 +81,8 @@ export type ApiForm = {
 
 const csrfToken = async (context: BrowserContext) => {
   const find = async () =>
-    (await context.cookies(API_ORIGIN)).find((c) => c.name === "csrftoken")?.value;
+    (await context.cookies(API_ORIGIN)).find((c) => c.name === "csrftoken")
+      ?.value;
   let token = await find();
   if (!token) {
     // Make sure Django hands out a CSRF cookie.
@@ -90,13 +107,18 @@ export const api = async (
       ...options.headers,
     },
   });
-  expect(response.ok(), `${method} ${url} -> ${response.status()} ${await response.text()}`).toBe(
-    true,
-  );
+  expect(
+    response.ok(),
+    `${method} ${url} -> ${response.status()} ${await response.text()}`,
+  ).toBe(true);
   return response;
 };
 
-export const apiCreateQuestion = async (page: Page, formId: string, question: ApiQuestion) => {
+export const apiCreateQuestion = async (
+  page: Page,
+  formId: string,
+  question: ApiQuestion,
+) => {
   const response = await api(page, "POST", `forms/${formId}/questions/`, {
     data: { type: "short_text", config: {}, ...question },
   });
@@ -108,11 +130,17 @@ export const apiCreateForm = async (
   options: { title?: string; questions?: ApiQuestion[] } = {},
 ): Promise<ApiForm> => {
   const title = options.title ?? uniqueTitle();
-  const created = await (await api(page, "POST", "forms/", { data: { title } })).json();
+  const created = await (
+    await api(page, "POST", "forms/", { data: { title } })
+  ).json();
   if (options.questions) {
     // The backend creates new forms with one empty short-text question: replace it.
     for (const question of created.questions ?? []) {
-      await api(page, "DELETE", `forms/${created.id}/questions/${question.id}/`);
+      await api(
+        page,
+        "DELETE",
+        `forms/${created.id}/questions/${question.id}/`,
+      );
     }
   }
   // Questions are created one after the other so that their positions are deterministic.
@@ -122,11 +150,18 @@ export const apiCreateForm = async (
   return (await api(page, "GET", `forms/${created.id}/`)).json();
 };
 
-export const apiPublish = async (page: Page, formId: string): Promise<ApiForm> =>
+export const apiPublish = async (
+  page: Page,
+  formId: string,
+): Promise<ApiForm> =>
   (await api(page, "POST", `forms/${formId}/publish/`)).json();
 
 /** PATCH of the form: needs the current draft revision as `If-Match`. */
-export const apiPatchForm = async (page: Page, formId: string, patch: Record<string, unknown>) => {
+export const apiPatchForm = async (
+  page: Page,
+  formId: string,
+  patch: Record<string, unknown>,
+) => {
   const current = await (await api(page, "GET", `forms/${formId}/`)).json();
   return (
     await api(page, "PATCH", `forms/${formId}/`, {
@@ -136,7 +171,11 @@ export const apiPatchForm = async (page: Page, formId: string, patch: Record<str
   ).json();
 };
 
-export const apiSetAccepting = async (page: Page, formId: string, accepting: boolean) =>
+export const apiSetAccepting = async (
+  page: Page,
+  formId: string,
+  accepting: boolean,
+) =>
   api(page, "POST", `forms/${formId}/toggle-accepting/`, {
     data: { accepting_responses: accepting },
   });
@@ -174,20 +213,30 @@ export const newAnonymousPage = async (browser: Browser) => {
 // ---------------------------------------------------------------------------------------------
 
 /** The editor has two inputs labelled "Form title" (top bar + document header). */
-export const topBarTitle = (page: Page) => page.locator(".forms__form-topbar__title");
-export const editorTitle = (page: Page) => page.locator(".forms__editor__title");
+export const topBarTitle = (page: Page) =>
+  page.locator(".forms__form-topbar__title");
+export const editorTitle = (page: Page) =>
+  page.locator(".forms__editor__title");
 
 /** Creates a form with the "New form" button of the explorer and waits for the editor. */
 export const createFormFromUi = async (page: Page) => {
   await page.goto("/forms");
-  await expect(page.getByRole("heading", { name: "My forms" })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("heading", { name: "My forms" })).toBeVisible({
+    timeout: 15000,
+  });
   const created = page.waitForResponse(
-    (r) => r.request().method() === "POST" && /\/api\/v1\.0\/forms\/$/.test(r.url()),
+    (r) =>
+      r.request().method() === "POST" && /\/api\/v1\.0\/forms\/$/.test(r.url()),
   );
-  await page.getByRole("button", { name: "New form" }).click();
+  await page
+    .locator(".forms__explorer-nav__actions")
+    .getByRole("button", { name: "New form" })
+    .click();
   const form = (await (await created).json()) as ApiForm;
   await expect(page).toHaveURL(new RegExp(`/forms/${form.id}/edit`));
-  await expect(page.getByRole("button", { name: "Add question" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Add question" }),
+  ).toBeVisible();
   return form;
 };
 
@@ -201,12 +250,16 @@ export const waitForSaved = async (page: Page) => {
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 };
 
-export const isDraftWrite = (method: string, pattern: RegExp) => (r: { url(): string; request(): { method(): string } }) =>
-  r.request().method() === method && pattern.test(r.url());
+export const isDraftWrite =
+  (method: string, pattern: RegExp) =>
+  (r: { url(): string; request(): { method(): string } }) =>
+    r.request().method() === method && pattern.test(r.url());
 
 /** Adds a question at the end of the document with the bottom "Add question" menu. */
 export const addQuestion = async (page: Page, typeLabel: string) => {
-  const created = page.waitForResponse(isDraftWrite("POST", /\/forms\/[^/]+\/questions\/$/));
+  const created = page.waitForResponse(
+    isDraftWrite("POST", /\/forms\/[^/]+\/questions\/$/),
+  );
   await page.getByRole("button", { name: "Add question" }).click();
   await page.getByRole("menuitem", { name: typeLabel, exact: true }).click();
   await created;
@@ -219,11 +272,12 @@ export const blockTitles = (page: Page) =>
   blocks(page).evaluateAll((els) =>
     els.map((el) => {
       const title = el.querySelector(".forms__block__title") as
-        | HTMLTextAreaElement
-        | HTMLElement
-        | null;
+        HTMLTextAreaElement | HTMLElement | null;
       if (!title) return "";
-      const text = "value" in title ? (title as HTMLTextAreaElement).value : title.textContent;
+      const text =
+        "value" in title
+          ? (title as HTMLTextAreaElement).value
+          : title.textContent;
       return (text ?? "").replace(/\*$/, "").trim();
     }),
   );
@@ -237,8 +291,18 @@ export const selectBlock = async (page: Page, index: number) => {
 /** Opens the "..." menu of the active block and clicks `item`. */
 export const blockMenu = async (page: Page, index: number, item: string) => {
   await selectBlock(page, index);
-  await blocks(page).nth(index).getByRole("button", { name: "Question actions" }).click();
+  await blocks(page)
+    .nth(index)
+    .getByRole("button", { name: "Question actions" })
+    .click();
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 };
 
 export const respondUrl = (slug: string) => `/f/${slug}`;
+
+/**
+ * The "Accepting responses" switch: its native checkbox is visually hidden, so act on the
+ * visible label wrapping it (clicking it toggles the checkbox).
+ */
+export const acceptingSwitch = (page: Page) =>
+  page.locator("label").filter({ has: page.getByLabel("Accepting responses") });

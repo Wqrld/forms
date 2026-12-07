@@ -37,14 +37,20 @@ test("author builds and publishes a form, a visitor responds, the author reads t
   await page.getByLabel("Option 1", { exact: true }).fill("Red");
   await page.getByRole("button", { name: "Add option" }).click();
   await page.getByLabel("Option 2", { exact: true }).fill("Blue");
-  await page.getByLabel("Required").check({ force: true });
+  // The native checkbox of the switch is visually hidden: click its visible label.
+  await page
+    .locator("label")
+    .filter({ has: page.getByLabel("Required") })
+    .click();
   await expect(page.getByLabel("Required")).toBeChecked();
 
   await waitForSaved(page);
   await expect(blocks(page)).toHaveCount(2);
 
   // --- Publish ------------------------------------------------------------------------------
-  const published = page.waitForResponse(isDraftWrite("POST", /\/forms\/[^/]+\/publish\/$/));
+  const published = page.waitForResponse(
+    isDraftWrite("POST", /\/forms\/[^/]+\/publish\/$/),
+  );
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   const form = (await (await published).json()) as ApiForm;
   expect(form.slug).toBeTruthy();
@@ -56,18 +62,26 @@ test("author builds and publishes a form, a visitor responds, the author reads t
   // --- Respond as an anonymous visitor (default response_reach is "public") ------------------
   const { context, page: visitor } = await newAnonymousPage(browser);
   await visitor.goto(`/f/${form.slug}`);
-  await expect(visitor.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+  await expect(
+    visitor.getByRole("heading", { name: title, level: 1 }),
+  ).toBeVisible();
 
   // Required validation on an empty submit.
   await visitor.getByRole("button", { name: "Submit" }).click();
-  await expect(visitor.getByText("1 question needs your attention")).toBeVisible();
+  await expect(
+    visitor.getByText("1 question needs your attention"),
+  ).toBeVisible();
   await expect(visitor.getByText("This question is required")).toBeVisible();
 
   await visitor.getByLabel("Your name").fill("Alice Example");
   await visitor.getByRole("radio", { name: "Blue" }).check();
   await visitor.getByRole("button", { name: "Submit" }).click();
-  await expect(visitor.getByText("Your response has been recorded")).toBeVisible();
-  await expect(visitor.getByRole("button", { name: "Submit another response" })).toBeVisible();
+  await expect(
+    visitor.getByText("Your response has been recorded"),
+  ).toBeVisible();
+  await expect(
+    visitor.getByRole("button", { name: "Submit another response" }),
+  ).toBeVisible();
   await context.close();
 
   // --- Read the responses as the author -----------------------------------------------------
@@ -76,17 +90,25 @@ test("author builds and publishes a form, a visitor responds, the author reads t
   await expect(page.getByRole("heading", { name: "1 response" })).toBeVisible();
 
   // Summary (default view): one card per question, with the option counts.
-  const colourCard = page.locator(".forms__summary-card").filter({ hasText: "Favourite colour" });
+  const colourCard = page
+    .locator(".forms__summary-card")
+    .filter({ hasText: "Favourite colour" });
   await expect(colourCard).toContainText("1 answer");
-  await expect(colourCard.locator("li").filter({ hasText: "Blue" })).toContainText("1 · 100%");
-  await expect(colourCard.locator("li").filter({ hasText: "Red" })).toContainText("0 · 0%");
+  await expect(
+    colourCard.locator("li").filter({ hasText: "Blue" }),
+  ).toContainText("1 (100%)");
+  await expect(
+    colourCard.locator("li").filter({ hasText: "Red" }),
+  ).toContainText("0 (0%)");
   await expect(
     page.locator(".forms__summary-card").filter({ hasText: "Your name" }),
   ).toContainText("Alice Example");
 
   // Table view.
   await page.getByRole("tab", { name: "Table", exact: true }).click();
-  await expect(page.getByRole("columnheader", { name: "Your name" })).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Your name" }),
+  ).toBeVisible();
   await expect(page.getByRole("cell", { name: "Alice Example" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Blue" })).toBeVisible();
 

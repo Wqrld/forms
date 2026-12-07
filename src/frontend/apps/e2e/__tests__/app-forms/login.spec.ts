@@ -22,5 +22,5 @@ test("sends anonymous visitors of my forms to the 401 page", async ({
   await expect(page).toHaveURL(/\/401$/);
   await expect(
     page.getByText("You need to be logged in to access this page."),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
 });

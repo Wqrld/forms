@@ -9,7 +9,8 @@ import {
   uniqueTitle,
 } from "./utils-forms";
 
-const row = (page: Page, title: string) => page.getByRole("row", { name: new RegExp(title) });
+const row = (page: Page, title: string) =>
+  page.getByRole("row", { name: new RegExp(title) });
 
 const openRowMenu = async (page: Page, title: string, item: string) => {
   await page.getByRole("button", { name: `Actions for ${title}` }).click();
@@ -22,7 +23,9 @@ test.describe("explorer", () => {
     const title = uniqueTitle("Listed form");
     await createFormFromUi(page);
 
-    const renamed = page.waitForResponse(isDraftWrite("PATCH", /\/api\/v1\.0\/forms\/[^/]+\/$/));
+    const renamed = page.waitForResponse(
+      isDraftWrite("PATCH", /\/api\/v1\.0\/forms\/[^/]+\/$/),
+    );
     await topBarTitle(page).fill(title);
     await topBarTitle(page).press("Enter");
     await renamed;
@@ -40,7 +43,9 @@ test.describe("explorer", () => {
     await page.goto("/forms");
     await expect(row(page, title)).toBeVisible();
 
-    const favorited = page.waitForResponse(isDraftWrite("POST", /\/favorite\/$/));
+    const favorited = page.waitForResponse(
+      isDraftWrite("POST", /\/favorite\/$/),
+    );
     await openRowMenu(page, title, "Add to favorites");
     await favorited;
 
@@ -49,11 +54,15 @@ test.describe("explorer", () => {
       .getByRole("link", { name: "Favorites" })
       .click();
     await expect(page).toHaveURL(/scope=favorites/);
-    await expect(page.getByRole("heading", { name: "Favorites" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Favorites" }),
+    ).toBeVisible();
     await expect(row(page, title)).toBeVisible();
 
     // Un-favourite: it leaves the list.
-    const removed = page.waitForResponse(isDraftWrite("DELETE", /\/favorite\/$/));
+    const removed = page.waitForResponse(
+      isDraftWrite("DELETE", /\/favorite\/$/),
+    );
     await openRowMenu(page, title, "Remove from favorites");
     await removed;
     await expect(row(page, title)).toHaveCount(0);
@@ -66,7 +75,9 @@ test.describe("explorer", () => {
     await page.goto("/forms");
     await expect(row(page, title)).toHaveCount(1);
 
-    const duplicated = page.waitForResponse(isDraftWrite("POST", /\/duplicate\/$/));
+    const duplicated = page.waitForResponse(
+      isDraftWrite("POST", /\/duplicate\/$/),
+    );
     await openRowMenu(page, title, "Duplicate");
     await duplicated;
     // The copy opens in the editor, with the copied question.
@@ -96,8 +107,13 @@ test.describe("explorer", () => {
 
     // Confirming removes it.
     await openRowMenu(page, title, "Delete");
-    const deleted = page.waitForResponse(isDraftWrite("DELETE", /\/api\/v1\.0\/forms\/[^/]+\/$/));
-    await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+    const deleted = page.waitForResponse(
+      isDraftWrite("DELETE", /\/api\/v1\.0\/forms\/[^/]+\/$/),
+    );
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Delete" })
+      .click();
     await deleted;
     await expect(row(page, title)).toHaveCount(0);
 

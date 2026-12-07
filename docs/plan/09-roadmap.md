@@ -17,12 +17,11 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 (`{errors: [{code, attr}]}`).
 
 **Next up (in order):**
-1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers): start
-   the stack (`DOCKER_USER=0:0 make run`; the `minio` container exited 1 on 2026-12-04 — check its
-   logs/volume permissions first), `yarn build` once, fix what breaks, compare each screen with the
-   mockup/screenshots. Then run the (never yet run) Playwright specs in
-   `src/frontend/apps/e2e/__tests__/app-forms/` (`make run-tests-e2e -- --project chromium`) and fix
-   selectors; consider `data-testid`s for blocks, title inputs, type select, save status.
+1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers).
+   *Done 2026-12-07:* the 17 chromium Playwright specs pass (`make run-tests-e2e -- --project
+   chromium`; set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to an installed chrome-headless-shell if
+   `playwright install` hangs); the only app bug found was CORS rejecting `If-Match` (editor writes).
+   **Still to do:** a visual pass comparing each screen with the mockup/screenshots.
 2. ~~Share modal~~ (done: `src/features/share/`, ui-components `ShareModal` on the accesses/
    invitations/users-search API, plus the collaborators-link reach/role settings); ~~Send modal~~ (done: `src/features/send/`, respond link + iframe embed snippet);
    ~~demo command with realistic forms & responses~~ (done: `demo/defaults.py` blueprints,

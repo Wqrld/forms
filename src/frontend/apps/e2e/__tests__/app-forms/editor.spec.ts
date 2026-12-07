@@ -11,7 +11,11 @@ import {
   selectBlock,
 } from "./utils-forms";
 
-const threeQuestions = [{ title: "Alpha" }, { title: "Bravo" }, { title: "Charlie" }];
+const threeQuestions = [
+  { title: "Alpha" },
+  { title: "Bravo" },
+  { title: "Charlie" },
+];
 
 test.describe("editor", () => {
   test("moves a question up and down with the block menu, and keeps the order after reload", async ({
@@ -24,16 +28,24 @@ test.describe("editor", () => {
     expect(await blockTitles(page)).toEqual(["Alpha", "Bravo", "Charlie"]);
 
     // Bravo moves up -> Bravo, Alpha, Charlie
-    let reordered = page.waitForResponse(isDraftWrite("POST", /\/questions\/reorder\/$/));
+    let reordered = page.waitForResponse(
+      isDraftWrite("POST", /\/questions\/reorder\/$/),
+    );
     await blockMenu(page, 1, "Move up");
     await reordered;
-    await expect.poll(() => blockTitles(page)).toEqual(["Bravo", "Alpha", "Charlie"]);
+    await expect
+      .poll(() => blockTitles(page))
+      .toEqual(["Bravo", "Alpha", "Charlie"]);
 
     // Alpha (now second) moves down -> Bravo, Charlie, Alpha
-    reordered = page.waitForResponse(isDraftWrite("POST", /\/questions\/reorder\/$/));
+    reordered = page.waitForResponse(
+      isDraftWrite("POST", /\/questions\/reorder\/$/),
+    );
     await blockMenu(page, 1, "Move down");
     await reordered;
-    await expect.poll(() => blockTitles(page)).toEqual(["Bravo", "Charlie", "Alpha"]);
+    await expect
+      .poll(() => blockTitles(page))
+      .toEqual(["Bravo", "Charlie", "Alpha"]);
 
     await page.reload();
     await expect(blocks(page)).toHaveCount(3);
@@ -68,7 +80,9 @@ test.describe("editor", () => {
     await expect(blocks(page)).toHaveCount(3);
 
     // No confirmation while the form has no response.
-    const deleted = page.waitForResponse(isDraftWrite("DELETE", /\/questions\/[^/]+\/$/));
+    const deleted = page.waitForResponse(
+      isDraftWrite("DELETE", /\/questions\/[^/]+\/$/),
+    );
     await blockMenu(page, 1, "Delete");
     await deleted;
     await expect(blocks(page)).toHaveCount(2);
@@ -78,15 +92,21 @@ test.describe("editor", () => {
     expect(await blockTitles(page)).toEqual(["Alpha", "Charlie"]);
   });
 
-  test("changes the type of a question from the properties panel", async ({ page }) => {
+  test("changes the type of a question from the properties panel", async ({
+    page,
+  }) => {
     await login(page);
-    const form = await apiCreateForm(page, { questions: [{ title: "Tell us more" }] });
+    const form = await apiCreateForm(page, {
+      questions: [{ title: "Tell us more" }],
+    });
     await page.goto(`/forms/${form.id}/edit`);
     await expect(blocks(page)).toHaveCount(1);
     await expect(page.getByText("Short answer text")).toBeVisible();
 
     await selectBlock(page, 0);
-    const patched = page.waitForResponse(isDraftWrite("PATCH", /\/questions\/[^/]+\/$/));
+    const patched = page.waitForResponse(
+      isDraftWrite("PATCH", /\/questions\/[^/]+\/$/),
+    );
     await page.getByRole("combobox", { name: /Type/ }).click();
     await page.getByRole("option", { name: "Paragraph" }).click();
     await patched;
@@ -102,11 +122,15 @@ test.describe("editor", () => {
 
   test("edits a question title and keeps it after reload", async ({ page }) => {
     await login(page);
-    const form = await apiCreateForm(page, { questions: [{ title: "Old title" }] });
+    const form = await apiCreateForm(page, {
+      questions: [{ title: "Old title" }],
+    });
     await page.goto(`/forms/${form.id}/edit`);
     await selectBlock(page, 0);
 
-    const patched = page.waitForResponse(isDraftWrite("PATCH", /\/questions\/[^/]+\/$/));
+    const patched = page.waitForResponse(
+      isDraftWrite("PATCH", /\/questions\/[^/]+\/$/),
+    );
     await page.getByLabel("Question title").fill("New title");
     await patched;
 

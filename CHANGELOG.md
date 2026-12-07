@@ -47,3 +47,5 @@ and this project adheres to
 
 - 🐛(frontend) fix api contract and draft-saving issues found in review
 - 🐛(backend) rename the respond honeypot field so browsers do not autofill it
+- 🐛(backend) allow the If-Match header in CORS preflights
+- 💚(e2e) fix the forms e2e specs on their first run

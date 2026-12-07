@@ -145,7 +145,9 @@ clear-db-e2e: ## quickly clears the database for e2e tests, used in the e2e test
 
 run-backend-e2e: ## start the backend container for e2e tests, always remove the postgresql.e2e volume first
 	@$(MAKE) stop
-	rm -rf data/postgresql.e2e
+	@# Rootless Docker leaves the files owned by a sub-uid: remove them from a container then.
+	@rm -rf data/postgresql.e2e 2>/dev/null || \
+		docker run --rm -v $(CURDIR)/data:/data alpine rm -rf /data/postgresql.e2e
 	@ENV_OVERRIDE=e2e $(MAKE) run-backend
 	@ENV_OVERRIDE=e2e $(MAKE) migrate
 .PHONY: run-backend-e2e
