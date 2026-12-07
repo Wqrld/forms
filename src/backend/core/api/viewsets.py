@@ -258,6 +258,14 @@ class FormViewSet(
         form.save(update_fields=["accepting_responses", "updated_at"])
         return drf.response.Response(self.get_serializer(form).data)
 
+    @drf.decorators.action(detail=True, methods=["post"], url_path="regenerate-slug")
+    def regenerate_slug(self, request, *args, **kwargs):
+        """Replace the slug of the form: the previous respond link stops working."""
+        form = self.get_object()
+        form.slug = models.generate_slug()
+        form.save(update_fields=["slug", "updated_at"])
+        return drf.response.Response(self.get_serializer(form).data)
+
     @drf.decorators.action(detail=True, methods=["post", "delete"])
     def favorite(self, request, *args, **kwargs):
         """Mark (POST) or unmark (DELETE) the form as a favorite of the current user."""
