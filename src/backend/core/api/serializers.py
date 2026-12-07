@@ -175,6 +175,7 @@ class FormSerializer(FormListSerializer):
         user = self.context["request"].user
         form = models.Form.objects.create(creator=user, **validated_data)
         models.FormAccess.objects.create(form=form, user=user, role=models.RoleChoices.OWNER)
+        models.NotificationSubscription.objects.create(form=form, user=user, mode="each")
         models.Question.objects.create(form=form, type="short_text")
         return form
 
@@ -405,3 +406,11 @@ class InvitationSerializer(serializers.ModelSerializer):
             )
         models.Invitation(email=attrs["email"], form_id=attrs["form_id"]).clean()
         return attrs
+
+
+class NotificationSubscriptionSerializer(serializers.ModelSerializer):
+    """The subscription of the current user to the responses of a form."""
+
+    class Meta:
+        model = models.NotificationSubscription
+        fields = ["mode", "include_answers"]

@@ -147,3 +147,24 @@ class InvitationAdmin(admin.ModelAdmin):
     list_display = ("email", "form", "role", "issuer", "created_at")
     search_fields = ("email", "form__title")
     raw_id_fields = ("form", "issuer")
+
+
+@admin.register(models.NotificationSubscription)
+class NotificationSubscriptionAdmin(admin.ModelAdmin):
+    """Admin class for the NotificationSubscription model"""
+
+    list_display = ("form", "user", "mode", "include_answers")
+    list_filter = ("mode",)
+    search_fields = ("form__title", "user__email")
+    raw_id_fields = ("form", "user")
+
+
+@admin.register(models.EmailDelivery)
+class EmailDeliveryAdmin(admin.ModelAdmin):
+    """Admin class for the EmailDelivery model: a read-only audit log."""
+
+    list_display = ("kind", "recipient", "form", "status", "sent_at")
+    list_filter = ("kind", "status")
+    search_fields = ("recipient", "form__title")
+    raw_id_fields = ("form", "response")
+    readonly_fields = ("kind", "form", "response", "recipient", "status", "error", "sent_at")

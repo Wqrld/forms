@@ -26,9 +26,9 @@ from rest_framework.exceptions import ErrorDetail
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import UserRateThrottle
 
-from core import exports, models, responses
+from core import exports, models, notifications, responses
 from core.questions import AnswersValidationError, clean_answers
-from core.tasks import send_invitation_email
+from core.tasks import notify_new_response, send_invitation_email
 
 from . import filters, permissions, serializers
 from .utils import (
@@ -671,6 +671,80 @@ class ExportViewSet(FormChildMixin, viewsets.GenericViewSet):
         return response
 
 
+class NotificationViewSet(FormChildMixin, viewsets.GenericViewSet):
+    """
+    The notification subscription of the current user to a form, under `/forms/{form_id}/`:
+    `GET|PUT /notifications/me/` with `{mode, include_answers}`.
+    """
+
+    pagination_class = None
+    permission_classes = [permissions.NotificationPermission]
+    serializer_class = serializers.NotificationSubscriptionSerializer
+
+    def get_queryset(self):
+        """Subscriptions of the current user."""
+        return models.NotificationSubscription.objects.none()
+
+    @drf.decorators.action(detail=False, methods=["get", "put"], url_path="me")
+    def subscription(self, request, *args, **kwargs):
+        """Read the subscription (`off` if there is none yet) or set it."""
+        subscription = models.NotificationSubscription.objects.filter(
+            form=self.form, user=request.user
+        ).first()
+        if request.method == "GET":
+            if subscription is None:  # the default: nothing is stored until the user chooses
+                subscription = models.NotificationSubscription(form=self.form, user=request.user)
+            return drf.response.Response(self.get_serializer(subscription).data)
+
+        if subscription is None:
+            subscription = models.NotificationSubscription(form=self.form, user=request.user)
+        serializer = self.get_serializer(subscription, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return drf.response.Response(serializer.data)
+
+
+class UnsubscribeView(drf.views.APIView):
+    """
+    One-click unsubscribe of a notification mail, authorised by the signed token of its link.
+    GET tells what the token is about (the page asks to confirm), POST turns the mails off.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def _get_subscription(self, request):
+        subscription_id = notifications.read_unsubscribe_token(request.query_params.get("t", ""))
+        subscription = (
+            models.NotificationSubscription.objects.select_related("form")
+            .filter(pk=subscription_id)
+            .first()
+            if subscription_id
+            else None
+        )
+        if subscription is None:
+            raise drf.exceptions.ValidationError(
+                {"t": [ErrorDetail(_("This link is invalid or has expired."), "invalid_token")]}
+            )
+        return subscription
+
+    def get(self, request):
+        """Form title and current mode: nothing changes (mail scanners prefetch links)."""
+        subscription = self._get_subscription(request)
+        return drf.response.Response(
+            {"form_title": subscription.form.title, "mode": subscription.mode}
+        )
+
+    def post(self, request):
+        """Turn the notifications of the form off for this subscription."""
+        subscription = self._get_subscription(request)
+        subscription.mode = models.NotificationModeChoices.OFF
+        subscription.save(update_fields=["mode", "updated_at"])
+        return drf.response.Response(
+            {"form_title": subscription.form.title, "mode": subscription.mode}
+        )
+
+
 class ResponseSubmitThrottle(MonitoredScopedRateThrottle):
     """Limit the submissions per client IP."""
 
@@ -791,7 +865,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         models.Form.objects.select_for_update().get(pk=form.pk)
         last = form.responses.aggregate(last=Max("number"))["last"] or 0
         user = self.request.user
-        models.Response.objects.create(
+        response = models.Response.objects.create(
             form=form,
             form_version=version,
             respondent=user if user.is_authenticated else None,
@@ -803,6 +877,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         models.Form.objects.filter(pk=form.pk).update(
             response_count=F("response_count") + 1, last_response_at=timezone.now()
         )
+        transaction.on_commit(lambda: notify_new_response.delay(str(response.id)))
 
 
 class ConfigView(drf.views.APIView):

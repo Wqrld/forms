@@ -1,0 +1,13 @@
+<mj-section padding="0px 20px 20px 20px">
+  <mj-column>
+    <mj-divider border-width="1px" border-style="solid" border-color="#E1E3E8" />
+    <mj-text font-size="14px" color="#626A80">
+      <p>
+        {% blocktrans %}You receive this because you subscribed to the responses of this form.{% endblocktrans %}
+        <a href="{{link}}">{% trans "Manage notifications" %}</a> ·
+        <a href="{{unsubscribe_link}}">{% trans "Turn off" %}</a>
+      </p>
+      <p>{% blocktrans %}Brought to you by {{brandname}}{% endblocktrans %}</p>
+    </mj-text>
+  </mj-column>
+</mj-section>

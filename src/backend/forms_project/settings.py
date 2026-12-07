@@ -428,10 +428,23 @@ class Base(Configuration):
         default=False, environ_name="DRIVE_INTEGRATION_ENABLED", environ_prefix=None
     )
 
+    # Response notifications (see docs/plan/05-email-notifications.md)
+    NOTIFY_BURST_THRESHOLD = values.PositiveIntegerValue(
+        20, environ_name="NOTIFY_BURST_THRESHOLD", environ_prefix=None
+    )
+    # Seconds covered by the burst counter and by one summary mail
+    NOTIFY_BURST_WINDOW = values.PositiveIntegerValue(
+        600, environ_name="NOTIFY_BURST_WINDOW", environ_prefix=None
+    )
+    NOTIFICATION_UNSUBSCRIBE_MAX_AGE = values.PositiveIntegerValue(
+        60 * 60 * 24 * 90, environ_name="NOTIFICATION_UNSUBSCRIBE_MAX_AGE", environ_prefix=None
+    )
+
     # Celery
     CELERY_BROKER_URL = values.Value("redis://redis:6379/0")
     CELERY_BROKER_TRANSPORT_OPTIONS = values.DictValue({})
-    CELERY_TASK_ROUTES = values.DictValue({})
+    # Mails go through their own queue: the workers must consume it (`-Q celery,mail`).
+    CELERY_TASK_ROUTES = values.DictValue({"core.tasks.mail.*": {"queue": "mail"}})
 
     # Session
     SESSION_ENGINE = "django.contrib.sessions.backends.cache"

@@ -103,7 +103,7 @@ services:
     networks:
       - default
       - lasuite
-    command: ["celery", "-A", "forms_project.celery_app", "worker", "-l", "DEBUG"]
+    command: ["celery", "-A", "forms_project.celery_app", "worker", "-l", "DEBUG", "-Q", "celery,mail"]
     environment:
       - DJANGO_CONFIGURATION=Development
     env_file:

@@ -131,3 +131,17 @@ A public form + "send a copy to the typed address" = an open mail relay. Mitigat
 - API: submit triggers `on_commit` tasks (use `django_capture_on_commit_callbacks`); receipt mode
   matrix (`verified_only` × reach × opt-in).
 - Mail rendering snapshot tests for HTML and text versions.
+
+## 7. Implementation notes (Milestone 2, chunk 1)
+- Tasks are split: `notify_new_response` only counts (Django cache: `notify_burst:{form}` over
+  `NOTIFY_BURST_WINDOW` = 600 s) and dispatches `send_response_notifications` (per-response mails,
+  retried, idempotent through `EmailDelivery`). Past `NOTIFY_BURST_THRESHOLD` responses, mails stop,
+  suppressed responses are counted and one `send_response_summary` ("N new responses", no answers)
+  is scheduled with `countdown` per window (guarded by a cache `add` lock). Kind `response_summary`.
+- `EmailDelivery` fields: `kind, form, response, recipient, status (pending/sent/failed), error,
+  sent_at` (no `attempts`); summaries have no response, so they are only audited, not deduplicated.
+- Only the **creator** (and the owner of a duplicate) is subscribed by default; collaborators opt in.
+- Unsubscribe token: `TimestampSigner(salt="forms.notifications.unsubscribe")` over the
+  subscription id, valid `NOTIFICATION_UNSUBSCRIBE_MAX_AGE` (90 days). The mail links to the app page
+  `{EMAIL_URL_APP}/notifications/unsubscribe?t=` (to build); `List-Unsubscribe` points at the API.
+- Generated `core/templates/mail/` is gitignored (built by `make mails-build` / in the image).

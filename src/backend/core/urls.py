@@ -20,6 +20,9 @@ form_related_router.register("questions", viewsets.QuestionViewSet, basename="fo
 form_related_router.register("responses", viewsets.ResponseViewSet, basename="form_responses")
 form_related_router.register("accesses", viewsets.FormAccessViewSet, basename="form_accesses")
 form_related_router.register("invitations", viewsets.InvitationViewSet, basename="form_invitations")
+form_related_router.register(
+    "notifications", viewsets.NotificationViewSet, basename="form_notifications"
+)
 form_related_router.register("exports", viewsets.ExportViewSet, basename="form_exports")
 
 urlpatterns = [
@@ -30,6 +33,11 @@ urlpatterns = [
                 *router.urls,
                 *oidc_urls,
                 path("forms/<uuid:form_id>/", include(form_related_router.urls)),
+                path(
+                    "notifications/unsubscribe/",
+                    viewsets.UnsubscribeView.as_view(),
+                    name="notifications_unsubscribe",
+                ),
             ]
         ),
     ),

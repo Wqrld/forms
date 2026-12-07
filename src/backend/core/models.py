@@ -537,6 +537,7 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
             duplicated_from=self,
         )
         FormAccess.objects.create(form=copy, user=user, role=RoleChoices.OWNER)
+        NotificationSubscription.objects.create(form=copy, user=user, mode="each")
         Question.objects.bulk_create(
             Question(
                 form=copy,
@@ -1023,3 +1024,105 @@ class Invitation(BaseModel):
             "partial_update": is_owner_or_admin,
             "retrieve": is_owner_or_admin,
         }
+
+
+class NotificationModeChoices(models.TextChoices):
+    """How a collaborator is told about new responses."""
+
+    OFF = "off", _("Off")
+    EACH = "each", _("Each response")
+    DAILY_DIGEST = "daily_digest", _("Daily digest")
+
+
+class NotificationSubscription(BaseModel):
+    """Whether (and how) a user is emailed when a form gets a response."""
+
+    form = models.ForeignKey(
+        Form, on_delete=models.CASCADE, related_name="notification_subscriptions"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="notification_subscriptions"
+    )
+    mode = models.CharField(
+        max_length=20, choices=NotificationModeChoices.choices, default=NotificationModeChoices.OFF
+    )
+    include_answers = models.BooleanField(
+        _("include answers"),
+        default=True,
+        help_text=_("Include the answers in the email body."),
+    )
+
+    class Meta:
+        db_table = "forms_notification_subscription"
+        verbose_name = _("notification subscription")
+        verbose_name_plural = _("notification subscriptions")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["form", "user"],
+                name="unique_notification_subscription",
+                violation_error_message=_("This user already has a subscription to this form."),
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user!s} / {self.form!s}: {self.mode:s}"
+
+
+class EmailDeliveryKindChoices(models.TextChoices):
+    """The kinds of mail whose delivery is tracked."""
+
+    RESPONSE_NOTIFICATION = "response_notification", _("Response notification")
+    RESPONSE_SUMMARY = "response_summary", _("Responses summary")
+
+
+class EmailDeliveryStatusChoices(models.TextChoices):
+    """Where a tracked mail stands."""
+
+    PENDING = "pending", _("Pending")
+    SENT = "sent", _("Sent")
+    FAILED = "failed", _("Failed")
+
+
+class EmailDelivery(BaseModel):
+    """Audit and idempotency of an outgoing mail: a Celery retry never sends it twice."""
+
+    kind = models.CharField(max_length=40, choices=EmailDeliveryKindChoices.choices)
+    form = models.ForeignKey(Form, on_delete=models.CASCADE, related_name="email_deliveries")
+    # Null for the mails that are not about one response (summaries).
+    response = models.ForeignKey(
+        Response, on_delete=models.CASCADE, null=True, blank=True, related_name="email_deliveries"
+    )
+    recipient = models.CharField(max_length=255)
+    status = models.CharField(
+        max_length=20,
+        choices=EmailDeliveryStatusChoices.choices,
+        default=EmailDeliveryStatusChoices.PENDING,
+    )
+    error = models.TextField(blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "forms_email_delivery"
+        verbose_name = _("email delivery")
+        verbose_name_plural = _("email deliveries")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "response", "recipient"], name="unique_email_delivery"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.kind:s} to {self.recipient:s}: {self.status:s}"
+
+    def mark_sent(self):
+        """Record that the mail left."""
+        self.status = EmailDeliveryStatusChoices.SENT
+        self.error = ""
+        self.sent_at = timezone.now()
+        self.save(update_fields=["status", "error", "sent_at", "updated_at"])
+
+    def mark_failed(self, error):
+        """Record the last error of an attempt."""
+        self.status = EmailDeliveryStatusChoices.FAILED
+        self.error = str(error)[:1000]
+        self.save(update_fields=["status", "error", "updated_at"])

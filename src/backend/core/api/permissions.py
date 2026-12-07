@@ -91,6 +91,17 @@ class ResponsePermission(permissions.BasePermission):
         return view.form.get_abilities(request.user).get(ability, False)
 
 
+class NotificationPermission(IsAuthenticated):
+    """Permission class of the notification subscription of the user to a form."""
+
+    def has_permission(self, request, view):
+        """Subscribing needs the ability of the parent form."""
+        if not super().has_permission(request, view):
+            return False
+        check_form_visible(view.form, request.user)
+        return view.form.get_abilities(request.user)["notifications_subscribe"]
+
+
 class FormAccessPermission(IsAuthenticated):
     """Permission class of the accesses and invitations nested under a form."""
 

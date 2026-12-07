@@ -4,14 +4,16 @@ import logging
 import smtplib
 
 from django.conf import settings
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
-from django.utils.translation import gettext, override
+from django.core.cache import cache
+from django.core.mail import EmailMultiAlternatives, send_mail
+from django.template import Context
+from django.template.loader import get_template, render_to_string
+from django.utils.translation import gettext, ngettext, override
 
 from celery import shared_task
 from lasuite.drf.models.choices import RoleChoices
 
-from core import models
+from core import models, notifications
 
 logger = logging.getLogger(__name__)
 
@@ -63,3 +65,216 @@ def send_invitation_email(form_id, email, role, sender_id, language=None):
             html_message=render_to_string("mail/html/template.html", context),
             fail_silently=False,
         )
+
+
+def _send_templated_mail(template, subject, to, context, headers=None):
+    """Send a mail made of the built `mail/{html,text}/<template>` pair."""
+    # The text version is not HTML: its values must not be HTML-escaped.
+    text = get_template(f"mail/text/{template}.txt").template.render(
+        Context(context, autoescape=False)
+    )
+    message = EmailMultiAlternatives(
+        subject,
+        text,
+        settings.EMAIL_FROM,
+        [to],
+        headers=headers,
+    )
+    message.attach_alternative(render_to_string(f"mail/html/{template}.html", context), "text/html")
+    message.send(fail_silently=False)
+
+
+def _base_context(form):
+    """The context shared by the notification mails of a form."""
+    domain = settings.EMAIL_URL_APP or ""
+    return {
+        "form_title": form.title,
+        "brandname": settings.EMAIL_BRAND_NAME,
+        "domain": domain,
+        "logo_img": settings.EMAIL_LOGO_IMG,
+        "link": f"{domain}/forms/{form.id}/responses",
+    }
+
+
+def _unsubscribe_context(subscription):
+    """The unsubscribe link of the mail (a page of the app), and the one-click mail headers."""
+    domain = settings.EMAIL_URL_APP or ""
+    token = notifications.make_unsubscribe_token(subscription)
+    api_url = f"{domain}/api/{settings.API_VERSION}/notifications/unsubscribe/?t={token}"
+    return (
+        {"unsubscribe_link": f"{domain}/notifications/unsubscribe?t={token}"},
+        {
+            "List-Unsubscribe": f"<{api_url}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+    )
+
+
+def _subscribers(form):
+    """The subscriptions of the active users who still may see the responses of the form."""
+    subscriptions = models.NotificationSubscription.objects.filter(
+        form=form, mode=models.NotificationModeChoices.EACH, user__is_active=True
+    ).select_related("user")
+    return [sub for sub in subscriptions if form.get_abilities(sub.user)["responses_list"]]
+
+
+def _deliver(delivery, *mail_args):
+    """
+    Send the mail of a delivery once: nothing if it was already sent, else record the outcome.
+    Return the error, if any, so that the caller goes on with the other recipients.
+    """
+    if delivery.status == models.EmailDeliveryStatusChoices.SENT:
+        return None
+    try:
+        _send_templated_mail(*mail_args)
+    except (smtplib.SMTPException, ConnectionError) as err:
+        delivery.mark_failed(err)
+        return err
+    delivery.mark_sent()
+    return None
+
+
+def _raise_first(errors):
+    """Make Celery retry the task (sent mails are skipped on the retry)."""
+    if errors:
+        raise errors[0]
+
+
+@shared_task(ignore_result=True)
+def notify_new_response(response_id):
+    """
+    Tell the subscribed collaborators about a new response: one mail per response, unless the
+    form receives more than `NOTIFY_BURST_THRESHOLD` responses per window; the next ones are then
+    counted and told in one summary mail per window.
+    """
+    window = settings.NOTIFY_BURST_WINDOW
+    response = models.Response.objects.filter(pk=response_id).only("form_id").first()
+    if response is None:  # deleted since the task was queued
+        return
+
+    counter_key = f"notify_burst:{response.form_id}"
+    cache.add(counter_key, 0, window)
+    if cache.incr(counter_key) <= settings.NOTIFY_BURST_THRESHOLD:
+        send_response_notifications.delay(str(response_id))
+        return
+
+    suppressed_key = f"notify_suppressed:{response.form_id}"
+    cache.add(suppressed_key, 0, window * 2)
+    cache.incr(suppressed_key)
+    if cache.add(f"notify_summary_lock:{response.form_id}", 1, window):
+        send_response_summary.apply_async((str(response.form_id),), countdown=window)
+
+
+@shared_task(
+    autoretry_for=(smtplib.SMTPException, ConnectionError),
+    max_retries=5,
+    retry_backoff=True,
+    ignore_result=True,
+)
+def send_response_notifications(response_id):
+    """Mail the new response to each subscriber, in their language, at most once each."""
+    if not settings.EMAIL_HOST:
+        logger.debug("EMAIL_HOST host is not set, skipping email sending")
+        return
+
+    response = (
+        models.Response.objects.select_related("form", "form_version")
+        .filter(pk=response_id, form__hard_deleted_at__isnull=True)
+        .first()
+    )
+    if response is None:
+        return
+    form = response.form
+
+    errors = []
+    for subscription in _subscribers(form):
+        user = subscription.user
+        delivery, _ = models.EmailDelivery.objects.get_or_create(
+            kind=models.EmailDeliveryKindChoices.RESPONSE_NOTIFICATION,
+            response=response,
+            recipient=user.email,
+            defaults={"form": form},
+        )
+        if delivery.status == models.EmailDeliveryStatusChoices.SENT:
+            continue
+
+        unsubscribe_context, headers = _unsubscribe_context(subscription)
+        with override(user.language or settings.LANGUAGE_CODE):
+            context = {**_base_context(form), **unsubscribe_context, "number": response.number}
+            context["title"] = gettext("New response to “%(form)s”") % {"form": form.title}
+            context["intro"] = gettext("%(form)s received a new response.") % {"form": form.title}
+            context["button_label"] = gettext("View response")
+            sender = response.respondent_email or gettext("Anonymous")
+            context["meta"] = f"{notifications.format_date(response.submitted_at)} · {sender}"
+            if subscription.include_answers:
+                context["answers"], context["hidden_count"] = notifications.build_answer_rows(
+                    response
+                )
+            subject = gettext("New response to “%(form)s” (#%(number)d)") % {
+                "form": form.title,
+                "number": response.number,
+            }
+            error = _deliver(
+                delivery, "response_notification", subject, user.email, context, headers
+            )
+        if error:
+            errors.append(error)
+    _raise_first(errors)
+
+
+@shared_task(
+    autoretry_for=(smtplib.SMTPException, ConnectionError),
+    max_retries=5,
+    retry_backoff=True,
+    ignore_result=True,
+)
+def send_response_summary(form_id):
+    """End of a burst window: one mail telling how many responses came in, without answers."""
+    lock_key = f"notify_summary_lock:{form_id}"
+    suppressed_key = f"notify_suppressed:{form_id}"
+    if not settings.EMAIL_HOST:
+        logger.debug("EMAIL_HOST host is not set, skipping email sending")
+        cache.delete_many([lock_key, suppressed_key, f"notify_burst:{form_id}"])
+        return
+
+    form = models.Form.objects.filter(pk=form_id, hard_deleted_at__isnull=True).first()
+    count = cache.get(suppressed_key) or 0
+    # Released first: responses coming in from now on open the next window.
+    cache.delete_many([lock_key, suppressed_key])
+    if form is None or not count:
+        return
+
+    errors = []
+    for subscription in _subscribers(form):
+        user = subscription.user
+        delivery = models.EmailDelivery.objects.create(
+            kind=models.EmailDeliveryKindChoices.RESPONSE_SUMMARY,
+            form=form,
+            recipient=user.email,
+        )
+        unsubscribe_context, headers = _unsubscribe_context(subscription)
+        with override(user.language or settings.LANGUAGE_CODE):
+            subject = ngettext(
+                "%(count)d new response to “%(form)s”",
+                "%(count)d new responses to “%(form)s”",
+                count,
+            ) % {"count": count, "form": form.title}
+            context = {
+                **_base_context(form),
+                **unsubscribe_context,
+                "title": subject,
+                "intro": ngettext(
+                    "%(form)s received %(count)d new response.",
+                    "%(form)s received %(count)d new responses.",
+                    count,
+                )
+                % {"form": form.title, "count": count},
+                "button_label": gettext("View responses"),
+            }
+            error = _deliver(delivery, "response_summary", subject, user.email, context, headers)
+        if error:
+            errors.append(error)
+    # Retrying would resend to the recipients already told: only failures are worth a retry
+    # and their summary row stays `failed`.
+    if errors:
+        logger.warning("Summary mail of the form %s failed: %s", form_id, errors[0])

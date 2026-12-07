@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) email collaborators about new responses, with burst summaries and one-click unsubscribe
 - 🎉(project) bootstrap forms proposal: design, plan and prototype
 - 🔧(project) add Makefile, compose stack, Keycloak realm and dev tooling
 - ✨(backend) bootstrap django project with users, OIDC login and config API

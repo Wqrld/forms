@@ -139,3 +139,26 @@ class FormFavoriteFactory(factory.django.DjangoModelFactory):
 
     form = factory.SubFactory(FormFactory)
     user = factory.SubFactory(UserFactory)
+
+
+class NotificationSubscriptionFactory(factory.django.DjangoModelFactory):
+    """A factory to create notification subscriptions (one email per response by default)."""
+
+    class Meta:
+        model = models.NotificationSubscription
+
+    form = factory.SubFactory(FormFactory)
+    user = factory.SubFactory(UserFactory)
+    mode = "each"
+
+
+class EmailDeliveryFactory(factory.django.DjangoModelFactory):
+    """A factory to create tracked email deliveries."""
+
+    class Meta:
+        model = models.EmailDelivery
+
+    kind = "response_notification"
+    form = factory.SubFactory(FormFactory)
+    response = factory.SubFactory(ResponseFactory, form=factory.SelfAttribute("..form"))
+    recipient = factory.Faker("email")
