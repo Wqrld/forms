@@ -191,6 +191,47 @@ class FormSerializer(FormListSerializer):
         return instance
 
 
+class FormLinkSerializer(serializers.ModelSerializer):
+    """
+    Serialize the edit link configuration (who the collaborator link lets in, and as what).
+    This is not who can respond to the form (`response_reach`).
+    """
+
+    link_reach = serializers.ChoiceField(choices=models.LinkReachChoices.choices, required=True)
+    link_role = serializers.ChoiceField(
+        choices=models.LinkRoleChoices.choices, required=False, allow_null=True
+    )
+
+    class Meta:
+        model = models.Form
+        fields = ["link_reach", "link_role"]
+
+    def validate(self, attrs):
+        """Check that the reach and role are a combination offered by `link_select_options`."""
+        link_reach = attrs["link_reach"]
+        link_role = attrs.get("link_role")
+        options = models.LinkReachChoices.get_select_options(
+            models.LinkReachChoices.RESTRICTED, None
+        )
+        if link_reach not in options:
+            raise serializers.ValidationError(
+                {"link_reach": _("Link reach '%(reach)s' is not allowed.") % {"reach": link_reach}}
+            )
+        allowed_roles = options[link_reach]
+        if not allowed_roles:
+            # Restricted: no link role (the stored one is kept, and ignored).
+            if link_role is not None:
+                raise serializers.ValidationError(
+                    {"link_role": _("The link role must be empty when the link is restricted.")}
+                )
+            attrs.pop("link_role", None)
+        elif link_role not in allowed_roles:
+            raise serializers.ValidationError(
+                {"link_role": _("Link role '%(role)s' is not allowed.") % {"role": link_role}}
+            )
+        return attrs
+
+
 class ResponseSerializer(serializers.ModelSerializer):
     """Serialize a response as a row of the responses table."""
 

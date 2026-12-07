@@ -266,6 +266,17 @@ class FormViewSet(
         form.save(update_fields=["slug", "updated_at"])
         return drf.response.Response(self.get_serializer(form).data)
 
+    @drf.decorators.action(detail=True, methods=["put"], url_path="link-configuration")
+    def link_configuration(self, request, *args, **kwargs):
+        """Update who the edit link lets in, and with which role (not who can respond)."""
+        form = self.get_object()
+        serializer = serializers.FormLinkSerializer(form, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        form.link_reach = serializer.validated_data["link_reach"]
+        form.link_role = serializer.validated_data.get("link_role", form.link_role)
+        form.save(update_fields=["link_reach", "link_role", "updated_at"])
+        return drf.response.Response(serializer.data)
+
     @drf.decorators.action(detail=True, methods=["post", "delete"])
     def favorite(self, request, *args, **kwargs):
         """Mark (POST) or unmark (DELETE) the form as a favorite of the current user."""

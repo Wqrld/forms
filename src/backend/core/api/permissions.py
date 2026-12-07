@@ -8,7 +8,10 @@ from rest_framework import permissions
 from core.models import get_trashbin_cutoff
 
 # Actions that are authorised by the ability of another action.
-ACTION_TO_ABILITY = {"discard_changes": "update", "regenerate_slug": "accesses_manage"}
+ACTION_TO_ABILITY = {
+    "discard_changes": "update",
+    "regenerate_slug": "accesses_manage",
+}
 
 
 class IsAuthenticated(permissions.BasePermission):

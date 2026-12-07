@@ -20,7 +20,7 @@ frontend never re-implements permission logic.
 | `POST /forms/{id}/publish/` | snapshot draft → new `FormVersion`; sets status published | `publish` |
 | `POST /forms/{id}/discard-changes/` | reset draft to `current_version` | `update` |
 | `POST /forms/{id}/regenerate-slug/` | invalidate the respond link | `accesses_manage` |
-| `PUT /forms/{id}/link-configuration/` | edit-side link reach/role (Drive semantics) | `link_configuration` |
+| `PUT /forms/{id}/link-configuration/` | edit-side link reach/role: body `{link_reach, link_role}`, validated against `link_select_options` (`restricted` takes no role); 400 otherwise; never touches `response_reach` | `link_configuration` |
 | `POST\|DELETE /forms/{id}/favorite/` | | `favorite` |
 | `GET /forms/search/?q=` | title search (unaccent icontains) | auth |
 
