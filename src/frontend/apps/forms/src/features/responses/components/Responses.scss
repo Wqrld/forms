@@ -2,9 +2,22 @@
 
 .forms__responses {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 16px;
-  padding: 16px;
+  padding: 24px 16px 96px;
+  background: t.$surface2;
+
+  // Centered column, as the prototype's `.canvas > .col`: narrower for the summary.
+  > * {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  &--table > * {
+    max-width: 1280px;
+  }
 
   &__toolbar {
     display: flex;
@@ -282,7 +295,7 @@
 }
 
 .forms__summary-subtitle {
-  margin: 0 0 8px;
+  margin: 16px 0 8px;
   color: t.$fg2;
   font-size: 14px;
 }

@@ -39,6 +39,7 @@ and this project adheres to
 - 🔒️(backend) throttle the regenerate-slug endpoint
 - ✨(frontend) add link settings to the share modal
 - ✨(frontend) add delete all responses and see all text answers
+- 🎨(frontend) center the responses column and stick the form top bar
 
 ### Fixed
 

@@ -143,7 +143,11 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
   }
 
   return (
-    <div className="forms__responses">
+    <div
+      className={clsx("forms__responses", {
+        "forms__responses--table": view === "table",
+      })}
+    >
       <div className="forms__responses__toolbar">
         <div className="forms__responses__heading">
           <h2 className="forms__responses__count">
