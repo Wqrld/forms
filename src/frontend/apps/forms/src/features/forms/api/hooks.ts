@@ -196,6 +196,20 @@ export const useMutationDiscardChanges = () => {
   });
 };
 
+/** Reset the respond link: the previous slug stops working. Only the slug is merged in the cache. */
+export const useMutationRegenerateSlug = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.regenerateFormSlug(id),
+    onSuccess: (form) => {
+      queryClient.setQueryData<Form>(formKeys.detail(form.id), (old) =>
+        old ? { ...old, slug: form.slug } : old,
+      );
+      invalidateLists(queryClient);
+    },
+  });
+};
+
 export const useMutationToggleAccepting = () => {
   const queryClient = useQueryClient();
   return useMutation({

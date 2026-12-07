@@ -31,6 +31,9 @@ and this project adheres to
 - ✨(frontend) add send modal with respond link and embed code
 - ✨(backend) add realistic forms and responses to the demo command
 - ✨(frontend) add charts to the responses summary
+- ✨(backend) add regenerate-slug endpoint
+- ✨(frontend) add reset link and respond page embed mode
+- 🔒️(nginx) allow framing of the respond page only
 
 ### Fixed
 

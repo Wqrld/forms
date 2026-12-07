@@ -8,6 +8,18 @@
   background: t.$bg;
   color: t.$fg;
 
+  // Inside an iframe of a host page: transparent, no minimum height, tighter spacing.
+  &--embed {
+    min-height: 0;
+    background: transparent;
+
+    .forms__respond-col {
+      padding-top: 16px;
+      padding-bottom: 16px;
+      gap: 20px;
+    }
+  }
+
   &-col {
     flex: 1;
     width: 100%;
@@ -270,4 +282,8 @@
     color: t.$fg3;
     border-top: 1px solid t.$border;
   }
+}
+
+body.forms__embed {
+  background: transparent;
 }

@@ -393,6 +393,12 @@
           "authenticated": "Only signed-in users can respond.",
           "restricted": "Only people with access can respond."
         },
+        "reset": {
+          "button": "Reset link",
+          "title": "Reset the respond link?",
+          "description": "The current link and any embed code using it will stop working. Share the new link with your respondents.",
+          "success": "The respond link has been reset."
+        },
         "share_hint": "This link is for respondents. To give colleagues access to the form and its responses, use Share.",
         "embed": {
           "title": "Embed in a website",
@@ -798,6 +804,12 @@
           "public": "Toute personne ayant le lien peut répondre.",
           "authenticated": "Seuls les utilisateurs connectés peuvent répondre.",
           "restricted": "Seules les personnes ayant accès peuvent répondre."
+        },
+        "reset": {
+          "button": "Réinitialiser le lien",
+          "title": "Réinitialiser le lien de réponse ?",
+          "description": "Le lien actuel et les codes d'intégration qui l'utilisent cesseront de fonctionner. Partagez le nouveau lien avec vos répondants.",
+          "success": "Le lien de réponse a été réinitialisé."
         },
         "share_hint": "Ce lien s'adresse aux répondants. Pour donner accès au formulaire et à ses réponses à des collègues, utilisez Partager.",
         "embed": {

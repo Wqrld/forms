@@ -3,13 +3,14 @@ import {
   Input,
   Modal,
   ModalSize,
+  useModals,
   useToastProvider,
   VariantType,
 } from "@gouvfr-lasuite/ui-components";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useForm } from "@/features/forms/api/hooks";
+import { useForm, useMutationRegenerateSlug } from "@/features/forms/api/hooks";
 import {
   buildEmbedSnippet,
   clampDimension,
@@ -41,6 +42,8 @@ export const FormSendModal = ({
 }: FormSendModalProps) => {
   const { t } = useTranslation();
   const { toast } = useToastProvider();
+  const modals = useModals();
+  const regenerate = useMutationRegenerateSlug();
   const { data: form } = useForm(isOpen ? formId : undefined);
   const [width, setWidth] = useState(String(EMBED_DEFAULT_WIDTH));
   const [height, setHeight] = useState(String(EMBED_DEFAULT_HEIGHT));
@@ -62,6 +65,19 @@ export const FormSendModal = ({
   const copy = async (value: string, message: string) => {
     await navigator.clipboard.writeText(value);
     toast(message, VariantType.SUCCESS);
+  };
+
+  const resetLink = async () => {
+    const decision = await modals.confirmationModal({
+      title: t("send.reset.title"),
+      children: t("send.reset.description"),
+    });
+    if (decision !== "yes") {
+      return;
+    }
+    regenerate.mutate(formId, {
+      onSuccess: () => toast(t("send.reset.success"), VariantType.SUCCESS),
+    });
   };
 
   return (
@@ -105,6 +121,20 @@ export const FormSendModal = ({
               )}
             </p>
             <p className="forms__send__hint">{t("send.share_hint")}</p>
+            {form.abilities.accesses_manage && (
+              <div>
+                <Button
+                  variant="secondary"
+                  color="neutral"
+                  size="small"
+                  icon={<Icon name="refresh" />}
+                  disabled={regenerate.isPending}
+                  onClick={resetLink}
+                >
+                  {t("send.reset.button")}
+                </Button>
+              </div>
+            )}
           </div>
           <div className="forms__send__section">
             <h3 className="forms__send__title">{t("send.embed.title")}</h3>

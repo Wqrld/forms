@@ -85,6 +85,13 @@ export const publishForm = async (id: string): Promise<Form> => {
   return response.json();
 };
 
+export const regenerateFormSlug = async (id: string): Promise<Form> => {
+  const response = await fetchAPI(`forms/${id}/regenerate-slug/`, {
+    method: "POST",
+  });
+  return response.json();
+};
+
 export const discardFormChanges = async (id: string): Promise<Form> => {
   const response = await fetchAPI(`forms/${id}/discard-changes/`, {
     method: "POST",
