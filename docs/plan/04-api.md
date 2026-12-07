@@ -143,7 +143,7 @@ are isolated from authoring endpoints. Identified by `slug`, never by UUID.
 
 Respondent query parameters (P2): `?p.<question_key>=value` (pre-fill; validated like answers,
 silently dropped if invalid) and `?h.<hidden_key>=value` (hidden fields; the respond page forwards
-them in the submit payload as `hidden`). The editor's "Get pre-filled link" builds the URL
+them in the submit payload as `hidden: {key: value}`; hidden values are returned as `hidden_values` in the responses list/detail and exported as one column per key, after the question columns). The editor's "Get pre-filled link" builds the URL
 client-side from the author's sample answers.
 
 `GET /public/forms/{slug}/` additionally returns, when relevant: `quota_status`

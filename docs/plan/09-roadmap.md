@@ -43,6 +43,23 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
    *Deferred to a later version by the user (2026-12-04).*
+4b. **Security review** (done read-only 2026-12-07; no critical issue, no authz bypass). Fixes to
+   make, in one backend chunk after hidden fields (then review hidden fields too):
+   - [ ] `REST_FRAMEWORK["NUM_PROXIES"]` from `DJANGO_NUM_PROXIES` — today `X-Forwarded-For` spoofing
+         gives a fresh per-IP submit bucket each request (Helm already sets the env var).
+   - [ ] Enforce `FORMS_ALLOW_PUBLIC_RESPONSES` on `response_reach`; `FORMS_MAX_RESPONSES_PER_FORM`
+         cap in `_create_response` (under the lock); `Form.is_blocked` (doc 08).
+   - [ ] Size limits: `DATA_UPLOAD_MAX_MEMORY_SIZE`≈1 MB enforced for JSON bodies, cap answer keys,
+         `max_length` on settings strings and question title/description; guard JSON depth in `has_nul`.
+   - [ ] Choice `parse_answer`: type-check before set lookups (unauthenticated 500 today).
+   - [ ] Sentry `before_send` scrubbing request bodies / answers.
+   - [ ] `limit_one_response`: re-check inside the submit lock; anonymous fingerprint cookie or
+         document "signed-in only".
+   - [ ] Closed restricted form: don't return the schema to non-invited users.
+   - [ ] Per-form submit throttle: only count valid slugs, after the per-IP throttle.
+   - [ ] Mail subjects: collapse whitespace (newline in title → `BadHeaderError` aborts the task).
+   - [ ] Confirm `returnTo` validation on `authenticate/`; `X-Robots-Tag: noindex` on `/f/`;
+         invitation throttle; consider HSTS > 60 s in Production.
 5. **Dutch translations are partial:** `nl` has no `form`, `editor`, `respond`, `send` sections
    (falls back to English); fill them in one pass.
 5b. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`

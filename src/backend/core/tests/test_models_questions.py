@@ -99,6 +99,7 @@ def test_models_questions_to_schema():
 
     assert question.to_schema() == {
         "id": str(question.id),
+        "key": "coming",
         "type": "single_choice",
         "title": "Coming?",
         "description": "",

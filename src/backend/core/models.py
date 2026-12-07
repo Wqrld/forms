@@ -7,7 +7,7 @@ Declare and configure the models for the forms core application
 import secrets
 import uuid
 from datetime import timedelta
-from typing import ClassVar, Literal
+from typing import Annotated, ClassVar, Literal
 
 from django.conf import settings
 from django.contrib.auth import models as auth_models
@@ -29,8 +29,10 @@ from lasuite.drf.models.choices import (
     RoleChoices,
 )
 from pydantic import BaseModel as PydanticBaseModel
+from pydantic import Field, StringConstraints, field_validator
 from timezone_field import TimeZoneField
 
+from core.keys import KEY_MAX_LENGTH, KEY_PATTERN, generate_key
 from core.questions import QUESTION_TYPES, get_question_type, question_type_choices
 
 # Version of the question type schemas, stored on each FormVersion (see doc 03).
@@ -282,6 +284,10 @@ class FormStatusChoices(models.TextChoices):
     CLOSED = "closed", _("Closed")
 
 
+MAX_HIDDEN_FIELDS = 20
+MAX_HIDDEN_VALUE_LENGTH = 500
+
+
 class FormSettings(PydanticBaseModel):
     """Per-form settings (P1 subset, see doc 03). Stored as JSON on `Form.settings`."""
 
@@ -293,6 +299,20 @@ class FormSettings(PydanticBaseModel):
     allow_submit_another: bool = True
     closed_message: str = ""
     privacy_notice: str = ""
+    # Keys captured from the URL (`?h.<key>=…`) and stored with each response.
+    hidden_fields: list[
+        Annotated[str, StringConstraints(pattern=KEY_PATTERN, max_length=KEY_MAX_LENGTH)]
+    ] = Field(default_factory=list)
+
+    @field_validator("hidden_fields")
+    @classmethod
+    def check_hidden_fields(cls, keys):
+        """At most 20 distinct keys."""
+        if len(keys) > MAX_HIDDEN_FIELDS:
+            raise ValueError(f"At most {MAX_HIDDEN_FIELDS} hidden fields.")
+        if len(set(keys)) != len(keys):
+            raise ValueError("Hidden fields must be unique.")
+        return keys
 
     # The subset frozen in a FormVersion: what the respondent page and submit need.
     RESPONDENT_FIELDS: ClassVar[frozenset[str]] = frozenset(
@@ -303,6 +323,7 @@ class FormSettings(PydanticBaseModel):
             "confirmation_message",
             "allow_submit_another",
             "privacy_notice",
+            "hidden_fields",
         }
     )
 
@@ -541,6 +562,7 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
         Question.objects.bulk_create(
             Question(
                 form=copy,
+                key=question.key,
                 position=question.position,
                 type=question.type,
                 title=question.title,
@@ -629,6 +651,7 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
         Question.objects.bulk_create(
             Question(
                 id=item["id"],
+                key=item.get("key"),
                 form=self,
                 position=position,
                 type=item["type"],
@@ -640,6 +663,10 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
             )
             for position, item in enumerate(schema["questions"])
         )
+        # Versions published before keys existed: give their questions one.
+        for question in self.questions.filter(key__isnull=True):
+            if get_question_type(question.type).answerable:
+                Question.objects.filter(pk=question.pk).update(key=question.generate_key())
 
     def discard_changes(self):
         """Throw the draft away and go back to the last published version."""
@@ -661,11 +688,21 @@ class Question(BaseModel):
     required = models.BooleanField(_("required"), default=False)
     config = models.JSONField(_("config"), default=dict, blank=True)
     validation = models.JSONField(_("validation"), null=True, blank=True)
+    # Stable human-readable name, unique in the form: `?p.<key>=…` pre-fills the question.
+    key = models.CharField(_("key"), max_length=KEY_MAX_LENGTH, null=True, blank=True)
 
     class Meta:
         db_table = "forms_question"
         ordering = ("position", "created_at")
         indexes = [models.Index(fields=["form", "position"], name="question_form_position_idx")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["form", "key"],
+                condition=models.Q(key__isnull=False),
+                name="unique_question_key",
+                violation_error_message=_("This key is already used in this form."),
+            ),
+        ]
         verbose_name = _("question")
         verbose_name_plural = _("questions")
 
@@ -673,9 +710,20 @@ class Question(BaseModel):
         return self.title or self.type
 
     def save(self, *args, **kwargs):
-        """Flag the form draft as changed."""
+        """Give the question a key if it needs one, and flag the form draft as changed."""
+        if not self.key and self.type in QUESTION_TYPES and get_question_type(self.type).answerable:
+            self.key = self.generate_key()
+            if (update_fields := kwargs.get("update_fields")) is not None:
+                kwargs["update_fields"] = {*update_fields, "key"}
         super().save(*args, **kwargs)
         self.form.mark_draft_changed()
+
+    def generate_key(self):
+        """A key from the title, free in the form."""
+        taken = Question.objects.filter(form_id=self.form_id, key__isnull=False)
+        if self.pk:
+            taken = taken.exclude(pk=self.pk)
+        return generate_key(self.title, set(taken.values_list("key", flat=True)))
 
     def delete(self, *args, **kwargs):
         """Flag the form draft as changed."""
@@ -705,6 +753,7 @@ class Question(BaseModel):
         """Serialise the question as stored in a FormVersion."""
         return {
             "id": str(self.id),
+            "key": self.key,
             "type": self.type,
             "title": self.title,
             "description": self.description,
@@ -764,6 +813,8 @@ class Response(BaseModel):
     email_verified = models.BooleanField(default=False)
     # {question id: value}, value shapes are defined by the question type registry.
     answers = models.JSONField(_("answers"), default=dict, blank=True)
+    # {hidden field key: text}, from `?h.<key>=…`, only keys of `FormSettings.hidden_fields`.
+    hidden_values = models.JSONField(_("hidden values"), default=dict, blank=True)
     submitted_at = models.DateTimeField(default=timezone.now)
     number = models.PositiveIntegerField(_("number"), help_text=_("Sequence number in the form."))
     # Hash of a cookie id: best-effort "one response" for anonymous respondents. Never an IP.

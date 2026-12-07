@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) add question keys and hidden fields for pre-filled links
 - ✨(frontend) add a preview of the draft to the editor
 - ✨(frontend) add a qr code tab to the send modal
 - ✨(backend) send respondents a copy of their answers, verified emails only by default

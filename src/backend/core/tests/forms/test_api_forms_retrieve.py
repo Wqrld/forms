@@ -59,6 +59,7 @@ def test_api_forms_retrieve_content():
         "required": False,
         "config": first.config,
         "validation": None,
+        "key": "first",
     }
 
 

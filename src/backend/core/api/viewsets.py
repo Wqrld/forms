@@ -841,13 +841,33 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
                     }
                 ) from err
             email = self._get_email(settings_, data)
+            hidden = self._get_hidden_values(settings_, data)
             copy_setting = settings_["send_respondent_copy"]
             send_copy = copy_setting == "always" or (copy_setting == "opt_in" and data["send_copy"])
-            self._create_response(form, version, answers, email, send_copy)
+            self._create_response(form, version, answers, email, send_copy, hidden)
         return drf.response.Response(
             {"confirmation_message": settings_["confirmation_message"]},
             status=drf.status.HTTP_201_CREATED,
         )
+
+    def _get_hidden_values(self, settings_, data):
+        """
+        The values of the hidden fields that the published version declares; the other keys
+        are dropped and the blank values ignored. A value over 500 characters is rejected
+        (`hidden_value_too_long`) rather than truncated, as a cut value is a wrong one.
+        """
+        declared = settings_.get("hidden_fields", [])
+        hidden = {
+            key: value for key, value in data.get("hidden", {}).items() if key in declared and value
+        }
+        too_long = {
+            key: [ErrorDetail(_("This value is too long."), code="hidden_value_too_long")]
+            for key, value in hidden.items()
+            if len(value) > models.MAX_HIDDEN_VALUE_LENGTH
+        }
+        if too_long:
+            raise drf.exceptions.ValidationError({"hidden": too_long})
+        return hidden
 
     def _get_email(self, settings_, data):
         """The email stored with the response: the verified one of the user, or the typed one."""
@@ -862,7 +882,9 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         return None
 
     @transaction.atomic
-    def _create_response(self, form, version, answers, email, send_copy=False):
+    def _create_response(  # noqa: PLR0913
+        self, form, version, answers, email, send_copy=False, hidden=None
+    ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
         """Store the response with the next number of the form, and update its counters."""
         models.Form.objects.select_for_update().get(pk=form.pk)
         last = form.responses.aggregate(last=Max("number"))["last"] or 0
@@ -874,6 +896,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             respondent_email=email,
             email_verified=version.schema["settings"]["collect_email"] == "verified",
             answers=answers,
+            hidden_values=hidden or {},
             number=last + 1,
         )
         models.Form.objects.filter(pk=form.pk).update(

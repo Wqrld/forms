@@ -46,7 +46,8 @@ def test_api_public_forms_submit_invalid_does_not_notify(
         ("always", False, True),
     ],
 )
-def test_api_public_forms_submit_queues_the_receipt(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
+def test_api_public_forms_submit_queues_the_receipt(  # noqa: PLR0913
     client, form, django_capture_on_commit_callbacks, copy_setting, send_copy, expected
 ):
     """The copy is queued when the form always sends it, or asks and the respondent ticked."""

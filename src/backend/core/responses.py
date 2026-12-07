@@ -25,6 +25,14 @@ def get_columns(versions):
     return [{**question, "deleted": id_ not in current_ids} for id_, question in columns.items()]
 
 
+def get_hidden_fields(versions):
+    """Hidden field keys of all the `versions` of a form (latest first), without duplicates."""
+    keys = {}
+    for version in versions:
+        keys.update(dict.fromkeys(version.schema["settings"].get("hidden_fields", [])))
+    return list(keys)
+
+
 def get_title(column):
     """Title of a column, marked if its question was deleted."""
     suffix = f" {_('(deleted)')}" if column["deleted"] else ""
@@ -100,7 +108,14 @@ def iter_table(form):
     versions = list(form.versions.all())
     columns = get_columns(versions)
     questions_by_version = get_questions_by_version(versions)
-    yield ["#", _("Submitted at"), _("Email"), *(get_title(column) for column in columns)]
+    hidden_fields = get_hidden_fields(versions)
+    yield [
+        "#",
+        _("Submitted at"),
+        _("Email"),
+        *(get_title(column) for column in columns),
+        *hidden_fields,
+    ]
     for response in form.responses.order_by("number").iterator():
         questions = questions_by_version[response.form_version_id]
         row = [
@@ -115,4 +130,5 @@ def iter_table(form):
             else:
                 question = questions[column["id"]]
                 row.append(get_question_type(question["type"]).export_value(question, value))
+        row.extend(response.hidden_values.get(key, "") for key in hidden_fields)
         yield row

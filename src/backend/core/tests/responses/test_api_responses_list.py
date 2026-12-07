@@ -41,6 +41,7 @@ def test_api_responses_list_rows(form):
         .replace("+00:00", "Z"),
         "respondent_email": "ann@example.org",
         "answers": {form.name_id: "Ann", form.scale_id: 4},
+        "hidden_values": {},
     }
 
 

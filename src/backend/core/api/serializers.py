@@ -9,6 +9,7 @@ from pydantic import ValidationError as PydanticValidationError
 from rest_framework import serializers
 
 from core import exports, models
+from core.keys import KEY_MAX_LENGTH, KEY_RE
 from core.questions import get_question_type
 
 
@@ -58,6 +59,9 @@ class FormSettingsField(serializers.Field):
 class QuestionSerializer(serializers.ModelSerializer):
     """Serialize the questions of the draft. Config and validation are checked by the model."""
 
+    # Generated from the title if not given; unique in the form.
+    key = serializers.CharField(max_length=KEY_MAX_LENGTH, required=False)
+
     class Meta:
         model = models.Question
         fields = [
@@ -69,8 +73,25 @@ class QuestionSerializer(serializers.ModelSerializer):
             "required",
             "config",
             "validation",
+            "key",
         ]
         read_only_fields = ["id", "position"]
+
+    def validate_key(self, key):
+        """A slug that no other question of the form has."""
+        if not KEY_RE.match(key):
+            raise serializers.ValidationError(
+                _("Use lowercase letters, digits, _ and -."), code="invalid_key"
+            )
+        form = self.context["view"].form
+        others = models.Question.objects.filter(form=form, key=key)
+        if self.instance:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError(
+                _("This key is already used in this form."), code="key_taken"
+            )
+        return key
 
     def update(self, instance, validated_data):
         """On a type change, keep the config options that the new type knows."""
@@ -238,7 +259,7 @@ class ResponseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Response
-        fields = ["id", "number", "submitted_at", "respondent_email", "answers"]
+        fields = ["id", "number", "submitted_at", "respondent_email", "answers", "hidden_values"]
         read_only_fields = fields
 
 
@@ -287,6 +308,10 @@ class ResponseSubmitSerializer(serializers.Serializer):
     version = serializers.IntegerField(min_value=1)
     answers = serializers.DictField()
     respondent_email = serializers.EmailField(required=False)
+    # `?h.<key>=…` values; the ones that the form does not declare are dropped by the view.
+    hidden = serializers.DictField(
+        child=serializers.CharField(allow_blank=True, trim_whitespace=False), required=False
+    )
     # The respondent ticked "send me a copy" (`send_respondent_copy` = `opt_in`).
     send_copy = serializers.BooleanField(required=False, default=False)
     hp_trap = serializers.CharField(required=False, allow_blank=True)
@@ -296,6 +321,12 @@ class ResponseSubmitSerializer(serializers.Serializer):
         if has_nul(answers):
             raise serializers.ValidationError(_("Invalid character."), code="invalid_character")
         return answers
+
+    def validate_hidden(self, hidden):
+        """The database cannot store the NUL character."""
+        if has_nul(hidden):
+            raise serializers.ValidationError(_("Invalid character."), code="invalid_character")
+        return hidden
 
 
 class UserSearchSerializer(serializers.ModelSerializer):

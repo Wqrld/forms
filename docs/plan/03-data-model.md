@@ -66,7 +66,7 @@ Same as Drive: `sub`, `full_name`, `short_name`, `email`, `admin_email` (USERNAM
 ```python
 class FormSettings(BaseModel):
     collect_email: Literal["none", "verified", "input", "input_verified"] = "none"  # input_verified: P2
-    hidden_fields: list[str] = []              # P2: keys captured from ?h.<key>=… (slug-like, max 20)
+    hidden_fields: list[str] = []              # keys captured from ?h.<key>=… (same slug pattern, ≤64 chars, unique, max 20); published with the version
     allow_save_and_resume: bool = False        # P2: server-side drafts, signed-in respondents only
     respondent_teams: list[str] = []           # P2: restrict reach to People teams (with response_reach=restricted)
     calendar_event: dict | None = None         # P2: {title, start, end, location, url} → .ics in confirmation/receipt
@@ -103,7 +103,7 @@ class FormSettings(BaseModel):
 | `config` | JSONB | type-specific, validated by registry pydantic model |
 | `validation` | JSONB null | e.g. `{"kind":"email"}`, `{"kind":"number","min":0,"max":10}`, `{"kind":"length","max":280}`, `{"kind":"regex","pattern":"…","message":"…"}` |
 | `condition` | JSONB null | P2 visibility rule: `{"match":"all\|any","rules":[{"question","op","value"}]}` on earlier questions — see 10-pages-and-conditions |
-| `key` | Slug(64) null | P2: stable human-readable key for pre-filled links (`?p.<key>=…`), exports & external API; auto-generated from title, editable |
+| `key` | Slug(64) null | stable human-readable key for pre-filled links (`?p.<key>=…`), exports & external API. Generated on create from the title (unaccented, lowercase, `_` between words, `_2`, `_3` on collision; fallback `question`), never changed by a title edit, editable (`^[a-z0-9][a-z0-9_-]*$`, unique per form → 400 `key_taken`). Null for block types. Frozen in `FormVersion.schema` |
 | `unique_answers` | Bool | P2: reject a submission whose (normalised) answer already exists for this form |
 | `autofill` | Choice null | P2: `full_name` / `email` / `organization_name` / `organization_id` — prefilled from OIDC claims for signed-in respondents |
 | `autofill_locked` | Bool | P2: respondent can't change the autofilled value (value re-taken server-side at submit) |
@@ -155,7 +155,7 @@ with deleted questions appended and suffixed "(deleted)".
 | `edit_token_hash` | Char null | sha256 of the secret in the edit link (P2) |
 | `number` | PositiveInt | per-form sequence (#1, #2 …) shown in UI & sheet |
 | `client_fingerprint` | Char null | hash(cookie id) for best-effort anonymous one-response; **no raw IP stored** |
-| `hidden_values` | JSONB | P2: `{key: value}` from `?h.<key>=…`, only keys declared in `settings.hidden_fields`, each ≤ 500 chars |
+| `hidden_values` | JSONB | `{key: value}` from `?h.<key>=…`, only keys declared in the **published version's** `hidden_fields` (others silently dropped, blank values ignored), values coerced to text; a value over 500 chars is rejected with 400 `hidden_value_too_long` (attr `hidden.<key>`), not truncated |
 | `waitlisted` | Bool | P2: true when accepted onto a quota waitlist; `waitlist_position` computed by `submitted_at` |
 | `status` | Char(32) | P3: `new` (default) / `in_review` / `done` / `rejected` or custom label |
 | `assignee` | FK User null | P3 |

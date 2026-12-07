@@ -11,7 +11,7 @@ from odf.teletype import extractText
 from openpyxl import load_workbook
 from rest_framework.throttling import SimpleRateThrottle
 
-from core import factories
+from core import factories, models
 from core.tests.utils.actors import (
     ACTORS,
     CAN_LIST_RESPONSES,
@@ -144,3 +144,31 @@ def test_api_responses_export_throttled(form):
         statuses = [export(client, form, "csv").status_code for _ in range(3)]
 
     assert statuses == [200, 200, 429]
+
+
+def test_api_responses_export_hidden_fields_columns(form):
+    """Hidden fields follow the question columns, as the union over the versions."""
+    models.Response.objects.filter(number=1).update(hidden_values={"source": "newsletter"})
+    form.settings.hidden_fields = ["source", "campaign"]
+    form.save()
+    form.mark_draft_changed()
+    form.publish(form.creator)
+    factories.ResponseFactory(
+        form=form,
+        form_version=form.current_version,
+        number=3,
+        answers={form.name_id: "Cy"},
+        hidden_values={"campaign": "spring", "removed": "x"},
+    )
+    form.settings.hidden_fields = ["campaign"]
+    form.save()
+    form.mark_draft_changed()
+    form.publish(form.creator)
+    client = get_client("owner", form)
+
+    header, first, second, third = read_csv(export(client, form, "csv"))
+
+    assert header == ["#", "Submitted at", "Email", "Name", "Mood", "campaign", "source"]
+    assert first[5:] == ["", "newsletter"]
+    assert second[5:] == ["", ""]
+    assert third[5:] == ["spring", ""]
