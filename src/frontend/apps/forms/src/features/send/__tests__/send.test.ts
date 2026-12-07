@@ -1,4 +1,9 @@
-import { buildEmbedSnippet, clampDimension, respondUrl } from "../utils";
+import {
+  buildEmbedSnippet,
+  clampDimension,
+  qrFilename,
+  respondUrl,
+} from "../utils";
 
 describe("send helpers", () => {
   it("builds the respond url from the origin and slug", () => {
@@ -27,5 +32,13 @@ describe("send helpers", () => {
     expect(snippet).toContain('title="Survey &quot;2026&quot; &lt;x&gt;"');
     expect(snippet.startsWith("<iframe")).toBe(true);
     expect(snippet.endsWith("</iframe>")).toBe(true);
+  });
+
+  it("builds a slugified QR filename", () => {
+    expect(qrFilename("Enquête de satisfaction 2026 !", "png")).toBe(
+      "enquete-de-satisfaction-2026-qr.png",
+    );
+    expect(qrFilename("", "svg")).toBe("form-qr.svg");
+    expect(qrFilename("???", "svg")).toBe("form-qr.svg");
   });
 });

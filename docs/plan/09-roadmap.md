@@ -43,10 +43,12 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
    *Deferred to a later version by the user (2026-12-04).*
-5. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
+5. **Dutch translations are partial:** `nl` has no `form`, `editor`, `respond`, `send` sections
+   (falls back to English); fill them in one pass.
+5b. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → pulled
-   forward by the user: **QR code** tab in Send (PNG/SVG) → editor **preview** → **pre-filled
+   forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → editor **preview** → **pre-filled
    links + hidden fields** (question `key`) → Drive
    sheet with the fake `DriveClient` → then the remaining M1 polish (grid, right panel, outline,
    preview).

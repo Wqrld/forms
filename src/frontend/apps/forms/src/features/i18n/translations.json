@@ -483,6 +483,18 @@
           "code": "Embed code",
           "copy": "Copy HTML",
           "copied": "Embed code copied."
+        },
+        "tabs": {
+          "label": "Send options",
+          "link": "Link",
+          "embed": "Embed",
+          "qr": "QR code"
+        },
+        "qr": {
+          "alt": "QR code of the respond link",
+          "png": "Download PNG",
+          "svg": "Download SVG",
+          "hint": "Print it on posters or show it on slides."
         }
       },
       "notifications": {
@@ -990,6 +1002,18 @@
           "code": "Code d'intégration",
           "copy": "Copier le HTML",
           "copied": "Code d'intégration copié."
+        },
+        "tabs": {
+          "label": "Options d’envoi",
+          "link": "Lien",
+          "embed": "Intégrer",
+          "qr": "QR code"
+        },
+        "qr": {
+          "alt": "QR code du lien de réponse",
+          "png": "Télécharger en PNG",
+          "svg": "Télécharger en SVG",
+          "hint": "Imprimez-le sur des affiches ou affichez-le dans vos présentations."
         }
       },
       "notifications": {

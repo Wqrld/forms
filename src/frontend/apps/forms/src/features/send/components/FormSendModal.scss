@@ -1,3 +1,5 @@
+@use "@/styles/tokens" as t;
+
 .forms__send {
   display: flex;
   flex-direction: column;
@@ -9,11 +11,62 @@
     gap: var(--c--globals--spacings--xs);
   }
 
+  &__tabs {
+    display: flex;
+    gap: var(--c--globals--spacings--xs);
+    border-bottom: 1px solid t.$border;
+  }
+
+  &__tab {
+    padding: 8px 12px;
+    margin-bottom: -1px;
+    color: t.$fg2;
+    font: inherit;
+    font-size: 14px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+
+    &:hover {
+      color: t.$fg;
+    }
+
+    &--active {
+      color: t.$fg;
+      font-weight: 600;
+      border-bottom-color: t.$brand;
+    }
+  }
+
+  &__section--qr {
+    align-items: center;
+  }
+
+  &__qr {
+    width: 240px;
+    height: 240px;
+    border: 1px solid t.$border;
+    border-radius: 4px;
+    overflow: hidden;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__qr-actions {
+    display: flex;
+    gap: var(--c--globals--spacings--xs);
+  }
+
   &__title {
     margin: 0;
     font-size: 14px;
     font-weight: 600;
-    color: var(--c--contextuals--content--semantic--neutral--primary);
+    color: t.$fg;
   }
 
   &__row {
@@ -39,17 +92,15 @@
     font-family: monospace;
     font-size: 13px;
     white-space: pre;
-    color: var(--c--contextuals--content--semantic--neutral--primary);
-    background: var(
-      --c--contextuals--background--semantic--contextual--primary
-    );
-    border: 1px solid var(--c--contextuals--border--surface--primary);
+    color: t.$fg;
+    background: t.$hover;
+    border: 1px solid t.$border;
     border-radius: 4px;
   }
 
   &__hint {
     margin: 0;
     font-size: 14px;
-    color: var(--c--contextuals--content--semantic--neutral--tertiary);
+    color: t.$fg3;
   }
 }

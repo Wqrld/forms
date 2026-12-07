@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(frontend) add a qr code tab to the send modal
 - ✨(backend) send respondents a copy of their answers, verified emails only by default
 - ✨(frontend) add the notifications bell, the unsubscribe page and the copy checkbox
 - ✨(backend) email collaborators about new responses, with burst summaries and one-click unsubscribe
