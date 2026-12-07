@@ -25,8 +25,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    selectors; consider `data-testid`s for blocks, title inputs, type select, save status.
 2. ~~Share modal~~ (done: `src/features/share/`, ui-components `ShareModal` on the accesses/
    invitations/users-search API; editing-link reach/role settings omitted, no backend endpoint
-   yet); ~~Send modal~~ (done: `src/features/send/`, respond link + iframe embed snippet); then
-   demo command with realistic forms & responses, charts.
+   yet); ~~Send modal~~ (done: `src/features/send/`, respond link + iframe embed snippet);
+   ~~demo command with realistic forms & responses~~ (done: `demo/defaults.py` blueprints,
+   `create_demo`); charts remain.
 3. Small gaps found while building the modals: `POST /forms/{id}/regenerate-slug/` (+ "Reset link"
    in Send); edit-link configuration endpoint (`link_reach`/`link_role`, + Share modal settings);
    respond page `?embed=1` mode (hide top bar/footer, doc 07); allow framing of `/f/*` in the dev
@@ -86,7 +87,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [ ] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(MVP done with
       CSS bar summaries; pending: delete-all and `summary/{qid}/texts/` endpoints, search/filters UI)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*
-- [ ] Demo command with realistic forms & responses.
+- [x] Demo command with realistic forms & responses (fresh database only, not idempotent).
 
 ## Milestone 2 — Notifications & Drive sheet (≈3 w, partly parallel) → beta  ★ user requirements
 - [ ] MJML templates + `make mails-build`; Celery `mail` queue; `EmailDelivery`; subscriptions API +

@@ -29,6 +29,7 @@ and this project adheres to
 - ✨(backend) add form accesses, invitations and users search api
 - ✨(frontend) add share modal for form accesses and invitations
 - ✨(frontend) add send modal with respond link and embed code
+- ✨(backend) add realistic forms and responses to the demo command
 
 ### Fixed
 
