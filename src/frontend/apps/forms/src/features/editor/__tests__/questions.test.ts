@@ -16,6 +16,7 @@ const q = (id: string, type: Question["type"]): Question => ({
   description: "",
   required: false,
   config: {},
+  key: null,
   validation: null,
 });
 
@@ -33,7 +34,12 @@ describe("newOptionId", () => {
 
 describe("configForTypeChange", () => {
   it("gives a default option when switching from a non-choice type", () => {
-    const config = configForTypeChange("short_text", "single_choice", {}, "Option 1");
+    const config = configForTypeChange(
+      "short_text",
+      "single_choice",
+      {},
+      "Option 1",
+    );
     expect(config.options).toHaveLength(1);
     expect((config.options as { label: string }[])[0].label).toBe("Option 1");
   });
@@ -55,7 +61,9 @@ describe("configForTypeChange", () => {
       min_label: "",
       max_label: "",
     });
-    expect(configForTypeChange("dropdown", "date", { options: [] })).toEqual({});
+    expect(configForTypeChange("dropdown", "date", { options: [] })).toEqual(
+      {},
+    );
   });
 });
 
@@ -73,7 +81,9 @@ describe("normalizeChoiceConfig", () => {
 
 describe("isSavable / moveItem / questionNumbers", () => {
   it("refuses options with an empty label", () => {
-    expect(isSavable({ config: { options: [{ id: "a", label: " " }] } })).toBe(false);
+    expect(isSavable({ config: { options: [{ id: "a", label: " " }] } })).toBe(
+      false,
+    );
     expect(isSavable({ title: "x" })).toBe(true);
   });
 
@@ -84,7 +94,11 @@ describe("isSavable / moveItem / questionNumbers", () => {
 
   it("does not number text blocks", () => {
     expect(
-      questionNumbers([q("a", "short_text"), q("b", "text_block"), q("c", "date")]),
+      questionNumbers([
+        q("a", "short_text"),
+        q("b", "text_block"),
+        q("c", "date"),
+      ]),
     ).toEqual({ a: 1, c: 2 });
   });
 });

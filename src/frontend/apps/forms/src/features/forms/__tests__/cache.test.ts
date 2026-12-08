@@ -14,6 +14,7 @@ const q = (id: string, position: number, title = id): Question => ({
   description: "",
   required: false,
   config: {},
+  key: null,
   validation: null,
 });
 

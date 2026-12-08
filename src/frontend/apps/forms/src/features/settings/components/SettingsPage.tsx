@@ -7,6 +7,8 @@ import {
   useMutationUpdateForm,
 } from "@/features/forms/api/hooks";
 import { Form, ResponseReach } from "@/features/forms/api/types";
+import { respondUrl } from "@/features/send/utils";
+import { HiddenFieldsEditor } from "./HiddenFieldsEditor";
 import {
   CollectEmail,
   SendCopy,
@@ -192,6 +194,13 @@ export const SettingsPage = ({ form }: { form: Form }) => {
             }
           />
         </Row>
+        <hr className="forms__settings__sep" />
+        <HiddenFieldsEditor
+          value={settings.hidden_fields}
+          disabled={readOnly}
+          url={respondUrl(window.location.origin, form.slug)}
+          onChange={(hidden_fields) => setSettings({ hidden_fields })}
+        />
       </section>
 
       <section className="forms__settings__card">

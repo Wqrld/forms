@@ -262,7 +262,13 @@
           "status": "Status",
           "responses": "Responses",
           "reach": "Who can respond",
-          "select_hint": "Select a question to edit its settings."
+          "select_hint": "Select a question to edit its settings.",
+          "key": "Key",
+          "key_help": "Used in pre-filled links and exports",
+          "key_errors": {
+            "key_taken": "Another question already uses this key.",
+            "invalid_key": "Use lowercase letters, digits, - and _ (max 64), starting with a letter or digit."
+          }
         },
         "saving": "Saving…",
         "saved": "Saved"
@@ -310,7 +316,9 @@
         "send_copy": "Send me a copy of my answers",
         "preview": {
           "banner": "Preview — responses are not recorded",
-          "back": "Back to editor"
+          "back": "Back to editor",
+          "prefill_banner": "Fill in the answers to pre-fill, then Get link",
+          "get_link": "Get link"
         }
       },
       "responses": {
@@ -374,7 +382,8 @@
           "heading": "Response #{{number}}",
           "close": "Close",
           "version": "version {{version}}",
-          "no_answer": "No answer"
+          "no_answer": "No answer",
+          "hidden": "Hidden fields"
         },
         "delete": {
           "label": "Delete response",
@@ -454,6 +463,19 @@
           "title": "Privacy",
           "notice": "Privacy notice",
           "notice_help": "Shown above the submit button."
+        },
+        "hidden": {
+          "title": "Hidden fields",
+          "help": "Values passed in the link (?h.key=value) and saved with each response, without being shown to respondents.",
+          "add": "Add",
+          "add_label": "Add a field, e.g. source",
+          "remove": "Remove {{key}}",
+          "example": "Example:",
+          "errors": {
+            "invalid": "Use lowercase letters, digits, - and _ (max 64), starting with a letter or digit.",
+            "duplicate": "This field already exists.",
+            "max": "At most {{count}} hidden fields."
+          }
         }
       },
       "send": {
@@ -522,6 +544,15 @@
         "done": "You will no longer receive emails about new responses to “{{title}}”.",
         "invalid_title": "This link does not work",
         "invalid": "This link is invalid or has expired. Open the form to manage its notifications."
+      },
+      "prefill": {
+        "menu": "Get pre-filled link",
+        "title": "Pre-filled link",
+        "label": "Pre-filled link",
+        "empty": "No answered question has a key, so this is the plain respond link. Give questions a key in the editor to pre-fill them.",
+        "unpublished": "The draft has unpublished changes. The link opens the published version: publish first so that it matches.",
+        "hint": "Respondents can still change the pre-filled answers.",
+        "more": "More actions"
       }
     }
   },
@@ -788,7 +819,13 @@
           "status": "Statut",
           "responses": "Réponses",
           "reach": "Qui peut répondre",
-          "select_hint": "Sélectionnez une question pour modifier ses paramètres."
+          "select_hint": "Sélectionnez une question pour modifier ses paramètres.",
+          "key": "Clé",
+          "key_help": "Utilisée dans les liens pré-remplis et les exports",
+          "key_errors": {
+            "key_taken": "Une autre question utilise déjà cette clé.",
+            "invalid_key": "Utilisez des minuscules, chiffres, - et _ (64 max), en commençant par une lettre ou un chiffre."
+          }
         },
         "saving": "Enregistrement…",
         "saved": "Enregistré"
@@ -836,7 +873,9 @@
         "send_copy": "M'envoyer une copie de mes réponses",
         "preview": {
           "banner": "Aperçu — les réponses ne sont pas enregistrées",
-          "back": "Retour à l’éditeur"
+          "back": "Retour à l’éditeur",
+          "prefill_banner": "Renseignez les réponses à pré-remplir, puis cliquez sur Obtenir le lien",
+          "get_link": "Obtenir le lien"
         }
       },
       "responses": {
@@ -900,7 +939,8 @@
           "heading": "Réponse n° {{number}}",
           "close": "Fermer",
           "version": "version {{version}}",
-          "no_answer": "Pas de réponse"
+          "no_answer": "Pas de réponse",
+          "hidden": "Champs cachés"
         },
         "delete": {
           "label": "Supprimer la réponse",
@@ -980,6 +1020,19 @@
           "title": "Confidentialité",
           "notice": "Mention de confidentialité",
           "notice_help": "Affichée au-dessus du bouton d'envoi."
+        },
+        "hidden": {
+          "title": "Champs cachés",
+          "help": "Valeurs transmises dans le lien (?h.cle=valeur) et enregistrées avec chaque réponse, sans être affichées aux répondants.",
+          "add": "Ajouter",
+          "add_label": "Ajouter un champ, ex. source",
+          "remove": "Retirer {{key}}",
+          "example": "Exemple :",
+          "errors": {
+            "invalid": "Utilisez des minuscules, chiffres, - et _ (64 max), en commençant par une lettre ou un chiffre.",
+            "duplicate": "Ce champ existe déjà.",
+            "max": "{{count}} champs cachés au maximum."
+          }
         }
       },
       "send": {
@@ -1048,6 +1101,15 @@
         "done": "Vous ne recevrez plus d'e-mails sur les nouvelles réponses à « {{title}} ».",
         "invalid_title": "Ce lien ne fonctionne pas",
         "invalid": "Ce lien est invalide ou a expiré. Ouvrez le formulaire pour gérer ses notifications."
+      },
+      "prefill": {
+        "menu": "Obtenir un lien pré-rempli",
+        "title": "Lien pré-rempli",
+        "label": "Lien pré-rempli",
+        "empty": "Aucune question renseignée n'a de clé : c'est le lien de réponse simple. Donnez une clé aux questions dans l'éditeur pour les pré-remplir.",
+        "unpublished": "Le brouillon a des modifications non publiées. Le lien ouvre la version publiée : publiez d'abord pour qu'elle corresponde.",
+        "hint": "Les répondants peuvent encore modifier les réponses pré-remplies.",
+        "more": "Plus d’actions"
       }
     }
   },

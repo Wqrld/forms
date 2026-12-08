@@ -9,6 +9,7 @@ const question = (id: string, position: number): Question => ({
   description: "",
   required: false,
   config: {},
+  key: null,
   validation: null,
 });
 

@@ -5,7 +5,8 @@ import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
 import { APIError } from "@/features/api/APIError";
 import { authUrl } from "@/features/auth/authUrl";
 import { usePublicForm } from "../api/hooks";
-import { PublicForm, RespondReason } from "../api/types";
+import { PublicForm, PublicQuestion, RespondReason } from "../api/types";
+import { Drafts } from "../utils/answers";
 import { RespondForm } from "./RespondForm";
 import { RespondHeader, RespondShell } from "./RespondShell";
 
@@ -50,7 +51,13 @@ const Blocked = ({ data }: { data: PublicForm }) => {
   return <Notice icon="lock">{t(`respond.reason.${reason}`)}</Notice>;
 };
 
-const PreviewBanner = ({ backHref }: { backHref: string }) => {
+const PreviewBanner = ({
+  backHref,
+  prefill,
+}: {
+  backHref: string;
+  prefill?: boolean;
+}) => {
   const { t } = useTranslation();
   return (
     <div className="forms__respond-preview" role="status">
@@ -58,7 +65,9 @@ const PreviewBanner = ({ backHref }: { backHref: string }) => {
         visibility
       </span>
       <span className="forms__respond-preview__text">
-        {t("respond.preview.banner")}
+        {prefill
+          ? t("respond.preview.prefill_banner")
+          : t("respond.preview.banner")}
       </span>
       <Link href={backHref} className="forms__respond-preview__back">
         {t("respond.preview.back")}
@@ -70,7 +79,12 @@ const PreviewBanner = ({ backHref }: { backHref: string }) => {
 type RespondPageProps = {
   slug?: string | undefined;
   /** Editor preview: respond data built from the draft; nothing is fetched or submitted. */
-  preview?: { data: PublicForm; backHref: string };
+  preview?: {
+    data: PublicForm;
+    backHref: string;
+    /** Prefill mode: collects answers to build a pre-filled link instead of submitting. */
+    onGetLink?: (questions: PublicQuestion[], drafts: Drafts) => void;
+  };
 };
 
 export const RespondPage = ({ slug, preview }: RespondPageProps) => {
@@ -111,7 +125,12 @@ export const RespondPage = ({ slug, preview }: RespondPageProps) => {
   if (confirmation !== null) {
     return (
       <RespondShell>
-        {preview && <PreviewBanner backHref={preview.backHref} />}
+        {preview && (
+          <PreviewBanner
+            backHref={preview.backHref}
+            prefill={!!preview.onGetLink}
+          />
+        )}
         <header className="forms__respond-head forms__respond-head--done">
           <span className="forms__respond-done-icon" aria-hidden="true">
             <span className="material-icons">check</span>
@@ -139,7 +158,12 @@ export const RespondPage = ({ slug, preview }: RespondPageProps) => {
 
   return (
     <RespondShell>
-      {preview && <PreviewBanner backHref={preview.backHref} />}
+      {preview && (
+        <PreviewBanner
+          backHref={preview.backHref}
+          prefill={!!preview.onGetLink}
+        />
+      )}
       <RespondHeader
         title={schema.title}
         description={canRespond ? schema.description : undefined}
@@ -153,6 +177,7 @@ export const RespondPage = ({ slug, preview }: RespondPageProps) => {
           slug={slug ?? ""}
           data={data}
           preview={!!preview}
+          onGetLink={preview?.onGetLink}
           refetch={async () => (preview ? data : (await refetch()).data)}
           onSubmitted={(c) => setConfirmation(c.confirmation_message)}
         />

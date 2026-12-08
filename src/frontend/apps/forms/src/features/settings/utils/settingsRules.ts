@@ -12,6 +12,7 @@ export type Settings = {
   allow_submit_another: boolean;
   closed_message: string;
   privacy_notice: string;
+  hidden_fields: string[];
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -22,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   allow_submit_another: true,
   closed_message: "",
   privacy_notice: "",
+  hidden_fields: [],
 };
 
 export const readSettings = (raw: FormSettings): Settings => ({

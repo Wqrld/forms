@@ -28,7 +28,9 @@ export const Editor = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const modals = useModals();
   const readOnly = !form.abilities.update;
-  const { edit, merge, discard, errors } = useQuestionDrafts(form.id);
+  const { edit, merge, discard, errors, keyErrors } = useQuestionDrafts(
+    form.id,
+  );
   const onConflict = useDraftConflictHandler(form.id);
   const create = useMutationCreateQuestion();
   const remove = useMutationDeleteQuestion();
@@ -216,6 +218,7 @@ export const Editor = ({ form }: { form: Form }) => {
           question={selected}
           number={selected ? numbers[selected.id] : undefined}
           readOnly={readOnly}
+          keyError={selected ? keyErrors[selected.id] : undefined}
           actions={
             selected ? actionsFor(selected, questions.indexOf(selected)) : null
           }

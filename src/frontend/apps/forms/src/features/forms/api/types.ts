@@ -21,6 +21,8 @@ export type Question = {
   id: string;
   position: number;
   type: QuestionType;
+  /** Stable name used in pre-filled links and exports; null for text blocks. */
+  key: string | null;
   title: string;
   description: string;
   required: boolean;
@@ -96,6 +98,8 @@ export type ResponseRow = {
   submitted_at: string;
   respondent_email: string | null;
   answers: Record<string, AnswerValue>;
+  /** Values of the hidden fields (`?h.<key>=…`), by key. */
+  hidden_values?: Record<string, string>;
 };
 
 /** A response with the version of the form it answered: `schema.questions` as answered. */

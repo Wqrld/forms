@@ -127,6 +127,25 @@ export const ResponseDetailPanel = ({
                   </div>
                 ))}
               </dl>
+              {Object.keys(data.hidden_values ?? {}).length > 0 && (
+                <>
+                  <h4 className="forms__responses__panel-sub">
+                    {t("responses.detail.hidden")}
+                  </h4>
+                  <dl className="forms__responses__answers">
+                    {Object.entries(data.hidden_values ?? {}).map(
+                      ([key, value]) => (
+                        <div key={key} className="forms__responses__answer">
+                          <dt>
+                            <code>{key}</code>
+                          </dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ),
+                    )}
+                  </dl>
+                </>
+              )}
             </>
           )}
         </div>

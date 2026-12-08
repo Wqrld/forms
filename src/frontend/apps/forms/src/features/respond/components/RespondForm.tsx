@@ -16,6 +16,7 @@ import {
   parseAnswerErrors,
   validateRequired,
 } from "../utils/answers";
+import { parseHidden, parsePrefill } from "../utils/prefill";
 import { QuestionField, controlId } from "./QuestionField";
 
 const EMAIL_ID = "r_respondent_email";
@@ -29,6 +30,8 @@ type Props = {
   onSubmitted: (confirmation: ResponseConfirmation) => void;
   /** Editor preview: same validation, but nothing is sent. */
   preview?: boolean;
+  /** Prefill mode of the preview: "Get link" instead of Submit, with the answers given. */
+  onGetLink?: (questions: PublicQuestion[], drafts: Drafts) => void;
 };
 
 const focusControl = (id: string) => {
@@ -45,11 +48,22 @@ export const RespondForm = ({
   refetch,
   onSubmitted,
   preview = false,
+  onGetLink,
 }: Props) => {
   const { t } = useTranslation();
   const { toast } = useToastProvider();
   const submit = useMutationSubmitResponse(slug);
-  const [drafts, setDrafts] = useState<Drafts>({});
+  // Pre-filled link (`?p.<key>=…`) and hidden fields (`?h.<key>=…`) of the page URL. This
+  // component only mounts client-side, once the published form is loaded.
+  const [params] = useState(() =>
+    typeof window === "undefined" || preview
+      ? new URLSearchParams()
+      : new URLSearchParams(window.location.search),
+  );
+  const [drafts, setDrafts] = useState<Drafts>(() =>
+    parsePrefill(params, data.schema.questions ?? []),
+  );
+  const hidden = parseHidden(params, data.schema.settings?.hidden_fields);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
@@ -86,6 +100,10 @@ export const RespondForm = ({
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (onGetLink) {
+      onGetLink(questions, drafts);
+      return;
+    }
     const clientErrors = validateRequired(questions, drafts);
     let clientEmailError: string | undefined;
     if (askEmail) {
@@ -118,6 +136,7 @@ export const RespondForm = ({
         ...(askEmail && { respondent_email: email.trim() }),
         ...(askCopy && { send_copy: sendCopy }),
         hp_trap: hpTrap,
+        ...(Object.keys(hidden).length > 0 && { hidden }),
       },
       {
         onSuccess: (confirmation) => onSubmitted(confirmation),
@@ -280,7 +299,7 @@ export const RespondForm = ({
         )}
         <div>
           <Button type="submit" disabled={submit.isPending}>
-            {t("respond.submit")}
+            {onGetLink ? t("respond.preview.get_link") : t("respond.submit")}
           </Button>
         </div>
       </div>

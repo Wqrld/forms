@@ -1,4 +1,5 @@
 import { Button, Input, Select, Switch } from "@gouvfr-lasuite/ui-components";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatusBadge";
 import {
@@ -7,6 +8,8 @@ import {
   QuestionInput,
   QuestionType,
 } from "@/features/forms/api/types";
+import { useDebouncedField } from "../hooks/useDebouncedField";
+import { isValidKey } from "@/features/respond/utils/prefill";
 import { BlockActions } from "./BlockMenu";
 import {
   isChoiceType,
@@ -20,6 +23,8 @@ type Props = {
   question: Question | null;
   number?: number;
   readOnly: boolean;
+  /** Refused key of the question: `key_taken` or `invalid_key`. */
+  keyError?: string;
   actions: BlockActions | null;
   onEdit: (patch: QuestionInput, immediate?: boolean) => void;
   onChangeType: (type: QuestionType) => void;
@@ -121,12 +126,59 @@ const ValidationSettings = ({
   );
 };
 
+/** Key of a question (pre-filled links, exports): saved when valid, errors shown inline. */
+const KeyField = ({
+  question,
+  disabled,
+  serverError,
+  onEdit,
+}: {
+  question: Question;
+  disabled: boolean;
+  serverError?: string;
+  onEdit: Props["onEdit"];
+}) => {
+  const { t } = useTranslation();
+  const [localError, setLocalError] = useState<string>();
+  const [text, change, flush] = useDebouncedField(
+    question.key ?? "",
+    (value) => {
+      const key = value.trim();
+      if (key !== "" && !isValidKey(key)) {
+        setLocalError("invalid_key");
+        return;
+      }
+      setLocalError(undefined);
+      onEdit({ key: key || null }, true);
+    },
+  );
+  const error = localError ?? serverError;
+  return (
+    <Input
+      label={t("editor.panel.key")}
+      labelDescription={t("editor.panel.key_help")}
+      fullWidth
+      disabled={disabled}
+      value={text}
+      maxLength={64}
+      state={error ? "error" : undefined}
+      text={error ? t(`editor.panel.key_errors.${error}`) : undefined}
+      onChange={(event) => {
+        setLocalError(undefined);
+        change(event.target.value);
+      }}
+      onBlur={flush}
+    />
+  );
+};
+
 /** Right panel: settings of the selected question, or form information. */
 export const PropertiesPanel = ({
   form,
   question,
   number,
   readOnly,
+  keyError,
   actions,
   onEdit,
   onChangeType,
@@ -207,6 +259,16 @@ export const PropertiesPanel = ({
           disabled={readOnly}
           checked={question.required}
           onChange={(event) => onEdit({ required: event.target.checked }, true)}
+        />
+      )}
+
+      {!isBlock && (
+        <KeyField
+          key={question.id}
+          question={question}
+          disabled={readOnly}
+          serverError={keyError}
+          onEdit={onEdit}
         />
       )}
 

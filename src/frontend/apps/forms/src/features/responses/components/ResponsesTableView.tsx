@@ -12,6 +12,7 @@ import {
   SubmittedPeriod,
   periodToSubmittedAfter,
 } from "../utils/filters";
+import { hiddenColumns } from "../utils/hiddenColumns";
 import { formatAnswer } from "../utils/formatAnswer";
 import { ResponseDetailPanel } from "./ResponseDetailPanel";
 import { ResponsesEmpty } from "./ResponsesEmpty";
@@ -79,6 +80,9 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
         config: "options" in q ? { options: q.options } : {},
       }))
     : form.questions.filter((q) => q.type !== "text_block");
+  // Hidden fields: the keys of the rows (they may no longer be in the settings) and the current
+  // ones, after the question columns.
+  const hiddenKeys = hiddenColumns(form, rows);
   const hasEmails = rows.some((row) => row.respondent_email);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",
@@ -121,6 +125,11 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
                     {question.title || t("editor.untitled_question")}
                   </th>
                 ))}
+                {hiddenKeys.map((key) => (
+                  <th key={`h:${key}`} scope="col" title={key}>
+                    <code>{key}</code>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -146,6 +155,9 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
                         value={row.answers[question.id]}
                       />
                     </td>
+                  ))}
+                  {hiddenKeys.map((key) => (
+                    <td key={`h:${key}`}>{row.hidden_values?.[key]}</td>
                   ))}
                 </tr>
               ))}

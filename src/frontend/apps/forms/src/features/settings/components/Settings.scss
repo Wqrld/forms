@@ -114,3 +114,58 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.forms__settings__hidden {
+  display: flex;
+  flex-direction: column;
+  gap: var(--c--globals--spacings--xs);
+}
+
+.forms__settings__hidden-add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--c--globals--spacings--xs);
+  max-width: 420px;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+.forms__settings__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.forms__settings__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  color: t.$fg;
+  font-size: 13px;
+  background: t.$surface2;
+  border: 1px solid t.$border;
+  border-radius: 4px;
+}
+
+.forms__settings__tag-remove {
+  display: inline-flex;
+  padding: 0;
+  color: t.$fg2;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+
+  &:hover {
+    color: t.$fg;
+  }
+
+  .material-icons {
+    font-size: 16px;
+  }
+}

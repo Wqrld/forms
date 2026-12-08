@@ -1,6 +1,7 @@
 import {
   Badge,
   Button,
+  DropdownMenu,
   useToastProvider,
   VariantType,
 } from "@gouvfr-lasuite/ui-components";
@@ -89,6 +90,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
   const saving = useIsMutating() > 0;
   const [shareOpen, setShareOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const canPublish =
     form.abilities.publish &&
@@ -101,6 +103,19 @@ export const FormTopBar = ({ form }: { form: Form }) => {
     publish.mutate(form.id, {
       onSuccess: () => toast(t("form.publish.success"), VariantType.SUCCESS),
     });
+  };
+
+  // The window is opened synchronously (popup blockers), then pointed at the preview once the
+  // pending edits are saved, so the preview shows what was just typed.
+  const openPreview = async (prefill = false) => {
+    const preview = window.open("about:blank", "_blank");
+    await flushPendingEdits();
+    const url = `/forms/${form.id}/preview${prefill ? "?prefill=1" : ""}`;
+    if (preview) {
+      preview.location.href = url;
+    } else {
+      window.open(url, "_blank");
+    }
   };
 
   const copyLink = async () => {
@@ -138,10 +153,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
             variant="tertiary"
             color="neutral"
             icon={<Icon name="visibility" />}
-            onClick={() => {
-              flushPendingEdits();
-              window.open(`/forms/${form.id}/preview`, "_blank");
-            }}
+            onClick={() => openPreview()}
           >
             {t("form.preview.label")}
           </Button>
@@ -164,6 +176,27 @@ export const FormTopBar = ({ form }: { form: Form }) => {
             >
               {t("send.button")}
             </Button>
+          )}
+          {isPublished && (
+            <DropdownMenu
+              isOpen={moreOpen}
+              onOpenChange={setMoreOpen}
+              options={[
+                {
+                  label: t("prefill.menu"),
+                  icon: <Icon name="edit_note" />,
+                  callback: () => openPreview(true),
+                },
+              ]}
+            >
+              <Button
+                variant="tertiary"
+                color="neutral"
+                aria-label={t("prefill.more")}
+                icon={<Icon name="more_horiz" />}
+                onClick={() => setMoreOpen((open) => !open)}
+              />
+            </DropdownMenu>
           )}
           {form.abilities.notifications_subscribe && (
             <NotificationsMenu formId={form.id} />
