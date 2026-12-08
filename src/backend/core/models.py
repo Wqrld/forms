@@ -286,6 +286,7 @@ class FormStatusChoices(models.TextChoices):
 
 MAX_HIDDEN_FIELDS = 20
 MAX_HIDDEN_VALUE_LENGTH = 500
+MAX_SETTINGS_TEXT_LENGTH = 5000
 
 
 class FormSettings(PydanticBaseModel):
@@ -295,10 +296,10 @@ class FormSettings(PydanticBaseModel):
     collect_email: Literal["none", "verified", "input"] = "none"
     send_respondent_copy: Literal["off", "opt_in", "always"] = "off"
     limit_one_response: bool = False
-    confirmation_message: str = ""
+    confirmation_message: str = Field(default="", max_length=MAX_SETTINGS_TEXT_LENGTH)
     allow_submit_another: bool = True
-    closed_message: str = ""
-    privacy_notice: str = ""
+    closed_message: str = Field(default="", max_length=MAX_SETTINGS_TEXT_LENGTH)
+    privacy_notice: str = Field(default="", max_length=MAX_SETTINGS_TEXT_LENGTH)
     # Keys captured from the URL (`?h.<key>=…`) and stored with each response.
     hidden_fields: list[
         Annotated[str, StringConstraints(pattern=KEY_PATTERN, max_length=KEY_MAX_LENGTH)]
@@ -388,6 +389,10 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
         max_length=20, choices=FormStatusChoices.choices, default=FormStatusChoices.DRAFT
     )
     accepting_responses = models.BooleanField(_("accepting responses"), default=True)
+    # Set by operators (admin) on abuse: the respondent side behaves as if the form did not exist.
+    is_blocked = models.BooleanField(
+        _("blocked"), default=False, help_text=_("Disabled by an administrator (abuse).")
+    )
     # Who can respond (the editing side is `link_reach`/`link_role` and the accesses).
     response_reach = models.CharField(
         max_length=20, choices=LinkReachChoices.choices, default=LinkReachChoices.PUBLIC
@@ -495,24 +500,50 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
             "versions_list": can_get,
         }
 
-    def can_respond(self, user):
-        """Whether the user may submit a response right now."""
+    @property
+    def effective_response_reach(self):
+        """The reach that applies: `public` is downgraded when the operator forbids it."""
         if (
-            self.deleted_at
-            or self.status != FormStatusChoices.PUBLISHED
-            or not self.accepting_responses
+            self.response_reach == LinkReachChoices.PUBLIC
+            and not settings.FORMS_ALLOW_PUBLIC_RESPONSES
         ):
-            return False
-        if self.response_reach == LinkReachChoices.PUBLIC:
+            return LinkReachChoices.AUTHENTICATED
+        return self.response_reach
+
+    @property
+    def is_full(self):
+        """Whether the form received as many responses as `FORMS_MAX_RESPONSES_PER_FORM`."""
+        limit = settings.FORMS_MAX_RESPONSES_PER_FORM
+        return limit is not None and self.response_count >= limit
+
+    @property
+    def is_open(self):
+        """Whether the form is published and takes responses, whoever the respondent is."""
+        return (
+            not self.deleted_at
+            and not self.is_blocked
+            and self.status == FormStatusChoices.PUBLISHED
+            and self.accepting_responses
+            and not self.is_full
+        )
+
+    def reach_allows(self, user):
+        """Whether the user is among the people who may respond (open or not)."""
+        reach = self.effective_response_reach
+        if reach == LinkReachChoices.PUBLIC:
             return True
         if not user.is_authenticated:
             return False
-        if self.response_reach == LinkReachChoices.AUTHENTICATED:
+        if reach == LinkReachChoices.AUTHENTICATED:
             return True
         # Restricted: collaborators only (a respondent allow-list comes later).
         return FormAccess.objects.filter(
             models.Q(user=user) | models.Q(team__in=user.teams), form=self
         ).exists()
+
+    def can_respond(self, user):
+        """Whether the user may submit a response right now."""
+        return self.is_open and self.reach_allows(user)
 
     # Trash
 

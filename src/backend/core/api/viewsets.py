@@ -1,7 +1,9 @@
 """API endpoints"""
+# pylint: disable=too-many-lines
 
 import json
 import logging
+import secrets
 
 from django.conf import settings
 from django.contrib.postgres.search import TrigramSimilarity
@@ -33,9 +35,13 @@ from core.tasks import notify_new_response, send_invitation_email, send_responde
 from . import filters, permissions, serializers
 from .utils import (
     RESPOND_ERRORS,
+    RESPONDENT_COOKIE,
+    RESPONDENT_COOKIE_MAX_AGE,
     VersionOutdated,
     check_draft_revision,
+    get_client_fingerprint,
     get_respond_blocker,
+    has_responded,
 )
 
 logger = logging.getLogger(__name__)
@@ -397,6 +403,12 @@ class InvitationViewSet(
     pagination_class = Pagination
     permission_classes = [permissions.FormAccessPermission]
     serializer_class = serializers.InvitationSerializer
+    throttle_scope = "invitation"
+
+    def get_throttles(self):
+        """Only the creation (which sends an email) is throttled, per user."""
+        self.throttle_classes = [MonitoredScopedRateThrottle] if self.action == "create" else []
+        return super().get_throttles()
 
     def get_serializer_context(self):
         """Add the id of the form to the context of the serializer."""
@@ -771,7 +783,10 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     pagination_class = None
     permission_classes = [AllowAny]
     queryset = models.Form.objects.filter(
-        hard_deleted_at__isnull=True, deleted_at__isnull=True, current_version__isnull=False
+        hard_deleted_at__isnull=True,
+        deleted_at__isnull=True,
+        is_blocked=False,
+        current_version__isnull=False,
     ).select_related("current_version")
     serializer_class = serializers.ResponseSubmitSerializer
     # Throttles only apply to the submission, with the scopes set on its action.
@@ -784,7 +799,8 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         the title: the questions of a restricted form are not for everybody."""
         form = self.get_object()
         schema = form.current_version.schema
-        reason = get_respond_blocker(form, request.user)
+        fingerprint = get_client_fingerprint(form, request)
+        reason = get_respond_blocker(form, request.user, fingerprint)
         content = {
             "version": form.current_version.number,
             "schema": {"title": schema["title"]}
@@ -799,6 +815,21 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             content["user_email"] = request.user.email
         response = drf.response.Response(content)
         patch_cache_control(response, private=True, max_age=0)
+        if (
+            schema["settings"]["limit_one_response"]
+            and not request.user.is_authenticated
+            and not fingerprint
+        ):
+            # Best-effort "one response" of anonymous respondents: a random id, hashed on submit.
+            response.set_cookie(
+                RESPONDENT_COOKIE,
+                secrets.token_urlsafe(24),
+                max_age=RESPONDENT_COOKIE_MAX_AGE,
+                path="/api/v1.0/public/",
+                secure=request.is_secure(),
+                httponly=True,
+                samesite="Lax",
+            )
         return response
 
     @drf.decorators.action(
@@ -806,7 +837,8 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         methods=["post"],
         url_path="responses",
         url_name="responses",
-        throttle_classes=[ResponseSubmitThrottle, ResponseSubmitFormThrottle],
+        # The per-form throttle is applied by the view, once the form is known to be answerable.
+        throttle_classes=[ResponseSubmitThrottle],
         throttle_scope="response_submit",
         form_throttle_scope="response_submit_form",
     )
@@ -816,7 +848,8 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         If they were given for an older version and do not fit the current one: 409.
         """
         form = self.get_object()
-        blocker = get_respond_blocker(form, request.user)
+        fingerprint = get_client_fingerprint(form, request)
+        blocker = get_respond_blocker(form, request.user, fingerprint)
         if blocker:
             raise RESPOND_ERRORS[blocker]()
         serializer = self.get_serializer(data=request.data)
@@ -842,13 +875,22 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
                 ) from err
             email = self._get_email(settings_, data)
             hidden = self._get_hidden_values(settings_, data)
+            self._check_form_throttle()
             copy_setting = settings_["send_respondent_copy"]
             send_copy = copy_setting == "always" or (copy_setting == "opt_in" and data["send_copy"])
-            self._create_response(form, version, answers, email, send_copy, hidden)
+            self._create_response(form, version, answers, email, send_copy, hidden, fingerprint)
+        else:
+            self._check_form_throttle()
         return drf.response.Response(
             {"confirmation_message": settings_["confirmation_message"]},
             status=drf.status.HTTP_201_CREATED,
         )
+
+    def _check_form_throttle(self):
+        """Count the submission against the budget of the form (only valid ones reach here)."""
+        throttle = ResponseSubmitFormThrottle()
+        if not throttle.allow_request(self.request, self):
+            self.throttled(self.request, throttle.wait())
 
     def _get_hidden_values(self, settings_, data):
         """
@@ -883,12 +925,19 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
 
     @transaction.atomic
     def _create_response(  # noqa: PLR0913
-        self, form, version, answers, email, send_copy=False, hidden=None
+        self, form, version, answers, email, send_copy=False, hidden=None, fingerprint=None
     ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
         """Store the response with the next number of the form, and update its counters."""
-        models.Form.objects.select_for_update().get(pk=form.pk)
-        last = form.responses.aggregate(last=Max("number"))["last"] or 0
+        locked = models.Form.objects.select_for_update().get(pk=form.pk)
+        # What was checked before the lock may have changed while waiting for it: the cap on
+        # the responses, the form being closed or blocked, a second response of the respondent.
+        if not locked.is_open:
+            raise RESPOND_ERRORS["closed"]()
         user = self.request.user
+        limited = version.schema["settings"]["limit_one_response"]
+        if limited and has_responded(form, user, fingerprint):
+            raise RESPOND_ERRORS["already_responded"]()
+        last = form.responses.aggregate(last=Max("number"))["last"] or 0
         response = models.Response.objects.create(
             form=form,
             form_version=version,
@@ -898,6 +947,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
             answers=answers,
             hidden_values=hidden or {},
             number=last + 1,
+            client_fingerprint=fingerprint if limited and not user.is_authenticated else None,
         )
         models.Form.objects.filter(pk=form.pk).update(
             response_count=F("response_count") + 1, last_response_at=timezone.now()

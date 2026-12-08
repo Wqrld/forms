@@ -1,5 +1,6 @@
 """Client serializers for the forms core app."""
 
+from django.conf import settings
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
@@ -11,6 +12,9 @@ from rest_framework import serializers
 from core import exports, models
 from core.keys import KEY_MAX_LENGTH, KEY_RE
 from core.questions import get_question_type
+
+MAX_QUESTION_TITLE_LENGTH = 1000
+MAX_QUESTION_DESCRIPTION_LENGTH = 5000
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -61,6 +65,12 @@ class QuestionSerializer(serializers.ModelSerializer):
 
     # Generated from the title if not given; unique in the form.
     key = serializers.CharField(max_length=KEY_MAX_LENGTH, required=False)
+    title = serializers.CharField(
+        max_length=MAX_QUESTION_TITLE_LENGTH, required=False, allow_blank=True
+    )
+    description = serializers.CharField(
+        max_length=MAX_QUESTION_DESCRIPTION_LENGTH, required=False, allow_blank=True
+    )
 
     class Meta:
         model = models.Question
@@ -142,6 +152,7 @@ class FormListSerializer(serializers.ModelSerializer):
             "description",
             "status",
             "accepting_responses",
+            "is_blocked",
             "has_unpublished_changes",
             "response_count",
             "last_response_at",
@@ -190,9 +201,20 @@ class FormSerializer(FormListSerializer):
             if field not in ("title", "description", "settings", "response_reach")
         ]
 
+    def validate_response_reach(self, reach):
+        """Public responses can be forbidden by the operator."""
+        if reach == models.LinkReachChoices.PUBLIC and not settings.FORMS_ALLOW_PUBLIC_RESPONSES:
+            raise serializers.ValidationError(
+                _("Forms open to anybody are disabled on this instance."),
+                code="public_responses_disabled",
+            )
+        return reach
+
     @transaction.atomic
     def create(self, validated_data):
         """Create the form for the current user, with an empty question to start from."""
+        if not settings.FORMS_ALLOW_PUBLIC_RESPONSES:
+            validated_data.setdefault("response_reach", models.LinkReachChoices.AUTHENTICATED)
         user = self.context["request"].user
         form = models.Form.objects.create(creator=user, **validated_data)
         models.FormAccess.objects.create(form=form, user=user, role=models.RoleChoices.OWNER)
@@ -292,12 +314,17 @@ class ExportSerializer(serializers.Serializer):
 
 def has_nul(value):
     """Whether a JSON value holds the NUL character, in a string, key or nested value."""
-    if isinstance(value, str):
-        return "\x00" in value
-    if isinstance(value, dict):
-        return any(has_nul(key) or has_nul(item) for key, item in value.items())
-    if isinstance(value, list):
-        return any(has_nul(item) for item in value)
+    pending = [value]  # iterative: a deeply nested value must not exhaust the stack
+    while pending:
+        current = pending.pop()
+        if isinstance(current, str):
+            if "\x00" in current:
+                return True
+        elif isinstance(current, dict):
+            pending.extend(current.keys())
+            pending.extend(current.values())
+        elif isinstance(current, list):
+            pending.extend(current)
     return False
 
 
@@ -317,7 +344,9 @@ class ResponseSubmitSerializer(serializers.Serializer):
     hp_trap = serializers.CharField(required=False, allow_blank=True)
 
     def validate_answers(self, answers):
-        """The database cannot store the NUL character."""
+        """No more keys than a form has questions; the database cannot store the NUL character."""
+        if len(answers) > settings.FORMS_MAX_QUESTIONS:
+            raise serializers.ValidationError(_("Too many answers."), code="too_many_answers")
         if has_nul(answers):
             raise serializers.ValidationError(_("Invalid character."), code="invalid_character")
         return answers

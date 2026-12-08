@@ -1,11 +1,13 @@
 """Helpers shared by the forms API viewsets."""
 
+import hashlib
+import hmac
+
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 from lasuite.drf.models.choices import LinkReachChoices
 from rest_framework import exceptions, status
-
-from core import models
 
 
 class DraftConflict(exceptions.APIException):
@@ -87,23 +89,46 @@ RESPOND_ERRORS = {
 }
 
 
-def get_respond_blocker(form, user):
+RESPONDENT_COOKIE = "forms_rid"
+RESPONDENT_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+
+
+def get_client_fingerprint(form, request):
+    """
+    Hash of the random respondent cookie, scoped to the form (so that two forms cannot be
+    linked through it), or None without cookie. It is never derived from the IP address.
+    """
+    cookie = request.COOKIES.get(RESPONDENT_COOKIE, "")
+    if not 0 < len(cookie) <= 128:
+        return None
+    return hmac.new(
+        settings.SECRET_KEY.encode(), f"{form.pk}:{cookie}".encode(), hashlib.sha256
+    ).hexdigest()
+
+
+def has_responded(form, user, fingerprint):
+    """Whether this respondent (account, else cookie) already answered the form."""
+    if user.is_authenticated:
+        return form.responses.filter(respondent=user).exists()
+    return bool(fingerprint) and form.responses.filter(client_fingerprint=fingerprint).exists()
+
+
+def get_respond_blocker(form, user, fingerprint=None):
     """
     Return why the user cannot respond to a published form right now, or None if they can:
-    one of the keys of RESPOND_ERRORS.
+    one of the keys of RESPOND_ERRORS. Who the user is wins over the state of the form:
+    somebody who could not answer an open form is never told about its closed state.
     """
-    settings = form.current_version.schema["settings"]
-    is_open = form.status == models.FormStatusChoices.PUBLISHED and form.accepting_responses
+    form_settings = form.current_version.schema["settings"]
     if not user.is_authenticated and (
-        form.response_reach != LinkReachChoices.PUBLIC or settings["collect_email"] == "verified"
+        form.effective_response_reach != LinkReachChoices.PUBLIC
+        or form_settings["collect_email"] == "verified"
     ):
         return "login_required"
-    if not form.can_respond(user):
-        return "closed" if not is_open else "not_invited"
-    if (
-        settings["limit_one_response"]
-        and user.is_authenticated
-        and form.responses.filter(respondent=user).exists()
-    ):
+    if not form.reach_allows(user):
+        return "not_invited"
+    if not form.is_open:
+        return "closed"
+    if form_settings["limit_one_response"] and has_responded(form, user, fingerprint):
         return "already_responded"
     return None

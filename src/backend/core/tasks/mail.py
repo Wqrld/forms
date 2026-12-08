@@ -59,7 +59,7 @@ def send_invitation_email(form_id, email, role, sender_id, language=None):
             "form": form.title,
         }
         send_mail(
-            subject,
+            clean_subject(subject),
             render_to_string("mail/text/template.txt", context),
             settings.EMAIL_FROM,
             [email],
@@ -68,8 +68,14 @@ def send_invitation_email(form_id, email, role, sender_id, language=None):
         )
 
 
+def clean_subject(subject):
+    """One line: a form title with a newline would be refused as a header injection."""
+    return " ".join(str(subject).split())
+
+
 def _send_templated_mail(template, subject, to, context, headers=None):
     """Send a mail made of the built `mail/{html,text}/<template>` pair."""
+    subject = clean_subject(subject)
     # The text version is not HTML: its values must not be HTML-escaped.
     text = get_template(f"mail/text/{template}.txt").template.render(
         Context(context, autoescape=False)

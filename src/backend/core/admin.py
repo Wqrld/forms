@@ -113,12 +113,33 @@ class FormAccessInline(admin.TabularInline):
 class FormAdmin(admin.ModelAdmin):
     """Admin class for the Form model"""
 
-    list_display = ("title", "slug", "status", "creator", "response_count", "created_at")
-    list_filter = ("status", "response_reach")
+    list_display = (
+        "title",
+        "slug",
+        "status",
+        "is_blocked",
+        "creator",
+        "response_count",
+        "created_at",
+    )
+    list_filter = ("status", "response_reach", "is_blocked")
+    actions = ("block_forms", "unblock_forms")
     search_fields = ("id", "title", "slug", "creator__email")
     raw_id_fields = ("creator", "current_version", "duplicated_from")
     readonly_fields = ("id", "slug", "draft_revision", "response_count", "created_at", "updated_at")
     inlines = (QuestionInline, FormAccessInline)
+
+    @admin.action(description=_("Block the selected forms (abuse)"))
+    def block_forms(self, request, queryset):
+        """Respondents cannot see nor answer a blocked form anymore."""
+        count = queryset.update(is_blocked=True)
+        self.message_user(request, _("%(count)d form(s) blocked.") % {"count": count})
+
+    @admin.action(description=_("Unblock the selected forms"))
+    def unblock_forms(self, request, queryset):
+        """Give the forms back to their respondents."""
+        count = queryset.update(is_blocked=False)
+        self.message_user(request, _("%(count)d form(s) unblocked.") % {"count": count})
 
 
 @admin.register(models.FormVersion)

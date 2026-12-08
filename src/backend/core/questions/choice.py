@@ -125,7 +125,9 @@ class SingleChoice(ChoiceType):
         if not isinstance(value, dict) or len(value) != 1:
             raise AnswerError("invalid_type")
         if "option" in value:
-            if value["option"] not in {option.id for option in config.options}:
+            if not isinstance(value["option"], str) or value["option"] not in {
+                option.id for option in config.options
+            }:
                 raise AnswerError("invalid_option")
             return {"option": value["option"]}
         if "other" in value:
@@ -159,6 +161,8 @@ class MultipleChoice(ChoiceType):
             raise AnswerError("invalid_type")
         selected = value.get("options") or []
         if not isinstance(selected, list):
+            raise AnswerError("invalid_type")
+        if not all(isinstance(option_id, str) for option_id in selected):
             raise AnswerError("invalid_type")
         valid_ids = {option.id for option in config.options}
         if len(set(selected)) != len(selected) or not set(selected) <= valid_ids:

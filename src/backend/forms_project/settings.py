@@ -22,6 +22,8 @@ from corsheaders.defaults import default_headers
 from lasuite.configuration.values import SecretFileValue
 from sentry_sdk.integrations.django import DjangoIntegration
 
+from forms_project.sentry import scrub_event
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join("/", "data"))
@@ -278,7 +280,7 @@ class Base(Configuration):
             "rest_framework.authentication.SessionAuthentication",
         ),
         "DEFAULT_PARSER_CLASSES": [
-            "rest_framework.parsers.JSONParser",
+            "core.parsers.LimitedJSONParser",
         ],
         "DEFAULT_RENDERER_CLASSES": [
             # 🔒️ Disable BrowsableAPIRenderer which provides forms allowing a user to
@@ -292,6 +294,11 @@ class Base(Configuration):
         "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
         "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
         "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
+        # Number of reverse proxies in front of Django: only the X-Forwarded-For entries they
+        # add are trusted to identify the client (None: trust the whole header, spoofable).
+        "NUM_PROXIES": values.IntegerValue(
+            None, environ_name="DJANGO_NUM_PROXIES", environ_prefix=None
+        ),
         "DEFAULT_THROTTLE_RATES": {
             # Respondent submissions, per IP and per form (see docs/plan/08-security-privacy.md)
             "response_submit": values.Value(
@@ -322,6 +329,11 @@ class Base(Configuration):
             "export": values.Value(
                 default="10/hour",
                 environ_name="THROTTLE_EXPORT",
+                environ_prefix=None,
+            ),
+            "invitation": values.Value(
+                default="50/hour",
+                environ_name="THROTTLE_INVITATION",
                 environ_prefix=None,
             ),
         },
@@ -421,6 +433,14 @@ class Base(Configuration):
     )
     FORMS_ALLOW_PUBLIC_RESPONSES = values.BooleanValue(
         default=True, environ_name="FORMS_ALLOW_PUBLIC_RESPONSES", environ_prefix=None
+    )
+    # Responses a form accepts before it counts as closed (None: unlimited).
+    FORMS_MAX_RESPONSES_PER_FORM = values.IntegerValue(
+        100000, environ_name="FORMS_MAX_RESPONSES_PER_FORM", environ_prefix=None
+    )
+    # Longest accepted body of a request, in bytes (`DATA_UPLOAD_MAX_MEMORY_SIZE` in Django).
+    DATA_UPLOAD_MAX_MEMORY_SIZE = values.PositiveIntegerValue(
+        1024 * 1024, environ_name="DATA_UPLOAD_MAX_MEMORY_SIZE", environ_prefix=None
     )
 
     # Drive integration (responses spreadsheet, see doc 06)
@@ -653,6 +673,8 @@ class Base(Configuration):
                 environment=cls.__name__.lower(),
                 release=get_release(),
                 integrations=[DjangoIntegration()],
+                before_send=scrub_event,
+                max_request_body_size="never",
             )
             sentry_sdk.set_tag("application", "backend")
 
@@ -792,7 +814,9 @@ class Production(Base):
     #
     # In other cases, you should comment the following line to avoid security issues.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_HSTS_SECONDS = 60
+    SECURE_HSTS_SECONDS = values.IntegerValue(
+        31536000, environ_name="DJANGO_SECURE_HSTS_SECONDS", environ_prefix=None
+    )
     SECURE_HSTS_PRELOAD = True
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_SSL_REDIRECT = True

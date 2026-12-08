@@ -2,7 +2,7 @@
 
 Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 
-## Current status (2026-12-07) — read this first in a new session
+## Current status (2026-12-08) — read this first in a new session
 
 **Done & committed on `main`:** M0 backend/dev stack/frontend skeleton/mail pipeline; M1 backend
 models + question registry, forms & questions authoring API, public respond API, responses API
@@ -43,30 +43,32 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
    `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
    *Deferred to a later version by the user (2026-12-04).*
-4b. **Security review** (done read-only 2026-12-07; no critical issue, no authz bypass). Fixes to
-   make, in one backend chunk after hidden fields (then review hidden fields too):
-   - [ ] `REST_FRAMEWORK["NUM_PROXIES"]` from `DJANGO_NUM_PROXIES` — today `X-Forwarded-For` spoofing
+4b. **Security review** (done read-only 2026-12-07; no critical issue, no authz bypass). Fixes
+   **done 2026-12-08** (`core/tests/security/`, `test_api_public_forms_{abuse,limits,limit_one}.py`):
+   - [x] `REST_FRAMEWORK["NUM_PROXIES"]` from `DJANGO_NUM_PROXIES` — today `X-Forwarded-For` spoofing
          gives a fresh per-IP submit bucket each request (Helm already sets the env var).
-   - [ ] Enforce `FORMS_ALLOW_PUBLIC_RESPONSES` on `response_reach`; `FORMS_MAX_RESPONSES_PER_FORM`
+   - [x] Enforce `FORMS_ALLOW_PUBLIC_RESPONSES` on `response_reach`; `FORMS_MAX_RESPONSES_PER_FORM`
          cap in `_create_response` (under the lock); `Form.is_blocked` (doc 08).
-   - [ ] Size limits: `DATA_UPLOAD_MAX_MEMORY_SIZE`≈1 MB enforced for JSON bodies, cap answer keys,
+   - [x] Size limits: `DATA_UPLOAD_MAX_MEMORY_SIZE`≈1 MB enforced for JSON bodies, cap answer keys,
          `max_length` on settings strings and question title/description; guard JSON depth in `has_nul`.
-   - [ ] Choice `parse_answer`: type-check before set lookups (unauthenticated 500 today).
-   - [ ] Sentry `before_send` scrubbing request bodies / answers.
-   - [ ] `limit_one_response`: re-check inside the submit lock; anonymous fingerprint cookie or
+   - [x] Choice `parse_answer`: type-check before set lookups (unauthenticated 500 today).
+   - [x] Sentry `before_send` scrubbing request bodies / answers.
+   - [x] `limit_one_response`: re-check inside the submit lock; anonymous fingerprint cookie or
          document "signed-in only".
-   - [ ] Closed restricted form: don't return the schema to non-invited users.
-   - [ ] Per-form submit throttle: only count valid slugs, after the per-IP throttle.
-   - [ ] Mail subjects: collapse whitespace (newline in title → `BadHeaderError` aborts the task).
-   - [ ] Confirm `returnTo` validation on `authenticate/`; `X-Robots-Tag: noindex` on `/f/`;
+   - [x] Closed restricted form: don't return the schema to non-invited users.
+   - [x] Per-form submit throttle: only count valid slugs, after the per-IP throttle.
+   - [x] Mail subjects: collapse whitespace (newline in title → `BadHeaderError` aborts the task).
+   - [x] Confirm `returnTo` validation on `authenticate/` (mozilla-django-oidc `get_next_url` checks
+         host + scheme); `X-Robots-Tag: noindex` on `/f/`;
          invitation throttle; consider HSTS > 60 s in Production.
 5. **Dutch translations are partial:** `nl` has no `form`, `editor`, `respond`, `send` sections
    (falls back to English); fill them in one pass.
 5b. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → pulled
-   forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → ~~editor **preview**~~ (done: `/forms/<id>/preview`, no API submit) → **pre-filled
-   links + hidden fields** (question `key`) → Drive
+   forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → ~~editor **preview**~~ (done: `/forms/<id>/preview`, no API submit) → ~~**pre-filled
+   links + hidden fields**~~ (done: question `key`, "Get pre-filled link" from the ⋯ menu, hidden fields in
+   Settings, columns in table/detail/exports) → Drive
    sheet with the fake `DriveClient` → then the remaining M1 polish (grid, right panel, outline,
    preview).
 
@@ -153,7 +155,7 @@ QR code, Drive "choose folder" via SDK picker, response filters, zip of uploads.
 Restricted respondent allow-list + invitations, **respondent teams (People)**, daily digest.
 
 **v0.2b — registration & data quality (≈3 w)**
-- [ ] Question `key` + **pre-filled links** + **hidden fields** (columns in table/exports/Drive sheet).
+- [x] Question `key` + **pre-filled links** + **hidden fields** (columns in table/exports; Drive sheet still to do).
 - [ ] **Option quotas + waitlist** (counters in submit transaction, promotion on delete, emails).
 - [ ] **Server-side drafts** (save & continue later).
 - [ ] **Identity autofill** from OIDC claims (+ locked mode).
