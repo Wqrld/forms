@@ -13,9 +13,12 @@ Create forms, share a link, collect answers — designed to fit in next to
 > It reuses La Suite's open-source design system and conventions so that it *could* join the
 > suite; whether it ever does is up to the La Suite maintainers.
 
-> 🚧 **Status: early implementation.** This repository holds the product design, the implementation
-> plan, a clickable prototype and the scaffolding of
-> [Milestone 0](docs/plan/09-roadmap.md); the app itself is not usable yet.
+> 🚧 **Status: working MVP, under active development.** You can build a form, publish it, share
+> it with collaborators, send it (link, embed code, QR code, pre-filled links), collect responses
+> and explore them (charts, table, one-by-one view, CSV/XLSX/ODS export), with email
+> notifications and respondent receipts. Still to come: the Drive spreadsheet, conditions and
+> pages, and the Kubernetes/Helm deployment. See the
+> [roadmap](docs/plan/09-roadmap.md) for what is done and what is next.
 
 ## What it does
 
@@ -54,7 +57,7 @@ Forms runs like the other La Suite apps: Docker Compose and a Makefile. You need
 
 ```bash
 make bootstrap   # build images, create env files, migrate, build mails, start everything
-make demo        # optional: reset the database and create demo users
+make demo        # optional: reset the database and create demo users, forms and responses
 ```
 
 Then open http://localhost:8700 and log in with `forms` / `forms` (Keycloak realm `forms`).
@@ -77,10 +80,10 @@ Useful targets (run `make help` for the full list):
 ```bash
 make run          # start the stack        make stop / make down
 make migrate      # apply migrations       make makemigrations
-make test         # backend tests (parallel) make test-back
+make test         # backend tests         make test-back-parallel
 make lint         # ruff + pylint          make frontend-lint
 make mails-build  # build email templates from src/mail
-make build-k8s-cluster && make start-tilt   # local Kubernetes (kind + Tilt)
+make run-tests-e2e -- --project chromium   # Playwright end-to-end tests
 ```
 
 Local settings go in the git-ignored `env.d/development/*.local` files.
