@@ -11,19 +11,25 @@ and this project adheres to
 ### Added
 
 - 💚(ci) run the e2e tests on ubuntu 24.04, which playwright supports
-- ✨(backend) schedule the opening and closing of a form and limit its responses
-- ✨(frontend) add the schedule and the response limit to the settings and the status badges
+- ✨(backend) schedule the opening and closing of a form and limit its
+  responses
+- ✨(frontend) add the schedule and the response limit to the settings and
+  the status badges
 - ✨(backend) add the number, rating and time question types
-- ✨(frontend) add the number, rating and time questions to the editor, respond page and results
+- ✨(frontend) add the number, rating and time questions to the editor,
+  respond page and results
 - ✨(helm) add the forms helm chart, helmfile and local kind/tilt tooling
 - 👷(ci) add the helm lint workflow
 - 👷(ci) add lint, test, e2e and image build workflows
-- 🐳(docker) default the production images to an un-privileged user and disable gunicorn's control socket
+- 🐳(docker) default the production images to an un-privileged user and
+  disable gunicorn's control socket
 - ✨(backend) send a daily digest of new responses
 - ✨(frontend) offer the daily digest in the notifications popover
-- ✨(backend) export large response sets asynchronously with an export ready email
+- ✨(backend) export large response sets asynchronously with an export ready
+  email
 - ✨(frontend) tell the user when an export is prepared by email
-- 🌐(backend) fill the dutch and french translations of the emails and api messages
+- 🌐(backend) fill the dutch and french translations of the emails and api
+  messages
 - 🌐(frontend) complete the dutch translations
 - ✨(frontend) add the outline to the editor
 - ✨(frontend) add the grid view and the info panel to the explorer
@@ -31,15 +37,20 @@ and this project adheres to
 - ✨(backend) add the drive offline-access consent flow
 - ✨(backend) add the direct drive client with token refresh
 - ✨(frontend) add the drive spreadsheet card to the responses tab
-- ✨(backend) sync the responses to a spreadsheet in drive, with a fake drive for development
+- ✨(backend) sync the responses to a spreadsheet in drive, with a fake drive
+  for development
 - ✨(frontend) add pre-filled links and hidden fields
-- 🔒️(backend) harden the respond api: proxies, size limits, response cap, form blocking
+- 🔒️(backend) harden the respond api: proxies, size limits, response cap,
+  form blocking
 - ✨(backend) add question keys and hidden fields for pre-filled links
 - ✨(frontend) add a preview of the draft to the editor
 - ✨(frontend) add a qr code tab to the send modal
-- ✨(backend) send respondents a copy of their answers, verified emails only by default
-- ✨(frontend) add the notifications bell, the unsubscribe page and the copy checkbox
-- ✨(backend) email collaborators about new responses, with burst summaries and one-click unsubscribe
+- ✨(backend) send respondents a copy of their answers, verified emails only
+  by default
+- ✨(frontend) add the notifications bell, the unsubscribe page and the copy
+  checkbox
+- ✨(backend) email collaborators about new responses, with burst summaries
+  and one-click unsubscribe
 - 🎉(project) bootstrap forms proposal: design, plan and prototype
 - 🔧(project) add Makefile, compose stack, Keycloak realm and dev tooling
 - ✨(backend) bootstrap django project with users, OIDC login and config API
@@ -76,7 +87,9 @@ and this project adheres to
 ### Fixed
 
 - 🐛(frontend) fix api contract and draft-saving issues found in review
-- 🐛(backend) rename the respond honeypot field so browsers do not autofill it
+- 🐛(backend) rename the respond honeypot field so browsers do not autofill
+  it
 - 🐛(backend) allow the If-Match header in CORS preflights
 - 💚(e2e) fix the forms e2e specs on their first run
-- 💄(frontend) align editor, explorer, settings and share modal with the prototype
+- 💄(frontend) align editor, explorer, settings and share modal with the
+  prototype
