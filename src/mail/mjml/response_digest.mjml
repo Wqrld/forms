@@ -1,0 +1,51 @@
+<mjml>
+  <mj-include path="./partial/header.mjml" />
+
+  <mj-body background-color="#F5F6F8">
+    <mj-raw>{% load i18n %}</mj-raw>
+    <mj-wrapper css-class="wrapper">
+      <mj-section padding="20px 20px 0px 20px">
+        <mj-column>
+          <mj-image src="{{logo_img}}" width="160px" align="left" alt="{% trans 'Logo email' %}" />
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0px 20px 20px 20px">
+        <mj-column>
+          <mj-text>
+            <h1>{{title}}</h1>
+          </mj-text>
+          <mj-raw>{% for form in forms %}</mj-raw>
+          <mj-text font-size="16px" padding-bottom="0px">
+            <strong>{{form.title}}</strong>
+          </mj-text>
+          <mj-text font-size="14px" color="#626A80">
+            {{form.summary}}
+          </mj-text>
+          <mj-raw>{% for response in form.responses %}</mj-raw>
+          <mj-text font-size="14px" color="#626A80" padding-bottom="0px">
+            {{response.meta}}
+          </mj-text>
+          <mj-raw>{% for row in response.answers %}</mj-raw>
+          <mj-text font-size="14px" padding-bottom="0px">
+            <strong>{{row.question}}</strong><br />
+            <span style="white-space: pre-line;">{{row.answer}}</span>
+          </mj-text>
+          <mj-raw>{% endfor %}{% endfor %}</mj-raw>
+          <mj-text font-size="14px">
+            <a href="{{form.link}}">{% trans "View responses" %}</a> · <a href="{{form.unsubscribe_link}}">{% trans "Turn off for this form" %}</a>
+          </mj-text>
+          <mj-raw>{% endfor %}</mj-raw>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0px 20px 20px 20px">
+        <mj-column>
+          <mj-divider border-width="1px" border-style="solid" border-color="#E1E3E8" />
+          <mj-text font-size="14px" color="#626A80">
+            <p>{% blocktrans %}You receive this because you chose a daily digest of the responses to these forms.{% endblocktrans %}</p>
+            <p>{% blocktrans %}Brought to you by {{brandname}}{% endblocktrans %}</p>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

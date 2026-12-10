@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMutationSetSubscription, useSubscription } from "../api/hooks";
 import { NotificationMode } from "../api/types";
 
-const MODES: NotificationMode[] = ["each", "off"];
+const MODES: NotificationMode[] = ["each", "daily_digest", "off"];
 
 /** Bell of the top bar: how the current user is emailed about new responses. */
 export const NotificationsMenu = ({ formId }: { formId: string }) => {
@@ -74,8 +74,8 @@ export const NotificationsMenu = ({ formId }: { formId: string }) => {
               />
               <span>
                 {t(`notifications.mode.${value}`)}
-                {value === "each" && (
-                  <small>{t("notifications.mode.each_help")}</small>
+                {(value === "each" || value === "daily_digest") && (
+                  <small>{t(`notifications.mode.${value}_help`)}</small>
                 )}
               </span>
             </label>

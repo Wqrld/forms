@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) send a daily digest of new responses
+- ✨(frontend) offer the daily digest in the notifications popover
 - ✨(backend) export large response sets asynchronously with an export ready email
 - ✨(frontend) tell the user when an export is prepared by email
 - 🌐(backend) fill the dutch and french translations of the emails and api messages

@@ -104,3 +104,21 @@ def test_api_forms_create_subscribes_the_creator():
     assert models.NotificationSubscription.objects.filter(mode="each").count() == 2
     assert models.NotificationSubscription.objects.get(form=form).user == user
     assert models.NotificationSubscription.objects.get(form=copy).user == user
+
+
+def test_api_notifications_me_update_accepts_the_daily_digest():
+    """The daily digest is a mode of the subscription."""
+    user = factories.UserFactory()
+    form = factories.FormAccessFactory(user=user, role="owner").form
+    client = APIClient()
+    client.force_login(user)
+
+    response = client.put(
+        f"/api/v1.0/forms/{form.id}/notifications/me/",
+        {"mode": "daily_digest", "include_answers": False},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"mode": "daily_digest", "include_answers": False}
+    assert models.NotificationSubscription.objects.get(form=form, user=user).mode == "daily_digest"

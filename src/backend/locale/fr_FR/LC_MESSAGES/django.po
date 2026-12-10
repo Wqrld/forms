@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:34+0000\n"
+"POT-Creation-Date: 2026-12-10 14:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -149,57 +149,56 @@ msgstr "Vous avez déjà répondu à ce formulaire."
 msgid "This form was updated, please reload it."
 msgstr "Ce formulaire a été mis à jour, veuillez le recharger."
 
-#: core/api/viewsets.py:394
+#: core/api/viewsets.py:396
 msgid "Only owners of a form can assign other users as owners."
 msgstr ""
-"Seuls les propriétaires d'un formulaire peuvent nommer d'autres utilisateurs"
-" propriétaires."
+"Seuls les propriétaires d'un formulaire peuvent nommer d'autres utilisateurs "
+"propriétaires."
 
-#: core/api/viewsets.py:453
+#: core/api/viewsets.py:455
 msgid "Only owners of a form can invite other users as owners."
 msgstr ""
 "Seuls les propriétaires d'un formulaire peuvent inviter d'autres "
 "utilisateurs en tant que propriétaires."
 
-#: core/api/viewsets.py:518
+#: core/api/viewsets.py:520
 #, python-format
 msgid "A form cannot have more than %(max)s questions."
 msgstr "Un formulaire ne peut pas comporter plus de %(max)s questions."
 
-#: core/api/viewsets.py:591
+#: core/api/viewsets.py:593
 msgid "The order must list every question of the form exactly once."
-msgstr ""
-"L'ordre doit lister chaque question du formulaire exactement une fois."
+msgstr "L'ordre doit lister chaque question du formulaire exactement une fois."
 
-#: core/api/viewsets.py:661
+#: core/api/viewsets.py:663
 msgid "This question does not have text answers."
 msgstr "Cette question n'a pas de réponses textuelles."
 
-#: core/api/viewsets.py:755
+#: core/api/viewsets.py:798
 msgid "This link is invalid or has expired."
 msgstr "Ce lien est invalide ou a expiré."
 
-#: core/api/viewsets.py:922
+#: core/api/viewsets.py:965
 msgid "This value is too long."
 msgstr "Cette valeur est trop longue."
 
-#: core/api/viewsets.py:937
+#: core/api/viewsets.py:980
 msgid "This field is required."
 msgstr "Ce champ est obligatoire."
 
-#: core/api/viewsets.py:1228
+#: core/api/viewsets.py:1271
 msgid "Connect Drive first."
 msgstr "Connectez d'abord Drive."
 
-#: core/api/viewsets.py:1236
+#: core/api/viewsets.py:1279
 msgid "This form already has a responses spreadsheet."
 msgstr "Ce formulaire a déjà un tableur de réponses."
 
-#: core/api/viewsets.py:1262
+#: core/api/viewsets.py:1305
 msgid "Create a new spreadsheet."
 msgstr "Créez un nouveau tableur."
 
-#: core/api/viewsets.py:1269
+#: core/api/viewsets.py:1312
 msgid "The owner of the spreadsheet must connect Drive again."
 msgstr "Le propriétaire du tableur doit reconnecter Drive."
 
@@ -273,13 +272,13 @@ msgid ""
 "We couldn't find a user with this sub but the email is already associated "
 "with a registered user."
 msgstr ""
-"Nous n'avons pas trouvé d'utilisateur avec ce sub, mais l'adresse e-mail est"
-" déjà associée à un utilisateur enregistré."
+"Nous n'avons pas trouvé d'utilisateur avec ce sub, mais l'adresse e-mail est "
+"déjà associée à un utilisateur enregistré."
 
 #: core/models.py:125
 msgid ""
-"Enter a valid sub. This value may contain only letters, numbers, and "
-"@/./+/-/_/: characters."
+"Enter a valid sub. This value may contain only letters, numbers, and @/./+/-/"
+"_/: characters."
 msgstr ""
 "Saisissez un sub valide. Cette valeur ne peut contenir que des lettres, des "
 "chiffres et les caractères @/./+/-/_/:."
@@ -293,8 +292,8 @@ msgid ""
 "Required. 255 characters or fewer. Letters, numbers, and @/./+/-/_/: "
 "characters only."
 msgstr ""
-"Obligatoire. 255 caractères maximum. Lettres, chiffres et caractères "
-"@/./+/-/_/: uniquement."
+"Obligatoire. 255 caractères maximum. Lettres, chiffres et caractères @/./+/-/"
+"_/: uniquement."
 
 #: core/models.py:142
 msgid "full name"
@@ -338,8 +337,7 @@ msgstr "statut équipe"
 
 #: core/models.py:174
 msgid "Whether the user can log into this admin site."
-msgstr ""
-"Indique si l'utilisateur peut se connecter à ce site d'administration."
+msgstr "Indique si l'utilisateur peut se connecter à ce site d'administration."
 
 #: core/models.py:177
 msgid "active"
@@ -350,8 +348,8 @@ msgid ""
 "Whether this user should be treated as active. Unselect this instead of "
 "deleting accounts."
 msgstr ""
-"Indique si cet utilisateur doit être traité comme actif. Décochez cette case"
-" plutôt que de supprimer des comptes."
+"Indique si cet utilisateur doit être traité comme actif. Décochez cette case "
+"plutôt que de supprimer des comptes."
 
 #: core/models.py:188
 msgid "Claims from the OIDC token."
@@ -527,7 +525,7 @@ msgstr "Numéro d'ordre dans le formulaire."
 msgid "response"
 msgstr "réponse"
 
-#: core/models.py:860 core/models.py:1310
+#: core/models.py:860 core/models.py:1362
 msgid "responses"
 msgstr "réponses"
 
@@ -615,95 +613,115 @@ msgstr "inclure les réponses"
 msgid "Include the answers in the email body."
 msgstr "Inclure les réponses dans le corps de l'e-mail."
 
-#: core/models.py:1141
+#: core/models.py:1143
 msgid "notification subscription"
 msgstr "abonnement aux notifications"
 
-#: core/models.py:1142
+#: core/models.py:1144
 msgid "notification subscriptions"
 msgstr "abonnements aux notifications"
 
-#: core/models.py:1147
+#: core/models.py:1149
 msgid "This user already has a subscription to this form."
 msgstr "Cet utilisateur est déjà abonné à ce formulaire."
 
-#: core/models.py:1158
+#: core/models.py:1160
 msgid "Response notification"
 msgstr "Notification de réponse"
 
-#: core/models.py:1159
+#: core/models.py:1161
 msgid "Responses summary"
 msgstr "Récapitulatif des réponses"
 
-#: core/models.py:1160
+#: core/models.py:1162
 msgid "Respondent receipt"
 msgstr "Accusé de réception du répondant"
 
-#: core/models.py:1166
+#: core/models.py:1163
+msgid "Export ready"
+msgstr "Export prêt"
+
+#: core/models.py:1164
+msgid "Responses digest"
+msgstr "Résumé des réponses"
+
+#: core/models.py:1170 core/models.py:1238
 msgid "Pending"
 msgstr "En attente"
 
-#: core/models.py:1167
+#: core/models.py:1171
 msgid "Sent"
 msgstr "Envoyé"
 
-#: core/models.py:1168
+#: core/models.py:1172 core/models.py:1240
 msgid "Failed"
 msgstr "Échec"
 
-#: core/models.py:1191
+#: core/models.py:1204
 msgid "email delivery"
 msgstr "envoi d'e-mail"
 
-#: core/models.py:1192
+#: core/models.py:1205
 msgid "email deliveries"
 msgstr "envois d'e-mails"
 
-#: core/models.py:1219 core/models.py:1265
+#: core/models.py:1239
+msgid "Done"
+msgstr "Terminé"
+
+#: core/models.py:1261
+msgid "export"
+msgstr "export"
+
+#: core/models.py:1262
+msgid "exports"
+msgstr "exports"
+
+#: core/models.py:1271 core/models.py:1317
 msgid "Active"
 msgstr "Actif"
 
-#: core/models.py:1220
+#: core/models.py:1272
 msgid "Revoked"
 msgstr "Révoqué"
 
-#: core/models.py:1221 core/models.py:1267
+#: core/models.py:1273 core/models.py:1319
 msgid "Error"
 msgstr "Erreur"
 
-#: core/models.py:1241
+#: core/models.py:1293
 msgid "Drive connection"
 msgstr "Connexion Drive"
 
-#: core/models.py:1242
+#: core/models.py:1294
 msgid "Drive connections"
 msgstr "Connexions Drive"
 
-#: core/models.py:1256
+#: core/models.py:1308
 msgid "Excel (.xlsx)"
 msgstr "Excel (.xlsx)"
 
-#: core/models.py:1257
+#: core/models.py:1309
 msgid "OpenDocument (.ods)"
 msgstr "OpenDocument (.ods)"
 
-#: core/models.py:1264
+#: core/models.py:1316
 msgid "Syncing"
 msgstr "Synchronisation en cours"
 
-#: core/models.py:1269
+#: core/models.py:1321
 msgid "Paused"
 msgstr "En pause"
 
-#: core/models.py:1271
+#: core/models.py:1323
 msgid "Broken"
 msgstr "Interrompu"
 
-#: core/models.py:1300
+#: core/models.py:1352
 msgid "Drive spreadsheet link"
 msgstr "Lien de tableur Drive"
 
-#: core/models.py:1301
+#: core/models.py:1353
 msgid "Drive spreadsheet links"
 msgstr "Liens de tableur Drive"
 
@@ -755,105 +773,119 @@ msgstr "(supprimé)"
 msgid "Submitted at"
 msgstr "Envoyé le"
 
-#: core/tasks/mail.py:46
+#: core/tasks/mail.py:48
 #, python-format
 msgid "%(name)s shared a form with you!"
 msgstr "%(name)s a partagé un formulaire avec vous !"
 
-#: core/tasks/mail.py:48
+#: core/tasks/mail.py:50
 #, python-format
 msgid "%(name)s invited you with the role \"%(role)s\" on the form: %(form)s"
 msgstr ""
-"%(name)s vous a invité avec le rôle « %(role)s » sur le formulaire : "
-"%(form)s"
+"%(name)s vous a invité avec le rôle « %(role)s » sur le formulaire : %(form)s"
 
-#: core/tasks/mail.py:51
+#: core/tasks/mail.py:53
 msgid "Open"
 msgstr "Ouvrir"
 
-#: core/tasks/mail.py:57
+#: core/tasks/mail.py:59
 #, python-format
 msgid "%(name)s shared a form with you: %(form)s"
 msgstr "%(name)s a partagé un formulaire avec vous : %(form)s"
 
-#: core/tasks/mail.py:211
+#: core/tasks/mail.py:213
 #, python-format
 msgid "New response to “%(form)s”"
 msgstr "Nouvelle réponse à « %(form)s »"
 
-#: core/tasks/mail.py:212
+#: core/tasks/mail.py:214
 #, python-format
 msgid "%(form)s received a new response."
 msgstr "%(form)s a reçu une nouvelle réponse."
 
-#: core/tasks/mail.py:213
+#: core/tasks/mail.py:215
 msgid "View response"
 msgstr "Voir la réponse"
 
-#: core/tasks/mail.py:214
+#: core/tasks/mail.py:216 core/tasks/mail.py:350
 msgid "Anonymous"
 msgstr "Anonyme"
 
-#: core/tasks/mail.py:220
+#: core/tasks/mail.py:222
 #, python-format
 msgid "New response to “%(form)s” (#%(number)d)"
 msgstr "Nouvelle réponse à « %(form)s » (n°%(number)d)"
 
-#: core/tasks/mail.py:265
+#: core/tasks/mail.py:267
 #, python-format
 msgid "%(count)d new response to “%(form)s”"
 msgid_plural "%(count)d new responses to “%(form)s”"
 msgstr[0] "%(count)d nouvelle réponse à « %(form)s »"
 msgstr[1] "%(count)d nouvelles réponses à « %(form)s »"
 
-#: core/tasks/mail.py:274
+#: core/tasks/mail.py:276
 #, python-format
 msgid "%(form)s received %(count)d new response."
 msgid_plural "%(form)s received %(count)d new responses."
 msgstr[0] "%(form)s a reçu %(count)d nouvelle réponse."
 msgstr[1] "%(form)s a reçu %(count)d nouvelles réponses."
 
-#: core/tasks/mail.py:279
+#: core/tasks/mail.py:281 core/templates/mail/html/response_digest.html:204
+#: core/templates/mail/text/response_digest.txt:18
 msgid "View responses"
 msgstr "Voir les réponses"
 
-#: core/tasks/mail.py:365
+#: core/tasks/mail.py:366
+#, python-format
+msgid "%(count)d new response"
+msgid_plural "%(count)d new responses"
+msgstr[0] "%(count)d nouvelle réponse"
+msgstr[1] "%(count)d nouvelles réponses"
+
+#: core/tasks/mail.py:424
+#, python-format
+msgid "Forms daily digest: %(count)d new response"
+msgid_plural "Forms daily digest: %(count)d new responses"
+msgstr[0] "Résumé quotidien de Forms : %(count)d nouvelle réponse"
+msgstr[1] "Résumé quotidien de Forms : %(count)d nouvelles réponses"
+
+#: core/tasks/mail.py:522
 #, python-format
 msgid "Copy of your answers to “%(form)s”"
 msgstr "Copie de vos réponses à « %(form)s »"
 
-#: core/tasks/mail.py:369
+#: core/tasks/mail.py:526
 #, python-format
 msgid "Thank you! Here is a copy of your answers to “%(form)s”."
 msgstr "Merci ! Voici une copie de vos réponses à « %(form)s »."
 
-#: core/tasks/mail.py:384
+#: core/tasks/mail.py:541
 #, python-format
 msgid ""
-"Forms can no longer write to your Drive, so your responses spreadsheet is no"
-" longer updated. Connect Drive again from the responses page to resume it."
+"Forms can no longer write to your Drive, so your responses spreadsheet is no "
+"longer updated. Connect Drive again from the responses page to resume it."
 msgid_plural ""
-"Forms can no longer write to your Drive, so %(count)d responses spreadsheets"
-" are no longer updated. Connect Drive again from the responses page to "
-"resume them."
+"Forms can no longer write to your Drive, so %(count)d responses spreadsheets "
+"are no longer updated. Connect Drive again from the responses page to resume "
+"them."
 msgstr[0] ""
-"Forms ne peut plus écrire dans votre Drive : votre tableur de réponses n'est"
-" donc plus mis à jour. Reconnectez Drive depuis la page des réponses pour le"
-" réactiver."
+"Forms ne peut plus écrire dans votre Drive : votre tableur de réponses n'est "
+"donc plus mis à jour. Reconnectez Drive depuis la page des réponses pour le "
+"réactiver."
 msgstr[1] ""
 "Forms ne peut plus écrire dans votre Drive : %(count)d tableurs de réponses "
 "ne sont donc plus mis à jour. Reconnectez Drive depuis la page des réponses "
 "pour les réactiver."
 
-#: core/tasks/mail.py:392
+#: core/tasks/mail.py:549
 msgid ""
 "The responses spreadsheet was deleted from Drive, or you lost access to it. "
 "Create a new spreadsheet from the responses page."
 msgstr ""
-"Le tableur de réponses a été supprimé de Drive, ou vous n'y avez plus accès."
-" Créez un nouveau tableur depuis la page des réponses."
+"Le tableur de réponses a été supprimé de Drive, ou vous n'y avez plus accès. "
+"Créez un nouveau tableur depuis la page des réponses."
 
-#: core/tasks/mail.py:397
+#: core/tasks/mail.py:554
 msgid ""
 "The responses spreadsheet is now larger than Drive accepts and is no longer "
 "updated. Download the responses from the responses page instead."
@@ -862,7 +894,7 @@ msgstr ""
 "n'est plus mis à jour. Téléchargez plutôt les réponses depuis la page des "
 "réponses."
 
-#: core/tasks/mail.py:401
+#: core/tasks/mail.py:558
 msgid ""
 "The responses spreadsheet could not be updated several times in a row, so "
 "its updates are paused. Use \"Sync now\" on the responses page to try again."
@@ -871,29 +903,80 @@ msgstr ""
 "ses mises à jour sont donc suspendues. Utilisez « Synchroniser maintenant » "
 "sur la page des réponses pour réessayer."
 
-#: core/tasks/mail.py:425
+#: core/tasks/mail.py:582
 msgid "Your responses spreadsheet is no longer updated"
 msgstr "Votre tableur de réponses n'est plus mis à jour"
 
-#: core/tasks/mail.py:430
+#: core/tasks/mail.py:587
 msgid "Open the responses"
 msgstr "Ouvrir les réponses"
 
-#: core/tasks/mail.py:433
+#: core/tasks/mail.py:590
 #, python-format
 msgid "%(form)s: the responses spreadsheet is no longer updated"
 msgstr "%(form)s : le tableur de réponses n'est plus mis à jour"
 
+#: core/tasks/mail.py:640
+#, python-format
+msgid "Your export of “%(form)s” is ready"
+msgstr "Votre export de « %(form)s » est prêt"
+
+#: core/tasks/mail.py:644
+#, python-format
+msgid "The export of the responses to “%(form)s” is ready."
+msgstr "L'export des réponses à « %(form)s » est prêt."
+
+#: core/tasks/mail.py:647
+#, python-format
+msgid "%(count)d response · %(format)s file · available until %(expiry)s"
+msgid_plural ""
+"%(count)d responses · %(format)s file · available until %(expiry)s"
+msgstr[0] ""
+"%(count)d réponse · fichier %(format)s · disponible jusqu'au %(expiry)s"
+msgstr[1] ""
+"%(count)d réponses · fichier %(format)s · disponible jusqu'au %(expiry)s"
+
+#: core/tasks/mail.py:656
+msgid "Download"
+msgstr "Télécharger"
+
+#: core/templates/mail/html/export_ready.html:151
 #: core/templates/mail/html/respondent_receipt.html:151
+#: core/templates/mail/html/response_digest.html:151
 #: core/templates/mail/html/response_notification.html:151
 #: core/templates/mail/html/response_summary.html:151
 #: core/templates/mail/html/template.html:155
+#: core/templates/mail/text/export_ready.txt:4
 #: core/templates/mail/text/respondent_receipt.txt:4
+#: core/templates/mail/text/response_digest.txt:4
 #: core/templates/mail/text/response_notification.txt:4
 #: core/templates/mail/text/response_summary.txt:4
 #: core/templates/mail/text/template.txt:4
 msgid "Logo email"
 msgstr "Logo e-mail"
+
+#: core/templates/mail/html/export_ready.html:234
+#: core/templates/mail/text/export_ready.txt:13
+msgid ""
+"You receive this because you asked for an export of the responses. Sign in "
+"to Forms to download it."
+msgstr ""
+"Vous recevez ce message car vous avez demandé un export des réponses. "
+"Connectez-vous à Forms pour le télécharger."
+
+#: core/templates/mail/html/export_ready.html:235
+#: core/templates/mail/html/respondent_receipt.html:238
+#: core/templates/mail/html/response_digest.html:238
+#: core/templates/mail/html/response_notification.html:245
+#: core/templates/mail/html/response_summary.html:231
+#: core/templates/mail/text/export_ready.txt:15
+#: core/templates/mail/text/respondent_receipt.txt:22
+#: core/templates/mail/text/response_digest.txt:23
+#: core/templates/mail/text/response_notification.txt:21
+#: core/templates/mail/text/response_summary.txt:13
+#, python-format
+msgid "Brought to you by %(brandname)s"
+msgstr "Proposé par %(brandname)s"
 
 #: core/templates/mail/html/respondent_receipt.html:186
 #: core/templates/mail/html/response_notification.html:186
@@ -908,15 +991,18 @@ msgid "You received this because you asked for a copy of your answers."
 msgstr ""
 "Vous recevez ce message car vous avez demandé une copie de vos réponses."
 
-#: core/templates/mail/html/respondent_receipt.html:238
-#: core/templates/mail/html/response_notification.html:245
-#: core/templates/mail/html/response_summary.html:231
-#: core/templates/mail/text/respondent_receipt.txt:22
-#: core/templates/mail/text/response_notification.txt:21
-#: core/templates/mail/text/response_summary.txt:13
-#, python-format
-msgid "Brought to you by %(brandname)s"
-msgstr "Proposé par %(brandname)s"
+#: core/templates/mail/html/response_digest.html:204
+#: core/templates/mail/text/response_digest.txt:18
+msgid "Turn off for this form"
+msgstr "Désactiver pour ce formulaire"
+
+#: core/templates/mail/html/response_digest.html:237
+#: core/templates/mail/text/response_digest.txt:21
+msgid ""
+"You receive this because you chose a daily digest of the responses to these "
+"forms."
+msgstr ""
+"Vous recevez ce message car vous avez choisi un résumé quotidien des réponses à ces formulaires."
 
 #: core/templates/mail/html/response_notification.html:196
 #: core/templates/mail/text/response_notification.txt:14
@@ -969,32 +1055,3 @@ msgstr "Allemand"
 #: forms_project/settings.py:161
 msgid "Dutch"
 msgstr "Néerlandais"
-
-msgid "Export ready"
-msgstr "Export prêt"
-
-msgid "Done"
-msgstr "Terminé"
-
-msgid "export"
-msgstr "export"
-
-msgid "exports"
-msgstr "exports"
-
-msgid "Your export of “%(form)s” is ready"
-msgstr "Votre export de « %(form)s » est prêt"
-
-msgid "The export of the responses to “%(form)s” is ready."
-msgstr "L'export des réponses à « %(form)s » est prêt."
-
-msgid "Download"
-msgstr "Télécharger"
-
-msgid "You receive this because you asked for an export of the responses. Sign in to Forms to download it."
-msgstr "Vous recevez ce message car vous avez demandé un export des réponses. Connectez-vous à Forms pour le télécharger."
-
-msgid "%(count)d response · %(format)s file · available until %(expiry)s"
-msgid_plural "%(count)d responses · %(format)s file · available until %(expiry)s"
-msgstr[0] "%(count)d réponse · fichier %(format)s · disponible jusqu'au %(expiry)s"
-msgstr[1] "%(count)d réponses · fichier %(format)s · disponible jusqu'au %(expiry)s"

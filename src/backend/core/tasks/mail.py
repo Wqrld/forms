@@ -3,12 +3,15 @@
 import hashlib
 import logging
 import smtplib
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives, send_mail
+from django.db.models import Q
 from django.template import Context
 from django.template.loader import get_template, render_to_string
+from django.utils import timezone
 from django.utils.translation import gettext, ngettext, override
 
 from celery import shared_task
@@ -285,6 +288,159 @@ def send_response_summary(form_id):
     # and their summary row stays `failed`.
     if errors:
         logger.warning("Summary mail of the form %s failed: %s", form_id, errors[0])
+
+
+DIGEST_FIRST_WINDOW = timedelta(hours=24)
+# How many of the latest responses of a form a digest shows, and how many answers of each.
+DIGEST_MAX_RESPONSES = 3
+DIGEST_MAX_ANSWERS = 5
+
+
+@shared_task(ignore_result=True)
+def send_daily_digests():
+    """
+    Hourly beat: queue the digest of each user with a `daily_digest` subscription for whom it is
+    now `NOTIFICATION_DIGEST_HOUR` in their own timezone (the server one when they have none).
+    """
+    default_zone = timezone.get_default_timezone()
+    now = timezone.now()
+    users = (
+        models.User.objects.filter(
+            is_active=True,
+            notification_subscriptions__mode=models.NotificationModeChoices.DAILY_DIGEST,
+            notification_subscriptions__form__hard_deleted_at__isnull=True,
+        )
+        .exclude(email="")
+        .distinct()
+    )
+    for user in users:
+        local_now = now.astimezone(user.timezone or default_zone)
+        if local_now.hour == settings.NOTIFICATION_DIGEST_HOUR:
+            send_user_digest.delay(str(user.pk), local_now.date().isoformat())
+
+
+def _digest_subscriptions(user):
+    """The digest subscriptions of a user to forms whose responses they still may see."""
+    subscriptions = (
+        models.NotificationSubscription.objects.filter(
+            user=user,
+            mode=models.NotificationModeChoices.DAILY_DIGEST,
+            form__hard_deleted_at__isnull=True,
+        )
+        .select_related("form")
+        .order_by("form__title", "form__created_at")
+    )
+    return [sub for sub in subscriptions if sub.form.get_abilities(user)["responses_list"]]
+
+
+def _digest_form_context(subscription, now):
+    """The block of a form in the digest, or None when it has no new response."""
+    form = subscription.form
+    new_responses = models.Response.objects.filter(
+        form=form,
+        submitted_at__gt=subscription.last_digest_at or now - DIGEST_FIRST_WINDOW,
+        submitted_at__lte=now,
+    )
+    count = new_responses.count()
+    if not count:
+        return None
+
+    rows = []
+    if subscription.include_answers:
+        for response in new_responses.select_related("form_version")[:DIGEST_MAX_RESPONSES]:
+            sender = response.respondent_email or gettext("Anonymous")
+            answers, _ = notifications.build_answer_rows(response, max_rows=DIGEST_MAX_ANSWERS)
+            rows.append(
+                {
+                    "meta": f"#{response.number} · "
+                    f"{notifications.format_date(response.submitted_at)} · {sender}",
+                    "answers": answers,
+                }
+            )
+    unsubscribe_context, headers = _unsubscribe_context(subscription)
+    return {
+        "count": count,
+        "headers": headers,
+        "context": {
+            "title": form.title,
+            "summary": ngettext("%(count)d new response", "%(count)d new responses", count)
+            % {"count": count},
+            "link": _base_context(form)["link"],
+            "unsubscribe_link": unsubscribe_context["unsubscribe_link"],
+            "responses": rows,
+        },
+    }
+
+
+@shared_task(
+    autoretry_for=(smtplib.SMTPException, ConnectionError),
+    max_retries=5,
+    retry_backoff=True,
+    ignore_result=True,
+)
+def send_user_digest(user_id, digest_date):
+    """
+    Mail a user the responses received since their previous digest, all their digest forms in
+    one mail, at most once per local day (`digest_date`). The window of each subscription only
+    advances once the mail left, so a failed mail is retried with the same responses.
+    """
+    if not settings.EMAIL_HOST:
+        logger.debug("EMAIL_HOST host is not set, skipping email sending")
+        return
+
+    user = models.User.objects.filter(pk=user_id, is_active=True).first()
+    if user is None or not user.email:
+        return
+    now = timezone.now()
+    delivery_key = {
+        "kind": models.EmailDeliveryKindChoices.RESPONSE_DIGEST,
+        "digest_date": digest_date,
+        "recipient": user.email,
+    }
+
+    sent = models.EmailDelivery.objects.filter(
+        **delivery_key, status=models.EmailDeliveryStatusChoices.SENT
+    ).first()
+    if sent is not None:  # a retry of a task that died after sending: only close the window
+        models.NotificationSubscription.objects.filter(
+            Q(last_digest_at__isnull=True) | Q(last_digest_at__lt=sent.sent_at),
+            user=user,
+            mode=models.NotificationModeChoices.DAILY_DIGEST,
+        ).update(last_digest_at=sent.sent_at)
+        return
+
+    with override(user.language or settings.LANGUAGE_CODE), timezone.override(user.timezone):
+        blocks = []
+        for subscription in _digest_subscriptions(user):
+            block = _digest_form_context(subscription, now)
+            if block:
+                blocks.append((subscription, block))
+        if not blocks:
+            return
+
+        total = sum(block["count"] for _, block in blocks)
+        subject = ngettext(
+            "Forms daily digest: %(count)d new response",
+            "Forms daily digest: %(count)d new responses",
+            total,
+        ) % {"count": total}
+        context = {
+            "title": subject,
+            "brandname": settings.EMAIL_BRAND_NAME,
+            "domain": settings.EMAIL_URL_APP or "",
+            "logo_img": settings.EMAIL_LOGO_IMG,
+            "forms": [block["context"] for _, block in blocks],
+        }
+        delivery, _ = models.EmailDelivery.objects.get_or_create(**delivery_key)
+        # The unsubscribe header can only name one subscription: the first form's.
+        error = _deliver(
+            delivery, "response_digest", subject, user.email, context, blocks[0][1]["headers"]
+        )
+    if error:
+        raise error
+    models.NotificationSubscription.objects.filter(
+        pk__in=[subscription.pk for subscription, _ in blocks]
+    ).update(last_digest_at=now)
 
 
 RECEIPT_RATE_WINDOW = 60 * 60

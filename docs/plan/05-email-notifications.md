@@ -6,7 +6,7 @@ Requirement: **Forms must send emails on submission.** Two audiences:
 |---|---|---|---|
 | `response_notification` | Each collaborator with `NotificationSubscription.mode = each` | New response (and, P2, edited response) | P1 |
 | `respondent_receipt` | The respondent | Submit, when `send_respondent_copy` = `always`, or `opt_in` and the box was ticked | P1 |
-| `digest` | Collaborators with `mode = daily_digest` | Celery beat, daily at `NOTIFICATION_DIGEST_HOUR` local time | P2 |
+| `digest` | Collaborators with `mode = daily_digest` | Celery beat, hourly, each run mails the users for whom it is `NOTIFICATION_DIGEST_HOUR` (default 8) in their timezone | P1 (done) |
 | `invitation` | Invited collaborator | Share with email (Drive behaviour) | P1 |
 | `respondent_invitation` | Allow-listed respondent | Author clicks "Send invitations" on restricted form | P2 |
 | `export_ready` | Requesting user | Large async export finished | P1 |
@@ -19,6 +19,20 @@ Requirement: **Forms must send emails on submission.** Two audiences:
 Registration forms with `settings.calendar_event` attach an `.ics` (`METHOD:PUBLISH`, generated with
 `icalendar`) to the respondent receipt and to the confirmation page (download link). P3: add the
 event directly in La Suite Calendars via Menshen when the respondent is signed in.
+
+**Daily digest (implemented).** `send_daily_digests` (beat, hourly) queues `send_user_digest(user_id,
+local_date)` for each active user with a `daily_digest` subscription whose local time (`User.timezone`,
+else `TIME_ZONE`) is in `NOTIFICATION_DIGEST_HOUR`. The task builds **one mail per user and day**
+for all their digest forms: per form the title, the count of responses with
+`last_digest_at < submitted_at <= now` (first digest: the last 24 h), a link to the responses page
+and, with `include_answers`, the 3 latest responses with up to 5 answers each (`build_answer_rows`).
+Nothing is sent without new responses. Only forms where the user still has `responses_list`
+(not deleted, not hard deleted) count. Idempotency: `EmailDelivery(kind=response_digest,
+digest_date=<local day>, recipient)`, unique, `form` null; `last_digest_at` of the included
+subscriptions advances only after the mail left (a replay of a sent day only closes the window).
+**Unsubscribe in a multi-form mail:** unsubscribe tokens are per subscription, so each form block
+has its own "Turn off for this form" link and the `List-Unsubscribe` header names the first
+form's subscription (alphabetically); there is no global footer link.
 
 ## 1. Pipeline
 
@@ -75,7 +89,7 @@ link goes viral.
   "You receive this because…" + manage-notifications link)
 - `invitation.mjml` (copied from Drive, wording adapted)
 - `response_notification.mjml`
-- `response_digest.mjml` (P2)
+- `response_digest.mjml` (done: one block per form, own footer without the per-form partial)
 - `respondent_receipt.mjml`
 - `respondent_invitation.mjml` (P2)
 - `export_ready.mjml`, `drive_sync_failed.mjml`
@@ -156,5 +170,5 @@ A public form + "send a copy to the typed address" = an open mail relay. Mitigat
   ("rate limited"). Mail content: all answers (cut at 2000 chars), privacy notice of the published
   version, no unsubscribe link, `EmailDelivery.kind=respondent_receipt`.
 - Frontend: bell (`features/notifications`) with modes each/off + include-answers switch (daily
-  digest omitted until implemented); public page `/notifications/unsubscribe?t=` served by the
+  daily digest offered; its help text says "in the morning" because the hour is configurable); public page `/notifications/unsubscribe?t=` served by the
   default `try_files $uri.html`. The respond page shows the copy checkbox when `opt_in`.

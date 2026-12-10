@@ -1,4 +1,4 @@
-export type NotificationMode = "off" | "each";
+export type NotificationMode = "off" | "each" | "daily_digest";
 
 /** `GET|PUT /forms/{id}/notifications/me/`: `off` until the user chooses. */
 export type NotificationSubscription = {

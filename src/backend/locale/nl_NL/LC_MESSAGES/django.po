@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:34+0000\n"
+"POT-Creation-Date: 2026-12-10 14:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -86,8 +86,7 @@ msgstr "Deze sleutel wordt al gebruikt in dit formulier."
 #: core/api/serializers.py:209
 msgid "Forms open to anybody are disabled on this instance."
 msgstr ""
-"Formulieren die voor iedereen openstaan zijn uitgeschakeld op deze "
-"instantie."
+"Formulieren die voor iedereen openstaan zijn uitgeschakeld op deze instantie."
 
 #: core/api/serializers.py:263
 #, python-format
@@ -151,57 +150,57 @@ msgstr "Je hebt dit formulier al ingevuld."
 msgid "This form was updated, please reload it."
 msgstr "Dit formulier is bijgewerkt, laad het opnieuw."
 
-#: core/api/viewsets.py:394
+#: core/api/viewsets.py:396
 msgid "Only owners of a form can assign other users as owners."
 msgstr ""
 "Alleen eigenaren van een formulier kunnen andere gebruikers als eigenaar "
 "aanwijzen."
 
-#: core/api/viewsets.py:453
+#: core/api/viewsets.py:455
 msgid "Only owners of a form can invite other users as owners."
 msgstr ""
 "Alleen eigenaren van een formulier kunnen andere gebruikers als eigenaar "
 "uitnodigen."
 
-#: core/api/viewsets.py:518
+#: core/api/viewsets.py:520
 #, python-format
 msgid "A form cannot have more than %(max)s questions."
 msgstr "Een formulier mag niet meer dan %(max)s vragen bevatten."
 
-#: core/api/viewsets.py:591
+#: core/api/viewsets.py:593
 msgid "The order must list every question of the form exactly once."
 msgstr ""
 "De volgorde moet elke vraag van het formulier precies één keer bevatten."
 
-#: core/api/viewsets.py:661
+#: core/api/viewsets.py:663
 msgid "This question does not have text answers."
 msgstr "Deze vraag heeft geen tekstantwoorden."
 
-#: core/api/viewsets.py:755
+#: core/api/viewsets.py:798
 msgid "This link is invalid or has expired."
 msgstr "Deze link is ongeldig of verlopen."
 
-#: core/api/viewsets.py:922
+#: core/api/viewsets.py:965
 msgid "This value is too long."
 msgstr "Deze waarde is te lang."
 
-#: core/api/viewsets.py:937
+#: core/api/viewsets.py:980
 msgid "This field is required."
 msgstr "Dit veld is verplicht."
 
-#: core/api/viewsets.py:1228
+#: core/api/viewsets.py:1271
 msgid "Connect Drive first."
 msgstr "Koppel eerst Drive."
 
-#: core/api/viewsets.py:1236
+#: core/api/viewsets.py:1279
 msgid "This form already has a responses spreadsheet."
 msgstr "Dit formulier heeft al een spreadsheet met antwoorden."
 
-#: core/api/viewsets.py:1262
+#: core/api/viewsets.py:1305
 msgid "Create a new spreadsheet."
 msgstr "Maak een nieuwe spreadsheet."
 
-#: core/api/viewsets.py:1269
+#: core/api/viewsets.py:1312
 msgid "The owner of the spreadsheet must connect Drive again."
 msgstr "De eigenaar van de spreadsheet moet Drive opnieuw koppelen."
 
@@ -280,8 +279,8 @@ msgstr ""
 
 #: core/models.py:125
 msgid ""
-"Enter a valid sub. This value may contain only letters, numbers, and "
-"@/./+/-/_/: characters."
+"Enter a valid sub. This value may contain only letters, numbers, and @/./+/-/"
+"_/: characters."
 msgstr ""
 "Voer een geldige sub in. Deze waarde mag alleen letters, cijfers en de "
 "tekens @/./+/-/_/: bevatten."
@@ -295,8 +294,8 @@ msgid ""
 "Required. 255 characters or fewer. Letters, numbers, and @/./+/-/_/: "
 "characters only."
 msgstr ""
-"Verplicht. Maximaal 255 tekens. Alleen letters, cijfers en de tekens "
-"@/./+/-/_/:."
+"Verplicht. Maximaal 255 tekens. Alleen letters, cijfers en de tekens @/./+/-/"
+"_/:."
 
 #: core/models.py:142
 msgid "full name"
@@ -527,7 +526,7 @@ msgstr "Volgnummer in het formulier."
 msgid "response"
 msgstr "antwoord"
 
-#: core/models.py:860 core/models.py:1310
+#: core/models.py:860 core/models.py:1362
 msgid "responses"
 msgstr "antwoorden"
 
@@ -615,95 +614,115 @@ msgstr "antwoorden opnemen"
 msgid "Include the answers in the email body."
 msgstr "Neem de antwoorden op in de e-mailtekst."
 
-#: core/models.py:1141
+#: core/models.py:1143
 msgid "notification subscription"
 msgstr "meldingsabonnement"
 
-#: core/models.py:1142
+#: core/models.py:1144
 msgid "notification subscriptions"
 msgstr "meldingsabonnementen"
 
-#: core/models.py:1147
+#: core/models.py:1149
 msgid "This user already has a subscription to this form."
 msgstr "Deze gebruiker heeft al een abonnement op dit formulier."
 
-#: core/models.py:1158
+#: core/models.py:1160
 msgid "Response notification"
 msgstr "Antwoordmelding"
 
-#: core/models.py:1159
+#: core/models.py:1161
 msgid "Responses summary"
 msgstr "Samenvatting van antwoorden"
 
-#: core/models.py:1160
+#: core/models.py:1162
 msgid "Respondent receipt"
 msgstr "Ontvangstbevestiging voor respondent"
 
-#: core/models.py:1166
+#: core/models.py:1163
+msgid "Export ready"
+msgstr "Export klaar"
+
+#: core/models.py:1164
+msgid "Responses digest"
+msgstr "Antwoordenoverzicht"
+
+#: core/models.py:1170 core/models.py:1238
 msgid "Pending"
 msgstr "In behandeling"
 
-#: core/models.py:1167
+#: core/models.py:1171
 msgid "Sent"
 msgstr "Verzonden"
 
-#: core/models.py:1168
+#: core/models.py:1172 core/models.py:1240
 msgid "Failed"
 msgstr "Mislukt"
 
-#: core/models.py:1191
+#: core/models.py:1204
 msgid "email delivery"
 msgstr "e-mailbezorging"
 
-#: core/models.py:1192
+#: core/models.py:1205
 msgid "email deliveries"
 msgstr "e-mailbezorgingen"
 
-#: core/models.py:1219 core/models.py:1265
+#: core/models.py:1239
+msgid "Done"
+msgstr "Klaar"
+
+#: core/models.py:1261
+msgid "export"
+msgstr "export"
+
+#: core/models.py:1262
+msgid "exports"
+msgstr "exports"
+
+#: core/models.py:1271 core/models.py:1317
 msgid "Active"
 msgstr "Actief"
 
-#: core/models.py:1220
+#: core/models.py:1272
 msgid "Revoked"
 msgstr "Ingetrokken"
 
-#: core/models.py:1221 core/models.py:1267
+#: core/models.py:1273 core/models.py:1319
 msgid "Error"
 msgstr "Fout"
 
-#: core/models.py:1241
+#: core/models.py:1293
 msgid "Drive connection"
 msgstr "Drive-koppeling"
 
-#: core/models.py:1242
+#: core/models.py:1294
 msgid "Drive connections"
 msgstr "Drive-koppelingen"
 
-#: core/models.py:1256
+#: core/models.py:1308
 msgid "Excel (.xlsx)"
 msgstr "Excel (.xlsx)"
 
-#: core/models.py:1257
+#: core/models.py:1309
 msgid "OpenDocument (.ods)"
 msgstr "OpenDocument (.ods)"
 
-#: core/models.py:1264
+#: core/models.py:1316
 msgid "Syncing"
 msgstr "Synchroniseren"
 
-#: core/models.py:1269
+#: core/models.py:1321
 msgid "Paused"
 msgstr "Gepauzeerd"
 
-#: core/models.py:1271
+#: core/models.py:1323
 msgid "Broken"
 msgstr "Verbroken"
 
-#: core/models.py:1300
+#: core/models.py:1352
 msgid "Drive spreadsheet link"
 msgstr "Drive-spreadsheetkoppeling"
 
-#: core/models.py:1301
+#: core/models.py:1353
 msgid "Drive spreadsheet links"
 msgstr "Drive-spreadsheetkoppelingen"
 
@@ -755,87 +774,102 @@ msgstr "(verwijderd)"
 msgid "Submitted at"
 msgstr "Verzonden op"
 
-#: core/tasks/mail.py:46
+#: core/tasks/mail.py:48
 #, python-format
 msgid "%(name)s shared a form with you!"
 msgstr "%(name)s heeft een formulier met je gedeeld!"
 
-#: core/tasks/mail.py:48
+#: core/tasks/mail.py:50
 #, python-format
 msgid "%(name)s invited you with the role \"%(role)s\" on the form: %(form)s"
 msgstr ""
 "%(name)s heeft je uitgenodigd met de rol \"%(role)s\" voor het formulier: "
 "%(form)s"
 
-#: core/tasks/mail.py:51
+#: core/tasks/mail.py:53
 msgid "Open"
 msgstr "Openen"
 
-#: core/tasks/mail.py:57
+#: core/tasks/mail.py:59
 #, python-format
 msgid "%(name)s shared a form with you: %(form)s"
 msgstr "%(name)s heeft een formulier met je gedeeld: %(form)s"
 
-#: core/tasks/mail.py:211
+#: core/tasks/mail.py:213
 #, python-format
 msgid "New response to “%(form)s”"
 msgstr "Nieuw antwoord op “%(form)s”"
 
-#: core/tasks/mail.py:212
+#: core/tasks/mail.py:214
 #, python-format
 msgid "%(form)s received a new response."
 msgstr "%(form)s heeft een nieuw antwoord ontvangen."
 
-#: core/tasks/mail.py:213
+#: core/tasks/mail.py:215
 msgid "View response"
 msgstr "Antwoord bekijken"
 
-#: core/tasks/mail.py:214
+#: core/tasks/mail.py:216 core/tasks/mail.py:350
 msgid "Anonymous"
 msgstr "Anoniem"
 
-#: core/tasks/mail.py:220
+#: core/tasks/mail.py:222
 #, python-format
 msgid "New response to “%(form)s” (#%(number)d)"
 msgstr "Nieuw antwoord op “%(form)s” (#%(number)d)"
 
-#: core/tasks/mail.py:265
+#: core/tasks/mail.py:267
 #, python-format
 msgid "%(count)d new response to “%(form)s”"
 msgid_plural "%(count)d new responses to “%(form)s”"
 msgstr[0] "%(count)d nieuw antwoord op “%(form)s”"
 msgstr[1] "%(count)d nieuwe antwoorden op “%(form)s”"
 
-#: core/tasks/mail.py:274
+#: core/tasks/mail.py:276
 #, python-format
 msgid "%(form)s received %(count)d new response."
 msgid_plural "%(form)s received %(count)d new responses."
 msgstr[0] "%(form)s heeft %(count)d nieuw antwoord ontvangen."
 msgstr[1] "%(form)s heeft %(count)d nieuwe antwoorden ontvangen."
 
-#: core/tasks/mail.py:279
+#: core/tasks/mail.py:281 core/templates/mail/html/response_digest.html:204
+#: core/templates/mail/text/response_digest.txt:18
 msgid "View responses"
 msgstr "Antwoorden bekijken"
 
-#: core/tasks/mail.py:365
+#: core/tasks/mail.py:366
+#, python-format
+msgid "%(count)d new response"
+msgid_plural "%(count)d new responses"
+msgstr[0] "%(count)d nieuw antwoord"
+msgstr[1] "%(count)d nieuwe antwoorden"
+
+#: core/tasks/mail.py:424
+#, python-format
+msgid "Forms daily digest: %(count)d new response"
+msgid_plural "Forms daily digest: %(count)d new responses"
+msgstr[0] "Dagelijks overzicht van Forms: %(count)d nieuw antwoord"
+msgstr[1] "Dagelijks overzicht van Forms: %(count)d nieuwe antwoorden"
+
+#: core/tasks/mail.py:522
 #, python-format
 msgid "Copy of your answers to “%(form)s”"
 msgstr "Kopie van je antwoorden op “%(form)s”"
 
-#: core/tasks/mail.py:369
+#: core/tasks/mail.py:526
 #, python-format
 msgid "Thank you! Here is a copy of your answers to “%(form)s”."
 msgstr "Bedankt! Hier is een kopie van je antwoorden op “%(form)s”."
 
-#: core/tasks/mail.py:384
+#: core/tasks/mail.py:541
 #, python-format
 msgid ""
-"Forms can no longer write to your Drive, so your responses spreadsheet is no"
-" longer updated. Connect Drive again from the responses page to resume it."
+"Forms can no longer write to your Drive, so your responses spreadsheet is no "
+"longer updated. Connect Drive again from the responses page to resume it."
 msgid_plural ""
-"Forms can no longer write to your Drive, so %(count)d responses spreadsheets"
-" are no longer updated. Connect Drive again from the responses page to "
-"resume them."
+"Forms can no longer write to your Drive, so %(count)d responses spreadsheets "
+"are no longer updated. Connect Drive again from the responses page to resume "
+"them."
 msgstr[0] ""
 "Forms kan niet meer naar je Drive schrijven, dus je spreadsheet met "
 "antwoorden wordt niet meer bijgewerkt. Koppel Drive opnieuw vanaf de "
@@ -845,7 +879,7 @@ msgstr[1] ""
 "antwoorden worden niet meer bijgewerkt. Koppel Drive opnieuw vanaf de "
 "antwoordenpagina om ze te hervatten."
 
-#: core/tasks/mail.py:392
+#: core/tasks/mail.py:549
 msgid ""
 "The responses spreadsheet was deleted from Drive, or you lost access to it. "
 "Create a new spreadsheet from the responses page."
@@ -853,7 +887,7 @@ msgstr ""
 "De spreadsheet met antwoorden is uit Drive verwijderd, of je hebt er geen "
 "toegang meer toe. Maak een nieuwe spreadsheet vanaf de antwoordenpagina."
 
-#: core/tasks/mail.py:397
+#: core/tasks/mail.py:554
 msgid ""
 "The responses spreadsheet is now larger than Drive accepts and is no longer "
 "updated. Download the responses from the responses page instead."
@@ -862,38 +896,89 @@ msgstr ""
 "meer bijgewerkt. Download de antwoorden in plaats daarvan vanaf de "
 "antwoordenpagina."
 
-#: core/tasks/mail.py:401
+#: core/tasks/mail.py:558
 msgid ""
 "The responses spreadsheet could not be updated several times in a row, so "
 "its updates are paused. Use \"Sync now\" on the responses page to try again."
 msgstr ""
 "De spreadsheet met antwoorden kon meerdere keren achter elkaar niet worden "
-"bijgewerkt, dus de updates zijn gepauzeerd. Gebruik \"Nu synchroniseren\" op"
-" de antwoordenpagina om het opnieuw te proberen."
+"bijgewerkt, dus de updates zijn gepauzeerd. Gebruik \"Nu synchroniseren\" op "
+"de antwoordenpagina om het opnieuw te proberen."
 
-#: core/tasks/mail.py:425
+#: core/tasks/mail.py:582
 msgid "Your responses spreadsheet is no longer updated"
 msgstr "Je spreadsheet met antwoorden wordt niet meer bijgewerkt"
 
-#: core/tasks/mail.py:430
+#: core/tasks/mail.py:587
 msgid "Open the responses"
 msgstr "Antwoorden openen"
 
-#: core/tasks/mail.py:433
+#: core/tasks/mail.py:590
 #, python-format
 msgid "%(form)s: the responses spreadsheet is no longer updated"
 msgstr "%(form)s: de spreadsheet met antwoorden wordt niet meer bijgewerkt"
 
+#: core/tasks/mail.py:640
+#, python-format
+msgid "Your export of “%(form)s” is ready"
+msgstr "Je export van “%(form)s” is klaar"
+
+#: core/tasks/mail.py:644
+#, python-format
+msgid "The export of the responses to “%(form)s” is ready."
+msgstr "De export van de antwoorden op “%(form)s” is klaar."
+
+#: core/tasks/mail.py:647
+#, python-format
+msgid "%(count)d response · %(format)s file · available until %(expiry)s"
+msgid_plural ""
+"%(count)d responses · %(format)s file · available until %(expiry)s"
+msgstr[0] ""
+"%(count)d antwoord · %(format)s-bestand · beschikbaar tot %(expiry)s"
+msgstr[1] ""
+"%(count)d antwoorden · %(format)s-bestand · beschikbaar tot %(expiry)s"
+
+#: core/tasks/mail.py:656
+msgid "Download"
+msgstr "Downloaden"
+
+#: core/templates/mail/html/export_ready.html:151
 #: core/templates/mail/html/respondent_receipt.html:151
+#: core/templates/mail/html/response_digest.html:151
 #: core/templates/mail/html/response_notification.html:151
 #: core/templates/mail/html/response_summary.html:151
 #: core/templates/mail/html/template.html:155
+#: core/templates/mail/text/export_ready.txt:4
 #: core/templates/mail/text/respondent_receipt.txt:4
+#: core/templates/mail/text/response_digest.txt:4
 #: core/templates/mail/text/response_notification.txt:4
 #: core/templates/mail/text/response_summary.txt:4
 #: core/templates/mail/text/template.txt:4
 msgid "Logo email"
 msgstr "E-maillogo"
+
+#: core/templates/mail/html/export_ready.html:234
+#: core/templates/mail/text/export_ready.txt:13
+msgid ""
+"You receive this because you asked for an export of the responses. Sign in "
+"to Forms to download it."
+msgstr ""
+"Je ontvangt dit omdat je een export van de antwoorden hebt aangevraagd. Log "
+"in bij Forms om hem te downloaden."
+
+#: core/templates/mail/html/export_ready.html:235
+#: core/templates/mail/html/respondent_receipt.html:238
+#: core/templates/mail/html/response_digest.html:238
+#: core/templates/mail/html/response_notification.html:245
+#: core/templates/mail/html/response_summary.html:231
+#: core/templates/mail/text/export_ready.txt:15
+#: core/templates/mail/text/respondent_receipt.txt:22
+#: core/templates/mail/text/response_digest.txt:23
+#: core/templates/mail/text/response_notification.txt:21
+#: core/templates/mail/text/response_summary.txt:13
+#, python-format
+msgid "Brought to you by %(brandname)s"
+msgstr "Aangeboden door %(brandname)s"
 
 #: core/templates/mail/html/respondent_receipt.html:186
 #: core/templates/mail/html/response_notification.html:186
@@ -905,18 +990,20 @@ msgstr "Verzonden"
 #: core/templates/mail/html/respondent_receipt.html:237
 #: core/templates/mail/text/respondent_receipt.txt:20
 msgid "You received this because you asked for a copy of your answers."
-msgstr ""
-"Je ontvangt dit omdat je om een kopie van je antwoorden hebt gevraagd."
+msgstr "Je ontvangt dit omdat je om een kopie van je antwoorden hebt gevraagd."
 
-#: core/templates/mail/html/respondent_receipt.html:238
-#: core/templates/mail/html/response_notification.html:245
-#: core/templates/mail/html/response_summary.html:231
-#: core/templates/mail/text/respondent_receipt.txt:22
-#: core/templates/mail/text/response_notification.txt:21
-#: core/templates/mail/text/response_summary.txt:13
-#, python-format
-msgid "Brought to you by %(brandname)s"
-msgstr "Aangeboden door %(brandname)s"
+#: core/templates/mail/html/response_digest.html:204
+#: core/templates/mail/text/response_digest.txt:18
+msgid "Turn off for this form"
+msgstr "Uitzetten voor dit formulier"
+
+#: core/templates/mail/html/response_digest.html:237
+#: core/templates/mail/text/response_digest.txt:21
+msgid ""
+"You receive this because you chose a daily digest of the responses to these "
+"forms."
+msgstr ""
+"Je ontvangt dit omdat je een dagelijks overzicht van de antwoorden op deze formulieren hebt gekozen."
 
 #: core/templates/mail/html/response_notification.html:196
 #: core/templates/mail/text/response_notification.txt:14
@@ -932,8 +1019,7 @@ msgstr[1] "… (nog %(n)s antwoorden)"
 #: core/templates/mail/text/response_summary.txt:11
 msgid "You receive this because you subscribed to the responses of this form."
 msgstr ""
-"Je ontvangt dit omdat je bent geabonneerd op de antwoorden van dit "
-"formulier."
+"Je ontvangt dit omdat je bent geabonneerd op de antwoorden van dit formulier."
 
 #: core/templates/mail/html/response_notification.html:243
 #: core/templates/mail/html/response_summary.html:229
@@ -970,32 +1056,3 @@ msgstr "Duits"
 #: forms_project/settings.py:161
 msgid "Dutch"
 msgstr "Nederlands"
-
-msgid "Export ready"
-msgstr "Export klaar"
-
-msgid "Done"
-msgstr "Klaar"
-
-msgid "export"
-msgstr "export"
-
-msgid "exports"
-msgstr "exports"
-
-msgid "Your export of “%(form)s” is ready"
-msgstr "Je export van “%(form)s” is klaar"
-
-msgid "The export of the responses to “%(form)s” is ready."
-msgstr "De export van de antwoorden op “%(form)s” is klaar."
-
-msgid "Download"
-msgstr "Downloaden"
-
-msgid "You receive this because you asked for an export of the responses. Sign in to Forms to download it."
-msgstr "Je ontvangt dit omdat je een export van de antwoorden hebt aangevraagd. Log in bij Forms om hem te downloaden."
-
-msgid "%(count)d response · %(format)s file · available until %(expiry)s"
-msgid_plural "%(count)d responses · %(format)s file · available until %(expiry)s"
-msgstr[0] "%(count)d antwoord · %(format)s-bestand · beschikbaar tot %(expiry)s"
-msgstr[1] "%(count)d antwoorden · %(format)s-bestand · beschikbaar tot %(expiry)s"

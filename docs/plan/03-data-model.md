@@ -210,14 +210,15 @@ As in Drive (`LinkTrace` makes forms opened via edit-link appear in *Shared with
 | Field | Type |
 |---|---|
 | `form`, `user` | FK (unique together) |
-| `mode` | `off` / `each` / `daily_digest` (P2) |
+| `mode` | `off` / `each` / `daily_digest` |
+| `last_digest_at` | DateTime null — end of the window of the last digest sent |
 | `include_answers` | Bool (default True — include answer values in the email body) |
 
 Created automatically with `mode=each` for the creator; collaborators opt in from the Responses tab.
 
 ### `EmailDelivery` (`forms_email_delivery`)
 Audit & idempotency for outgoing mails: `kind` (`response_notification`, `respondent_receipt`,
-`digest`, `invitation`, `respondent_invitation`), `form`, `response` null, `recipient` (hashed after
+`response_digest`, `invitation`, `respondent_invitation`), `form`, `form` null for digests, `response` null, `digest_date` (local day of a digest; unique with kind + recipient), `recipient` (hashed after
 retention), `status` (queued/sent/failed), `attempts`, `last_error`, `sent_at`. Unique
 `(kind, response, recipient)` prevents duplicate sends on Celery retries.
 

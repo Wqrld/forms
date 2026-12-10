@@ -1135,6 +1135,8 @@ class NotificationSubscription(BaseModel):
         default=True,
         help_text=_("Include the answers in the email body."),
     )
+    # End of the window covered by the last daily digest sent (None: no digest sent yet).
+    last_digest_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "forms_notification_subscription"
@@ -1159,6 +1161,7 @@ class EmailDeliveryKindChoices(models.TextChoices):
     RESPONSE_SUMMARY = "response_summary", _("Responses summary")
     RESPONDENT_RECEIPT = "respondent_receipt", _("Respondent receipt")
     EXPORT_READY = "export_ready", _("Export ready")
+    RESPONSE_DIGEST = "response_digest", _("Responses digest")
 
 
 class EmailDeliveryStatusChoices(models.TextChoices):
@@ -1173,7 +1176,10 @@ class EmailDelivery(BaseModel):
     """Audit and idempotency of an outgoing mail: a Celery retry never sends it twice."""
 
     kind = models.CharField(max_length=40, choices=EmailDeliveryKindChoices.choices)
-    form = models.ForeignKey(Form, on_delete=models.CASCADE, related_name="email_deliveries")
+    # Null for the mails of several forms (digests).
+    form = models.ForeignKey(
+        Form, on_delete=models.CASCADE, null=True, blank=True, related_name="email_deliveries"
+    )
     # Null for the mails that are not about one response (summaries).
     response = models.ForeignKey(
         Response, on_delete=models.CASCADE, null=True, blank=True, related_name="email_deliveries"
@@ -1182,6 +1188,8 @@ class EmailDelivery(BaseModel):
     export = models.ForeignKey(
         "Export", on_delete=models.CASCADE, null=True, blank=True, related_name="email_deliveries"
     )
+    # The local day of the user, for the digests: one per recipient and day.
+    digest_date = models.DateField(null=True, blank=True)
     recipient = models.CharField(max_length=255)
     status = models.CharField(
         max_length=20,
@@ -1201,6 +1209,9 @@ class EmailDelivery(BaseModel):
             ),
             models.UniqueConstraint(
                 fields=["kind", "export", "recipient"], name="unique_email_delivery_export"
+            ),
+            models.UniqueConstraint(
+                fields=["kind", "digest_date", "recipient"], name="unique_email_delivery_digest"
             ),
         ]
 

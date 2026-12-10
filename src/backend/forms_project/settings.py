@@ -488,6 +488,10 @@ class Base(Configuration):
     NOTIFY_BURST_WINDOW = values.PositiveIntegerValue(
         600, environ_name="NOTIFY_BURST_WINDOW", environ_prefix=None
     )
+    # Local hour (of each user's timezone) at which the daily digest is sent
+    NOTIFICATION_DIGEST_HOUR = values.IntegerValue(
+        8, environ_name="NOTIFICATION_DIGEST_HOUR", environ_prefix=None
+    )
     NOTIFICATION_UNSUBSCRIBE_MAX_AGE = values.PositiveIntegerValue(
         60 * 60 * 24 * 90, environ_name="NOTIFICATION_UNSUBSCRIBE_MAX_AGE", environ_prefix=None
     )
@@ -522,6 +526,11 @@ class Base(Configuration):
         "sync-dirty-drive-sheets": {
             "task": "core.drive.sync.sync_dirty_drive_sheets",
             "schedule": 15 * 60,
+        },
+        # Each run mails the digests of the users for whom it is `NOTIFICATION_DIGEST_HOUR` now.
+        "send-daily-digests": {
+            "task": "core.tasks.mail.send_daily_digests",
+            "schedule": 60 * 60,
         },
         "delete-expired-exports": {
             "task": "core.tasks.exports.delete_expired_exports",

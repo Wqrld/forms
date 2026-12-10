@@ -574,6 +574,8 @@
         "mode": {
           "each": "For every response",
           "each_help": "Bursts are grouped: 20+ responses in 10 minutes send one email.",
+          "daily_digest": "Daily digest",
+          "daily_digest_help": "One email a day, in the morning, with the new responses.",
           "off": "Don't email me"
         }
       },
@@ -1226,6 +1228,8 @@
         "mode": {
           "each": "Pour chaque réponse",
           "each_help": "Les rafales sont regroupées : plus de 20 réponses en 10 minutes envoient un seul e-mail.",
+          "daily_digest": "Résumé quotidien",
+          "daily_digest_help": "Un e-mail par jour, le matin, avec les nouvelles réponses.",
           "off": "Ne pas m'envoyer d'e-mail"
         }
       },
@@ -1878,6 +1882,8 @@
         "mode": {
           "each": "Bij elk antwoord",
           "each_help": "Pieken worden gegroepeerd: meer dan 20 antwoorden in 10 minuten sturen één e-mail.",
+          "daily_digest": "Dagelijks overzicht",
+          "daily_digest_help": "Eén e-mail per dag, in de ochtend, met de nieuwe antwoorden.",
           "off": "Mail mij niet"
         }
       },

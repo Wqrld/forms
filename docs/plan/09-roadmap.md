@@ -78,8 +78,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    (`PUT items/{id}/content/`), `make run-with-drive`, `docs/drive-integration.md`, "Choose a folder…"
    (SDK picker, v0.2a), hidden-field columns are already in the sheet) → ~~remaining M1 polish~~ (done 2026-12-10: explorer grid + info panel, editor outline with
    scroll-spy and drag / Alt+arrows reorder).
-   **Next:** the pending M2 mail (daily digest),
-   then v0.2a.1 (pages + conditions, doc 10).
+   **Next:** v0.2a.1 (pages + conditions, doc 10).
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
 - Responses are visible/exportable only through an **explicit** access (user/team), never through
@@ -134,12 +133,12 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [x] Demo command with realistic forms & responses (fresh database only, not idempotent).
 
 ## Milestone 2 — Notifications & Drive sheet (≈3 w, partly parallel) → beta  ★ user requirements
-- [ ] MJML templates + `make mails-build`; Celery `mail` queue; `EmailDelivery`; subscriptions API +
+- [x] MJML templates + `make mails-build`; Celery `mail` queue; `EmailDelivery`; subscriptions API +
       🔔 popover; response notification (with burst coalescing); respondent receipt
-      (verified_only); invitation; export_ready; drive_sync_failed; unsubscribe link.
+      (verified_only); invitation; export_ready; drive_sync_failed; daily digest; unsubscribe link.
       *(done 2026-12-07: models, `notifications/me/` API, `mail` queue, response notification +
       burst summary mails, signed unsubscribe API + List-Unsubscribe, respondent receipt
-      (+ opt-in checkbox), 🔔 popover, unsubscribe page; export_ready done 2026-12-10 (async exports); pending: digest, Helm worker `-Q celery,mail`)*
+      (+ opt-in checkbox), 🔔 popover, unsubscribe page; export_ready done 2026-12-10 (async exports); daily digest done 2026-12-10; pending: Helm worker `-Q celery,mail`)*
 - **Drive upstream PR**: `PUT items/{id}/content/` + external API action + tests + docs
   (**start in Milestone 0**, before M1 models — the review cycle is the critical path).
 - [ ] Menshen: configure the forms → drive rule + `action:forms-sync-responses`; add Menshen to
