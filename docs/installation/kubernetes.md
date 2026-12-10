@@ -156,7 +156,7 @@ make helm-readme         # regenerate src/helm/forms/README.md from values.yaml
 
 Requires docker, kind, kubectl, mkcert, helm, helmfile and tilt. Hosts are
 `forms.127.0.0.1.nip.io` (app), `forms-keycloak.127.0.0.1.nip.io` (Keycloak, realm and client
-`forms`, user `forms`/`forms`), `forms-minio.127.0.0.1.nip.io`. The dev values
+`forms`, user `forms`/`forms`), `forms-s3.127.0.0.1.nip.io`. The dev values
 (`src/helm/env.d/dev/values.forms.yaml.gotmpl`) use the `Feature` configuration, the fake Drive and a
 writable root filesystem for live sync.
 

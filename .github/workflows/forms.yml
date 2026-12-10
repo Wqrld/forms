@@ -127,8 +127,8 @@ jobs:
       CELERY_BROKER_URL: redis://localhost:6379/0
       STORAGES_STATICFILES_BACKEND: django.contrib.staticfiles.storage.StaticFilesStorage
       AWS_S3_ENDPOINT_URL: http://localhost:9000
-      AWS_S3_ACCESS_KEY_ID: forms
-      AWS_S3_SECRET_ACCESS_KEY: password
+      AWS_S3_ACCESS_KEY_ID: GK000000000000000000000000
+      AWS_S3_SECRET_ACCESS_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
       AWS_S3_REGION_NAME: eu-east-1
       MEDIA_BASE_URL: http://localhost:8083
 
@@ -148,32 +148,20 @@ jobs:
           path: "src/backend/core/templates/mail"
           key: mail-templates-${{ hashFiles('src/mail/mjml') }}
 
-      - name: Start MinIO
+      - name: Start Garage
         run: |
-          docker run -d --name minio \
-            -p 9000:9000 \
-            -e "MINIO_ACCESS_KEY=forms" \
-            -e "MINIO_SECRET_KEY=password" \
-            -v /data/media:/data \
-            pgsty/minio:latest@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372 \
-            server --console-address :9001 /data
+          docker run -d --name garage \
+            -p 9000:3900 \
+            -e "GARAGE_DEFAULT_ACCESS_KEY=${AWS_S3_ACCESS_KEY_ID}" \
+            -e "GARAGE_DEFAULT_SECRET_KEY=${AWS_S3_SECRET_ACCESS_KEY}" \
+            -e "GARAGE_DEFAULT_BUCKET=forms-media-storage" \
+            -v "$GITHUB_WORKSPACE/docker/files/development/etc/garage/garage.toml:/etc/garage.toml:ro" \
+            dxflrs/garage:v2.3.0 \
+            /garage server --single-node --default-bucket
 
-      # Tool to wait for a service to be ready
-      - name: Install Dockerize
+      - name: Wait for Garage to be ready
         run: |
-          curl -sSL https://github.com/jwilder/dockerize/releases/download/v0.8.0/dockerize-linux-amd64-v0.8.0.tar.gz | sudo tar -C /usr/local/bin -xzv
-
-      - name: Wait for MinIO to be ready
-        run: |
-          dockerize -wait tcp://localhost:9000 -timeout 10s
-
-      - name: Configure MinIO
-        run: |
-          docker exec minio sh -c \
-            "mc alias set forms http://localhost:9000 forms password && \
-            mc alias ls && \
-            mc mb forms/forms-media-storage && \
-            mc version enable forms/forms-media-storage"
+          timeout 30 bash -c 'until docker exec garage /garage bucket info forms-media-storage; do sleep 1; done'
 
       - name: "Set up Python"
         uses: actions/setup-python@v6

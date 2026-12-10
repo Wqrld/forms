@@ -73,7 +73,7 @@ Everything uses the **87xx** port block so Forms can run next to Drive or Docs:
 | Keycloak (via nginx) | http://localhost:8702 (admin console: `admin` / `admin`) |
 | Mailcatcher | http://localhost:8703 |
 | PostgreSQL / Redis | `localhost:8704` / `localhost:8705` |
-| MinIO API / console | http://localhost:8706 / http://localhost:8707 |
+| Garage (S3 API) | http://localhost:8706 |
 
 Useful targets (run `make help` for the full list):
 

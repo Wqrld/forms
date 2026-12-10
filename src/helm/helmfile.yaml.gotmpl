@@ -28,29 +28,6 @@ releases:
           image: redis:8.2-alpine
           username: user
           password: pass
-      - minio:
-          enabled: true
-          image: minio/minio
-          name: minio
-          ingress:
-            enabled: true
-            hostname: forms-minio.127.0.0.1.nip.io
-            tls:
-              enabled: true
-              secretName: forms-tls
-          consoleIngress:
-            enabled: true
-            hostname: forms-minio-console.127.0.0.1.nip.io
-            tls:
-              enabled: true
-              secretName: forms-tls
-          api:
-            port: 80
-          username: forms
-          password: password
-          bucket: forms-media-storage
-          versioning: true
-          size: 1Gi
       # The realm "forms" comes with an OIDC client "forms" (secret ThisIsAnExampleKeyForDevPurposeOnly).
       - keycloak:
           enabled: true
@@ -75,6 +52,11 @@ releases:
             email: forms@example.org
       - dsproxy:
           enabled: false
+
+  # S3 storage: Garage, as in the clusters Forms is deployed to
+  - name: dev-garage
+    namespace: {{ .Namespace }}
+    chart: ./dev-garage
 
   - name: forms
     version: {{ .Values.version }}

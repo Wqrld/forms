@@ -13,7 +13,7 @@ flowchart LR
     BE -- OIDC --> IDP["Keycloak / ProConnect"]
     BE --> PG[(PostgreSQL)]
     BE --> REDIS[(Redis<br/>cache, sessions, broker)]
-    BE --> S3[(S3 / MinIO<br/>uploaded answer files)]
+    BE --> S3[(S3 / Garage<br/>uploaded answer files)]
     BE -- enqueue --> CEL["Celery workers<br/>emails · drive sync · exports · purge"]
     CEL --> SMTP[[SMTP]]
     CEL -- "token exchange (RFC 8693)" --> MEN["Menshen"]
@@ -146,8 +146,8 @@ frame-ancestors *` (configurable) so forms are embeddable; everything else keeps
 
 ## 5. Local development
 
-`compose.yaml` services: `postgresql`, `redis`, `mailcatcher`, `minio` + `createbuckets`
-(`forms-media-storage`), `app-dev`, `celery-dev`, `celery-beat-dev` (digests, purge), `nginx`,
+`compose.yaml` services: `postgresql`, `redis`, `mailcatcher`, `garage`
+(single node, creates the `forms-media-storage` bucket), `app-dev`, `celery-dev`, `celery-beat-dev` (digests, purge), `nginx`,
 `frontend-dev`, `keycloak` + `kc_postgresql`, `crowdin`, `node`. All on the external
 `lasuite-network` so `app-dev` can reach Drive's `app-dev`/nginx.
 
@@ -161,7 +161,7 @@ Port block **87xx** (unused by drive 30xx/80xx, calendars 893x, hub 98xx, find 1
 | mailcatcher UI | 8703 |
 | postgresql | 8704 |
 | redis | 8705 |
-| minio API / console | 8706 / 8707 |
+| garage S3 API | 8706 |
 
 **Drive integration in dev:** a resource server only accepts tokens issued by the IdP it
 introspects. Two profiles:

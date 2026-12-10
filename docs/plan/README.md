@@ -37,7 +37,7 @@ Two integration features are **hard requirements for v1**:
 
 | Topic | Decision | Why |
 |---|---|---|
-| Backend | Django 5.2 + DRF + `django-configurations` + `django-lasuite[all]`, uv, Celery/Redis, Postgres 16, S3/MinIO | Identical to Drive → same ops, same helm patterns |
+| Backend | Django 5.2 + DRF + `django-configurations` + `django-lasuite[all]`, uv, Celery/Redis, Postgres 16, S3 (Garage) | Identical to Drive → same ops, same helm patterns |
 | Frontend | Next.js 15 **pages router, static export**, React 19, TanStack Query, react-hook-form, i18next | Identical to Drive |
 | UI package | **`@gouvfr-lasuite/ui-components` 1.x** (+ `ui-tokens`) | Canonical successor of `ui-kit` + `cunningham-react` that Drive still uses; a new app should start on it |
 | Look & feel | Drive shell: `MainLayout`, left panel with "+ New form", list in the center, right info panel; LaGaufre, UserMenu, LanguagePicker | "Matching the UI and setup of the other apps" |

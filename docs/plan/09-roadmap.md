@@ -98,7 +98,7 @@ settings, computed `response_state`, Settings fields, status badges, respond sta
 - Exports are synchronous up to `FORMS_EXPORT_ASYNC_THRESHOLD` (5 000) responses; above, a Celery task
   writes the file to storage and mails the requester (`export_ready`); download is an authenticated
   API stream, files expire after 24 h.
-- Drive will be developed against a **fake `DriveClient` mode** (writes the workbook to MinIO/local
+- Drive will be developed against a **fake `DriveClient` mode** (writes the workbook to Garage/local
   storage, returns a fake file id) so M2 doesn't wait for the upstream Drive PR.
 
 **Dev environment notes:** Docker is rootless on the main dev machine → prefix `DOCKER_USER=0:0`

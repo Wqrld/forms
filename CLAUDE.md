@@ -58,7 +58,7 @@ update that section (and the checklists) when you finish.
 - Frontend: feature folders under `src/features/`, BEM-ish class names (`forms__…`), colours only
   through `var(--c--contextuals--…)` tokens, react-query hooks `useX` / `useMutationX`.
 - Dev ports: block **87xx** (frontend 8700, backend 8701, nginx/keycloak 8702, mailcatcher 8703,
-  postgres 8704, redis 8705, minio 8706/8707) so Forms runs next to Drive/Docs.
+  postgres 8704, redis 8705, garage (S3) 8706) so Forms runs next to Drive/Docs.
 
 ## Working method
 - Work in small verified chunks (one area at a time). If delegating, use **one Sonnet subagent at a

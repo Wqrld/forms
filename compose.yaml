@@ -26,36 +26,24 @@ services:
     ports:
       - "8703:1080"
 
-  minio:
-    user: ${DOCKER_USER:-1000}
-    image: pgsty/minio:latest@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
+  garage:
+    image: dxflrs/garage:v2.3.0
+    # creates the key and the bucket on start-up
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
     environment:
-      - MINIO_ROOT_USER=forms
-      - MINIO_ROOT_PASSWORD=password
+      - GARAGE_DEFAULT_ACCESS_KEY=GK000000000000000000000000
+      - GARAGE_DEFAULT_SECRET_KEY=0000000000000000000000000000000000000000000000000000000000000000
+      - GARAGE_DEFAULT_BUCKET=forms-media-storage
     ports:
-      - "8706:9000"
-      - "8707:9001"
+      - "8706:3900"
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "/garage", "bucket", "info", "forms-media-storage"]
       interval: 1s
-      timeout: 20s
+      timeout: 5s
       retries: 300
-    entrypoint: ""
-    command: minio server --console-address :9001 /data
     volumes:
-      - ./data/media:/data
-
-  createbuckets:
-    image: pgsty/mc:latest@sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9
-    depends_on:
-      minio:
-        condition: service_healthy
-        restart: true
-    entrypoint: >
-      sh -c "
-      /usr/bin/mc alias set forms http://minio:9000 forms password && \
-      /usr/bin/mc mb --ignore-existing forms/forms-media-storage && \
-      exit 0;"
+      - ./docker/files/development/etc/garage/garage.toml:/etc/garage.toml:ro
+      - garage-data:/var/lib/garage
 
   app-dev:
     build:
@@ -92,8 +80,9 @@ services:
         condition: service_started
       redis:
         condition: service_started
-      createbuckets:
-        condition: service_started
+      garage:
+        condition: service_healthy
+        restart: true
       celery-dev:
         condition: service_started
 
@@ -233,3 +222,6 @@ networks:
     name: lasuite-network
     driver: bridge
     external: true
+
+volumes:
+  garage-data:

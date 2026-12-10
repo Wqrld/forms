@@ -1,0 +1,5 @@
+apiVersion: v2
+name: dev-garage
+description: Single-node Garage (S3) for the local development cluster only
+type: application
+version: 0.1.0

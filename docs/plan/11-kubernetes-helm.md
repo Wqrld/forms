@@ -18,7 +18,8 @@ src/helm/
 ├── env.d/
 │   ├── dev/values.forms.yaml.gotmpl      # kind + Tilt
 │   └── feature/values.forms.yaml.gotmpl  # per-branch review apps (as Docs)
-└── helmfile.yaml.gotmpl            # dev-backend (postgres, redis, minio, keycloak) + forms
+├── dev-garage/                     # single-node Garage (S3), local development only
+└── helmfile.yaml.gotmpl            # dev-backend (postgres, redis, keycloak) + dev-garage + forms
 bin/
 ├── start-kind.sh                   # kind cluster + local registry localhost:5001 + ingress-nginx + mkcert TLS
 └── Tiltfile                        # builds images, live-sync, runs helmfile template, migrate/superuser buttons
@@ -115,10 +116,11 @@ frontend:
    ingress-nginx, mkcert wildcard cert for `*.127.0.0.1.nip.io`.
 2. `make start-tilt` → `bin/Tiltfile`: builds `forms-backend` / `forms-frontend` images, live-syncs
    `src/backend` and `src/frontend`, renders `helmfile -n forms -e dev template .`, orders resources
-   (`forms-backend-migrate` after `dev-backend-postgres`, backend after migrate/redis/keycloak/minio),
+   (`forms-backend-migrate` after `dev-backend-postgres`, backend after migrate/redis/keycloak/garage),
    UI buttons for *migrate*, *createsuperuser*, *demo data*.
 3. `helmfile.yaml.gotmpl` (`dev` env) installs `dev-backends/dev-backend` (postgres 16, redis,
-   minio bucket `forms-media-storage`, keycloak realm `forms`) and the `forms` chart with
+   keycloak realm `forms`), the local `dev-garage` chart (bucket `forms-media-storage`) and the
+   `forms` chart with
    `env.d/dev/values.forms.yaml.gotmpl` (hosts `forms.127.0.0.1.nip.io`, mailcatcher).
 4. Optional `dev-with-drive` helmfile environment: also deploys the Drive chart and Menshen into
    the same cluster with a shared Keycloak realm, for the Drive-sheet integration (see 06 §7).

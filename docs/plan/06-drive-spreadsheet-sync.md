@@ -66,7 +66,7 @@ forbids offline tokens.
 
 > **Development without Drive:** a third mode `DRIVE_AUTH_MODE=fake` (dev/test only, refused in
 > `Production`) swaps in a `FakeDriveClient` that writes the generated workbook to the media
-> storage (MinIO) and returns a fake file id and "Open in Drive" URL. It exercises the whole sync
+> storage (Garage) and returns a fake file id and "Open in Drive" URL. It exercises the whole sync
 > path (debounce, status card, failure emails, unlink) without Drive or the upstream PR; backend
 > tests mock the HTTP calls of the real client.
 

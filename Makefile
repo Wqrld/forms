@@ -62,9 +62,6 @@ PATH_FRONT_FORMS  		= $(PATH_FRONT)/apps/forms
 
 default: help
 
-data/media:
-	@mkdir -p data/media
-
 data/static:
 	@mkdir -p data/static
 
@@ -84,7 +81,6 @@ create-docker-network: ## create the docker network if it doesn't exist
 
 bootstrap: ## Prepare Docker images for the project
 bootstrap: \
-	data/media \
 	data/static \
 	create-env-local-files \
 	build \
@@ -130,7 +126,6 @@ run-backend: ## start the backend container
 
 bootstrap-e2e: ## bootstrap the backend container for e2e tests, without frontend
 bootstrap-e2e: \
-	data/media \
 	data/static \
 	create-env-local-files \
 	build-backend \
@@ -328,7 +323,8 @@ clean: ## restore repository state as it was freshly cloned
 .PHONY: clean
 
 clean-media: ## remove all media files
-	rm -rf data/media/*
+	$(COMPOSE) rm -sf garage
+	docker volume rm -f forms_garage-data
 .PHONY: clean-media
 
 help:
