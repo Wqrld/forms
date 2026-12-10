@@ -58,4 +58,5 @@ OIDC_REDIRECT_ALLOWED_HOSTS="localhost:8702,localhost:8700"
 # Drive responses spreadsheet: the fake Drive keeps the files in MinIO (see docs/plan/06)
 DRIVE_INTEGRATION_ENABLED=True
 DRIVE_AUTH_MODE=fake
+# direct mode: DRIVE_OIDC_EXTRA_SCOPES=, DRIVE_OIDC_REVOCATION_ENDPOINT=
 DRIVE_APP_URL=http://localhost:3000

@@ -212,6 +212,18 @@ sequenceDiagram
   client compares the title exactly); items expose `main_workspace`; `POST children` takes
   `{type, filename}` (or `{type: "folder", title}`) and returns `policy`, a presigned S3 PUT URL signed
   with `x-amz-acl: private` (Drive's frontend also sends `Content-Type`); then `POST upload-ended/`.
+- Consent flow (`core/drive/oidc.py`, `DriveConnectView` / `DriveCallbackView`): `GET /drive/connect/`
+  stores `{state, return_to, code_verifier?}` in the session key `drive_connect` and redirects to
+  `OIDC_OP_AUTHORIZATION_ENDPOINT` (`scope=openid offline_access $DRIVE_OIDC_EXTRA_SCOPES`,
+  `prompt=consent`, S256 PKCE when `OIDC_USE_PKCE`). The redirect URI `/api/v1.0/drive/callback/`
+  must be registered at the IdP for the Forms client. The callback exchanges the code, requires a
+  refresh token, and checks `sub` at the userinfo endpoint against the signed-in user before storing
+  anything. `DELETE /drive/connection/` revokes the refresh token at `DRIVE_OIDC_REVOCATION_ENDPOINT`
+  (RFC 7009, optional, best effort).
+  Failures redirect to `returnTo` with `?drive_error=<code>`, which the frontend must show:
+  `access_denied` (user refused), `drive_no_offline_access` (IdP gave no refresh token: client not
+  allowed `offline_access`), `drive_wrong_account` (signed in to the IdP as someone else),
+  `drive_connect_failed` (anything else: bad state, IdP/network error).
   **Not verified:** `PUT items/{id}/content/` (does not exist upstream yet, implemented against §4),
   that the external API whitelist exposes `list`/`children`/`upload_ended` to a `forms` audience token
   in a real deployment, `AWS_S3_DOMAIN_REPLACE` reachability of the presigned URL from the Forms

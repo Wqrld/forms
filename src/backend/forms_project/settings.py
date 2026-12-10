@@ -458,6 +458,15 @@ class Base(Configuration):
     DRIVE_TOKEN_ENCRYPTION_KEY = SecretFileValue(
         None, environ_name="DRIVE_TOKEN_ENCRYPTION_KEY", environ_prefix=None
     )
+    # Extra scopes asked with `openid offline_access` when the user connects Drive (the scope
+    # that lets a Forms token call Drive, if the IdP needs one), space separated.
+    DRIVE_OIDC_EXTRA_SCOPES = values.Value(
+        "", environ_name="DRIVE_OIDC_EXTRA_SCOPES", environ_prefix=None
+    )
+    # RFC 7009 endpoint where the refresh token is revoked when the user disconnects (optional).
+    DRIVE_OIDC_REVOCATION_ENDPOINT = values.Value(
+        None, environ_name="DRIVE_OIDC_REVOCATION_ENDPOINT", environ_prefix=None
+    )
     # Seconds a change waits for the next ones before the spreadsheet is rewritten.
     DRIVE_SYNC_DEBOUNCE_SECONDS = values.PositiveIntegerValue(
         30, environ_name="DRIVE_SYNC_DEBOUNCE_SECONDS", environ_prefix=None

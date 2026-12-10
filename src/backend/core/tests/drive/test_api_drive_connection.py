@@ -47,15 +47,6 @@ def test_api_drive_connect_fake_redirects():
     assert response["Location"] != "https://evil.example.org/"
 
 
-def test_api_drive_connect_direct_not_implemented(settings):
-    """The direct mode is not implemented yet."""
-    settings.DRIVE_AUTH_MODE = "direct"
-    client = APIClient()
-    client.force_authenticate(factories.UserFactory())
-
-    assert client.get("/api/v1.0/drive/connect/").status_code == 404
-
-
 def test_api_drive_connection_delete():
     """Disconnecting pauses the links of the user, without a mail."""
     link = factories.DriveSpreadsheetLinkFactory()

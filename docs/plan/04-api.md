@@ -86,6 +86,7 @@ Summary payload:
 |---|---|
 | `GET /drive/connection/` | `{connected, status, drive_app_url}` for current user |
 | `GET /drive/connect/?returnTo=` | starts OIDC re-auth with `offline_access` + `prompt=consent` → callback stores refresh token → redirect |
+| `GET /drive/callback/?code=&state=` | OIDC redirect URI of the consent: checks the state and that the tokens belong to the signed-in user (`sub`), stores them, resumes paused links, redirects to `returnTo` (with `drive_error=<code>` on failure) |
 | `DELETE /drive/connection/` | revoke & delete stored token (pauses that user's links) |
 | `GET /forms/{id}/drive-spreadsheet/` | link status, `drive_item_id`, `open_url`, `last_synced_at`, `last_error` |
 | `POST /forms/{id}/drive-spreadsheet/` `{parent_id?, file_format}` | create sheet (parent default: `Forms` folder in main workspace, auto-created) |

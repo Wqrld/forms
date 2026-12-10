@@ -4,6 +4,7 @@
 import json
 import logging
 import secrets
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.conf import settings
 from django.contrib.postgres.search import TrigramSimilarity
@@ -31,6 +32,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.throttling import UserRateThrottle
 
 from core import exports, models, notifications, responses
+from core.drive import oidc as drive_oidc
 from core.drive import sync as drive_sync
 from core.drive.client import FakeDriveClient
 from core.drive.workbook import MIMETYPES
@@ -1074,6 +1076,8 @@ class DriveConnectionView(drf.views.APIView):
         """Forget the token; the links it wrote are paused until the user connects again."""
         connection = models.DriveConnection.objects.filter(user=request.user).first()
         if connection is not None:
+            if settings.DRIVE_AUTH_MODE == "direct":
+                drive_oidc.revoke_refresh_token(connection.refresh_token)
             drive_sync.revoke_connection(connection, request.user, notify=False)
             connection.delete()
         return drf.response.Response(status=204)
@@ -1082,32 +1086,105 @@ class DriveConnectionView(drf.views.APIView):
 class DriveConnectView(DriveConnectionView):
     """
     `GET /drive/connect/?returnTo=`: let Forms write to the Drive of the user, then go back.
-    The `fake` mode connects at once; the `direct` mode (OIDC consent with `offline_access`)
-    is not implemented yet.
+    The `fake` mode connects at once; the `direct` mode sends the user to the IdP to consent to
+    `offline_access`, and `DriveCallbackView` stores the refresh token.
     """
 
-    @transaction.atomic
-    def get(self, request):
-        """Connect, resume the spreadsheets a revoked token paused, and redirect."""
-        if settings.DRIVE_AUTH_MODE != "fake":
-            raise drf.exceptions.NotFound()
-        models.DriveConnection.objects.update_or_create(
-            user=request.user,
-            defaults={"status": models.DriveConnectionStatusChoices.ACTIVE, "scopes": "fake"},
-        )
-        drive_sync.resume_revoked_links(request.user)
+    SESSION_KEY = "drive_connect"
 
-        return_to = request.query_params.get(settings.OIDC_REDIRECT_FIELD_NAME, "")
+    @staticmethod
+    def safe_return_to(request, return_to):
+        """`return_to` if it is a safe place to redirect to, else the default page."""
         allowed_hosts = {request.get_host(), *settings.OIDC_REDIRECT_ALLOWED_HOSTS}
-        if not url_has_allowed_host_and_scheme(
+        if return_to and url_has_allowed_host_and_scheme(
             return_to, allowed_hosts, require_https=request.is_secure()
         ):
-            return_to = settings.LOGIN_REDIRECT_URL or "/"
-        return HttpResponseRedirect(return_to)
+            return return_to
+        return settings.LOGIN_REDIRECT_URL or "/"
+
+    def get(self, request):
+        """Connect (fake) or start the consent at the IdP (direct), then redirect."""
+        return_to = self.safe_return_to(
+            request, request.query_params.get(settings.OIDC_REDIRECT_FIELD_NAME, "")
+        )
+        if settings.DRIVE_AUTH_MODE == "fake":
+            with transaction.atomic():
+                models.DriveConnection.objects.update_or_create(
+                    user=request.user,
+                    defaults={
+                        "status": models.DriveConnectionStatusChoices.ACTIVE,
+                        "scopes": "fake",
+                    },
+                )
+                drive_sync.resume_revoked_links(request.user)
+            return HttpResponseRedirect(return_to)
+
+        url, data = drive_oidc.build_authorization_request(
+            request.build_absolute_uri(drive_oidc.CALLBACK_PATH)
+        )
+        request.session[self.SESSION_KEY] = {**data, "return_to": return_to}
+        return HttpResponseRedirect(url)
 
     def delete(self, request):
         """Only `GET` connects."""
         raise drf.exceptions.MethodNotAllowed(request.method)
+
+
+class DriveCallbackView(DriveConnectView):
+    """
+    `GET /drive/callback/?code=&state=`: the IdP sends the user back after the consent. The
+    tokens are kept only if they belong to the signed-in user. Failures go back to `returnTo`
+    with `drive_error=<code>`.
+    """
+
+    def get(self, request):
+        """Store the refresh token, resume the paused spreadsheets, and redirect."""
+        session_data = request.session.pop(self.SESSION_KEY, None) or {}
+        return_to = self.safe_return_to(request, session_data.get("return_to", ""))
+        params = request.query_params
+        try:
+            if (
+                settings.DRIVE_AUTH_MODE != "direct"
+                or not session_data.get("state")
+                or not secrets.compare_digest(str(params.get("state", "")), session_data["state"])
+                or params.get("error")
+                or not params.get("code")
+            ):
+                error = (
+                    "access_denied"
+                    if params.get("error") == "access_denied"
+                    else "drive_connect_failed"
+                )
+                raise drive_oidc.ConsentError(error)
+            self.connect(request, params["code"], session_data.get("code_verifier"))
+        except drive_oidc.ConsentError as error:
+            parts = urlsplit(return_to)
+            query = parse_qsl(parts.query) + [("drive_error", error.code)]
+            return_to = urlunsplit(parts._replace(query=urlencode(query)))
+        return HttpResponseRedirect(return_to)
+
+    @staticmethod
+    def connect(request, code, code_verifier):
+        """Exchange the code, check the account, and save the connection."""
+        data = drive_oidc.exchange_code(
+            code, request.build_absolute_uri(drive_oidc.CALLBACK_PATH), code_verifier
+        )
+        if drive_oidc.fetch_subject(data["access_token"]) != request.user.sub:
+            # Signed in as someone else at the IdP: don't leave their offline token alive.
+            drive_oidc.revoke_refresh_token(data["refresh_token"])
+            raise drive_oidc.ConsentError("drive_wrong_account")
+        with transaction.atomic():
+            models.DriveConnection.objects.update_or_create(
+                user=request.user,
+                defaults={
+                    "refresh_token": data["refresh_token"],
+                    "access_token": data["access_token"],
+                    "access_token_expires_at": drive_oidc.token_expiry(data),
+                    "scopes": data.get("scope", "")[:255],
+                    "status": models.DriveConnectionStatusChoices.ACTIVE,
+                },
+            )
+            drive_sync.resume_revoked_links(request.user)
 
 
 class DriveSpreadsheetViewSet(FormChildMixin, viewsets.ViewSet):

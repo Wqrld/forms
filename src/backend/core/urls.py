@@ -52,6 +52,7 @@ urlpatterns = [
                 ),
                 path("drive/connection/", viewsets.DriveConnectionView.as_view()),
                 path("drive/connect/", viewsets.DriveConnectView.as_view()),
+                path("drive/callback/", viewsets.DriveCallbackView.as_view()),
                 path(
                     "notifications/unsubscribe/",
                     viewsets.UnsubscribeView.as_view(),
