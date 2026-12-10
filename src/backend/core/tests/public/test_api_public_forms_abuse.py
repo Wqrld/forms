@@ -290,6 +290,7 @@ def test_admin_forms_block_and_unblock_actions():
         ("authenticated", False, "login_required"),
     ],
 )
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
 def test_api_public_forms_retrieve_closed_hides_schema_from_strangers(  # noqa: PLR0913
     client, form, reach, signed_in, reason, field
 ):

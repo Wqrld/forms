@@ -10,6 +10,11 @@ and this project adheres to
 
 ### Added
 
+- ⬆️(backend) upgrade django, djangorestframework and brotli, which had
+  security fixes
+- 🔒️(docker) remove pip from the production backend image
+- 💚(backend) keep pylint out of the virtualenv and fix what it reports
+- ✅(backend) stop the drive redirect test depending on the local environment
 - 💚(ci) pin the trivy action to v0.36.0, as the 0.33.1 tag is gone
 - ♻️(project) replace minio with garage in compose, ci and the dev cluster
 - 💚(ci) run the e2e tests on ubuntu 24.04, which playwright supports

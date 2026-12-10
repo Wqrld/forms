@@ -131,8 +131,10 @@ FROM core AS backend-production
 
 ARG FORMS_STATIC_ROOT=/data/static
 
-# Remove git, we don't need it in the production image
-RUN apk del git
+# Remove git and pip, we don't need them in the production image. pip also
+# vendors an old setuptools that security scans report.
+RUN apk del git && \
+  /usr/local/bin/python -m pip uninstall --yes pip
 
 # Gunicorn
 RUN mkdir -p /usr/local/etc/gunicorn

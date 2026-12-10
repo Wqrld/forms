@@ -1,10 +1,13 @@
 """Forms core API endpoints"""
 
+from django.core.exceptions import RequestDataTooBig
 from django.core.exceptions import ValidationError as DjangoValidationError
 
 from drf_standardized_errors.handler import exception_handler as drf_exception_handler
 from rest_framework import exceptions as drf_exceptions
 from rest_framework.serializers import as_serializer_error
+
+from core.parsers import PayloadTooLarge
 
 
 def exception_handler(exc, context):
@@ -14,7 +17,10 @@ def exception_handler(exc, context):
     This code comes from twidi's gist:
     https://gist.github.com/twidi/9d55486c36b6a51bdcb05ce3a763e79f
     """
-    if isinstance(exc, DjangoValidationError):
+    # DRF reads `request.body` for JSON and form bodies, where Django enforces its own limit.
+    if isinstance(exc, RequestDataTooBig):
+        exc = PayloadTooLarge()
+    elif isinstance(exc, DjangoValidationError):
         exc = drf_exceptions.ValidationError(as_serializer_error(exc))
 
     return drf_exception_handler(exc, context)

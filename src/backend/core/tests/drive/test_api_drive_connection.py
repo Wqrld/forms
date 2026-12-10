@@ -32,8 +32,9 @@ def test_api_drive_connection_get(settings):
     assert client.get("/api/v1.0/drive/connection/").json()["status"] == "revoked"
 
 
-def test_api_drive_connect_fake_redirects():
+def test_api_drive_connect_fake_redirects(settings):
     """The fake mode connects at once and only redirects to allowed hosts."""
+    settings.OIDC_REDIRECT_ALLOWED_HOSTS = ["localhost:8700"]
     user = factories.UserFactory()
     client = APIClient()
     client.force_authenticate(user)
