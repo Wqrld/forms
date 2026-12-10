@@ -3,7 +3,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useResponsesSummary } from "@/features/forms/api/hooks";
 import { Form, QuestionSummary } from "@/features/forms/api/types";
-import { DateList, Histogram, HorizontalBarChart } from "./charts";
+import {
+  DateList,
+  Histogram,
+  HorizontalBarChart,
+  NumberSummary,
+  TimeList,
+} from "./charts";
 import { QuestionTextsModal } from "./QuestionTextsModal";
 import { ResponsesEmpty } from "./ResponsesEmpty";
 
@@ -93,6 +99,10 @@ const SummaryCard = ({
         average={summary.average}
       />
     );
+  } else if ("bins" in summary) {
+    body = <NumberSummary label={summary.title} summary={summary} />;
+  } else if ("times" in summary) {
+    body = <TimeList label={summary.title} times={summary.times} />;
   } else if (summary.type === "date") {
     body = (
       <DateList

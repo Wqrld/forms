@@ -379,6 +379,16 @@
   }
 }
 
+.forms__preview-stars {
+  display: flex;
+  gap: 2px;
+  color: t.$fg3;
+
+  .material-icons {
+    font-size: 32px;
+  }
+}
+
 .forms__scale-input {
   width: 120px;
 }

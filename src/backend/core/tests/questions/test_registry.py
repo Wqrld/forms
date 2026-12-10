@@ -20,6 +20,9 @@ P1_TYPES = [
     "linear_scale",
     "date",
     "email",
+    "number",
+    "rating",
+    "time",
     "text_block",
 ]
 

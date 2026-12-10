@@ -80,8 +80,8 @@ def test_api_public_forms_submit_garbage_answer_is_a_client_error(
     response = submit(client, all_types_form, answers=answers)
 
     assert response.status_code in (201, 400)
-    if response.status_code == 201:
-        # Only blank answers are accepted as "not answered".
+    if response.status_code == 201 and key != "number":
+        # Only blank answers are accepted as "not answered" (but some numbers are answers).
         assert models.Response.objects.get().answers == {}
 
 

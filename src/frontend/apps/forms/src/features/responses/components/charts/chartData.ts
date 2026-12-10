@@ -109,3 +109,44 @@ export const formatDate = (value: string, locale: string): string => {
     return value;
   }
 };
+
+export type NumberBin = { from: number; to: number; count: number };
+export type NumberColumn = {
+  /** Axis label: the value of a single-value bin, the lower bound of a range. */
+  label: string;
+  /** Text read for the bin: `3` or `10 – 20`. */
+  range: string;
+  count: number;
+  height: number;
+  percent: number;
+};
+
+/** A number for display, in the locale, at most 2 decimals. */
+export const formatStat = (value: number, locale?: string): string => {
+  try {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(
+      value,
+    );
+  } catch {
+    return String(value);
+  }
+};
+
+/** Histogram columns of the bins of a number summary. */
+export const buildNumberColumns = (
+  bins: NumberBin[],
+  total: number,
+  locale?: string,
+): NumberColumn[] => {
+  const max = Math.max(0, ...bins.map((bin) => bin.count));
+  return bins.map((bin) => ({
+    label: formatStat(bin.from, locale),
+    range:
+      bin.from === bin.to
+        ? formatStat(bin.from, locale)
+        : `${formatStat(bin.from, locale)} – ${formatStat(bin.to, locale)}`,
+    count: bin.count,
+    height: scale(bin.count, max),
+    percent: percent(bin.count, total),
+  }));
+};

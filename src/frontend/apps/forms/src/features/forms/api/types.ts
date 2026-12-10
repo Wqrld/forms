@@ -12,6 +12,9 @@ export type QuestionType =
   | "dropdown"
   | "linear_scale"
   | "date"
+  | "number"
+  | "rating"
+  | "time"
   | "text_block";
 
 /** Type-specific configuration and validation: validated by the backend per type. */
@@ -124,6 +127,15 @@ export type QuestionSummary =
       average: number | null;
       distribution: Record<string, number>;
     })
+  | (SummaryBase & {
+      sum: number | null;
+      average: number | null;
+      min: number | null;
+      max: number | null;
+      /** A bin per distinct value (`from === to`) or equal-width ranges. */
+      bins: { from: number; to: number; count: number }[];
+    })
+  | (SummaryBase & { times: { value: string; count: number }[] })
   | (SummaryBase & { answers: AnswerValue[] });
 
 export type ResponsesSummary = {

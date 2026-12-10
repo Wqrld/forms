@@ -4,8 +4,11 @@ from .base import AnswerError, AnswersValidationError, QuestionType
 from .block import TextBlock
 from .choice import Dropdown, MultipleChoice, SingleChoice
 from .date import Date
+from .number import Number
+from .rating import Rating
 from .scale import LinearScale
 from .text import Email, LongText, ShortText
+from .time import Time
 
 QUESTION_TYPES: dict[str, QuestionType] = {
     question_type.key: question_type
@@ -18,6 +21,9 @@ QUESTION_TYPES: dict[str, QuestionType] = {
         LinearScale(),
         Date(),
         Email(),
+        Number(),
+        Rating(),
+        Time(),
         TextBlock(),
     )
 }

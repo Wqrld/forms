@@ -44,12 +44,15 @@ const NumberInput = ({
   label,
   value,
   min,
+  step,
   disabled,
   onChange,
 }: {
   label: string;
   value: unknown;
   min?: number;
+  /** Granularity of the native spinner (`"any"` for decimals). */
+  step?: number | "any";
   disabled?: boolean;
   onChange: (value: number | null) => void;
 }) => (
@@ -57,6 +60,7 @@ const NumberInput = ({
     type="number"
     label={label}
     min={min}
+    step={step}
     disabled={disabled}
     fullWidth
     value={typeof value === "number" ? String(value) : ""}
@@ -288,6 +292,90 @@ export const PropertiesPanel = ({
           disabled={readOnly}
           onChange={(v) => setConfig({ max_length: v })}
         />
+      )}
+
+      {question.type === "number" && (
+        <>
+          <div className="forms__panel__pair">
+            <NumberInput
+              label={t("editor.panel.min")}
+              value={config.min}
+              step="any"
+              disabled={readOnly}
+              onChange={(v) => setConfig({ min: v })}
+            />
+            <NumberInput
+              label={t("editor.panel.max")}
+              value={config.max}
+              step="any"
+              disabled={readOnly}
+              onChange={(v) => setConfig({ max: v })}
+            />
+          </div>
+          <div className="forms__panel__pair">
+            <NumberInput
+              label={t("editor.panel.step")}
+              value={config.step}
+              step="any"
+              disabled={readOnly}
+              onChange={(v) =>
+                setConfig({ step: v !== null && v > 0 ? v : null })
+              }
+            />
+            <NumberInput
+              label={t("editor.panel.decimals")}
+              value={config.decimals}
+              min={0}
+              disabled={readOnly}
+              onChange={(v) =>
+                setConfig({
+                  decimals:
+                    v !== null && v >= 0 ? Math.min(Math.round(v), 10) : null,
+                })
+              }
+            />
+          </div>
+        </>
+      )}
+
+      {question.type === "rating" && (
+        <Select
+          clearable={false}
+          label={t("editor.panel.rating_max")}
+          fullWidth
+          disabled={readOnly}
+          value={String(typeof config.max === "number" ? config.max : 5)}
+          options={Array.from({ length: 8 }, (_, i) => String(i + 3)).map(
+            (v) => ({ value: v, label: v }),
+          )}
+          onChange={(event) =>
+            onEdit(
+              { config: { ...config, max: Number(event.target.value) } },
+              true,
+            )
+          }
+        />
+      )}
+
+      {question.type === "time" && (
+        <div className="forms__panel__pair">
+          <Input
+            type="time"
+            label={t("editor.panel.earliest")}
+            fullWidth
+            disabled={readOnly}
+            value={typeof config.min === "string" ? config.min : ""}
+            onChange={(event) => setConfig({ min: event.target.value || null })}
+          />
+          <Input
+            type="time"
+            label={t("editor.panel.latest")}
+            fullWidth
+            disabled={readOnly}
+            value={typeof config.max === "string" ? config.max : ""}
+            onChange={(event) => setConfig({ max: event.target.value || null })}
+          />
+        </div>
       )}
 
       {(question.type === "single_choice" ||

@@ -1,4 +1,5 @@
 import { AnswerValue, PublicQuestion } from "../api/types";
+import { parseNumber } from "./number";
 
 /** Value of the "Other" radio of a single choice. */
 export const OTHER = "__other";
@@ -28,6 +29,7 @@ export const emptyDraft = (question: PublicQuestion): Draft => {
 export const buildAnswer = (
   question: PublicQuestion,
   draft: Draft | undefined,
+  locale?: string,
 ): AnswerValue | undefined => {
   if (draft === undefined) {
     return undefined;
@@ -52,9 +54,15 @@ export const buildAnswer = (
       }
       return text ? { options, other: text } : { options };
     }
-    case "linear_scale": {
+    case "linear_scale":
+    case "rating": {
       const value = (draft as string).trim();
       return value === "" ? undefined : Number(value);
+    }
+    case "number": {
+      const value = (draft as string).trim();
+      // Text that is not a number is sent as is: the API refuses it (`invalid_type`).
+      return value === "" ? undefined : (parseNumber(value, locale) ?? value);
     }
     default: {
       const value = (draft as string).trim();
@@ -67,10 +75,11 @@ export const buildAnswer = (
 export const buildAnswers = (
   questions: PublicQuestion[],
   drafts: Drafts,
+  locale?: string,
 ): Record<string, AnswerValue> => {
   const answers: Record<string, AnswerValue> = {};
   for (const question of questions) {
-    const answer = buildAnswer(question, drafts[question.id]);
+    const answer = buildAnswer(question, drafts[question.id], locale);
     if (answer !== undefined) {
       answers[question.id] = answer;
     }

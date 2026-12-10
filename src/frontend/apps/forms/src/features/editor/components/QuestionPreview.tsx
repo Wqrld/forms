@@ -2,8 +2,16 @@ import { useTranslation } from "react-i18next";
 import { Question } from "@/features/forms/api/types";
 import { getOptions } from "../utils/questions";
 
-const Placeholder = ({ text, size }: { text: string; size?: "short" | "long" | "date" }) => (
-  <div className={`forms__preview-box forms__preview-box--${size ?? "short"}`}>{text}</div>
+const Placeholder = ({
+  text,
+  size,
+}: {
+  text: string;
+  size?: "short" | "long" | "date";
+}) => (
+  <div className={`forms__preview-box forms__preview-box--${size ?? "short"}`}>
+    {text}
+  </div>
 );
 
 /** Scale numbers from min to max, with the two end labels. */
@@ -27,6 +35,22 @@ export const QuestionPreview = ({ question }: { question: Question }) => {
       return <Placeholder text="name@example.org" />;
     case "date":
       return <Placeholder text={t("editor.preview.date")} size="date" />;
+    case "time":
+      return <Placeholder text={t("editor.preview.time")} size="date" />;
+    case "number":
+      return <Placeholder text={t("editor.preview.number")} size="date" />;
+    case "rating": {
+      const max = typeof config.max === "number" ? config.max : 5;
+      return (
+        <div className="forms__preview-stars" aria-hidden="true">
+          {Array.from({ length: max }, (_, i) => (
+            <span key={i} className="material-icons">
+              star_border
+            </span>
+          ))}
+        </div>
+      );
+    }
     case "single_choice":
     case "multiple_choice":
       return (

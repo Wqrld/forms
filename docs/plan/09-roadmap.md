@@ -16,6 +16,11 @@ editor `/forms/[id]/edit` (`src/features/editor/`), respond page `/f/[slug]`
 export; `src/features/responses/`). API errors are drf-standardized-errors bodies
 (`{errors: [{code, attr}]}`).
 
+**"Everyday basics" progress (2026-12-10):** `number`, `rating` and `time` question types are done
+(backend registry + migration 0012, editor, respond page, summary with sum/mean/min/max, exports,
+demo data, e2e `everyday-types.spec.ts`). Next: schedule open/close + max responses, then pages &
+conditions (doc 10).
+
 **Next up (in order):**
 1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers).
    *Done 2026-12-07:* the 17 chromium Playwright specs pass (`make run-tests-e2e -- --project

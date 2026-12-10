@@ -116,6 +116,19 @@ def _date(rng, _question, spec, now):
     return (now + timedelta(days=rng.randint(low, high))).date().isoformat()
 
 
+def _number(rng, question, _spec, _now):
+    config = question["config"]
+    return rng.randint(int(config.get("min") or 0), int(config.get("max") or 10))
+
+
+def _rating(rng, question, spec, _now):
+    return pick(rng, range(1, question["config"].get("max", 5) + 1), spec.get("weights"))
+
+
+def _time(rng, _question, _spec, _now):
+    return f"{rng.randint(8, 20):02d}:{rng.choice(['00', '15', '30', '45'])}"
+
+
 def _text(rng, _question, spec, _now):
     return rng.choice(spec["samples"]) if spec.get("samples") else None
 
@@ -129,6 +142,9 @@ ANSWER_GENERATORS = {
     "short_text": _text,
     "long_text": _text,
     "email": _text,
+    "number": _number,
+    "rating": _rating,
+    "time": _time,
 }
 
 

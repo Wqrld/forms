@@ -160,9 +160,9 @@ Two links exist per form, and the UI must keep them obviously distinct:
 | `linear_scale` | Linear scale | 0/1…N radio row with min/max labels | **to build** (`LinearScale`) | P1 |
 | `date` | Date | date picker | `DatePicker` | P1 |
 | `email` | Email | input type=email (shortcut for validated short_text) | `Input` | P1 |
-| `number` | Number | numeric input, min/max/step | `Input` | P2 |
-| `time` | Time | hh:mm field | **to build** (`TimeField`) | P2 |
-| `rating` | Rating | 3–10 stars/hearts | **to build** (`Rating`) | P2 |
+| `number` | Number | text input with `inputMode="decimal"` (comma accepted in fr/nl), config min/max/step/decimals; summary: total, mean, min, max + histogram | `Input` | done |
+| `time` | Time | native `<input type="time">`, 24h `HH:MM`, optional earliest/latest | native (a `TimeField` can come later) | done |
+| `rating` | Rating | 3–10 stars (radio group, clearable when optional); hearts not built | custom radios | done |
 | `file_upload` | File upload | dropzone, types & size & count limits | `FileUploader` | P2 |
 | `choice_grid` | Multiple-choice grid | rows × columns radios (mobile: stacked per row) | **to build** (`ChoiceGrid`) | P2 |
 | `checkbox_grid` | Checkbox grid | rows × columns checkboxes | **to build** (`ChoiceGrid multi`) | P2 |

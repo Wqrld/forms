@@ -118,6 +118,12 @@ Example `config` payloads:
 {"text": "I agree that my data is processed for …", "link": "https://…/privacy"}
 // linear_scale
 {"min": 1, "max": 5, "min_label": "Bad", "max_label": "Great"}
+// number (answer: JSON number; all keys optional, step counts from min, decimals = max decimal places)
+{"min": 0, "max": 20, "step": 0.5, "decimals": 1}
+// rating (answer: integer 1..max, max 3-10)
+{"max": 5}
+// time (answer: "HH:MM" 24h; min/max optional "HH:MM")
+{"min": "08:00", "max": "22:00"}
 // choice_grid / checkbox_grid
 {"rows": [{"id":"r1","label":"Food"}], "columns": [{"id":"c1","label":"Good"}], "one_per_column": false}
 // file_upload

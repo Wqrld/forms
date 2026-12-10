@@ -50,7 +50,7 @@ export const RespondForm = ({
   preview = false,
   onGetLink,
 }: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToastProvider();
   const submit = useMutationSubmitResponse(slug);
   // Pre-filled link (`?p.<key>=…`) and hidden fields (`?h.<key>=…`) of the page URL. This
@@ -132,7 +132,7 @@ export const RespondForm = ({
     submit.mutate(
       {
         version: data.version,
-        answers: buildAnswers(questions, drafts),
+        answers: buildAnswers(questions, drafts, i18n.language),
         ...(askEmail && { respondent_email: email.trim() }),
         ...(askCopy && { send_copy: sendCopy }),
         hp_trap: hpTrap,

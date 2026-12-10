@@ -24,8 +24,11 @@ export const AnswerCell = ({
   question: Pick<Question, "type" | "config">;
   value: unknown;
 }) => {
-  const { t } = useTranslation();
-  const parts = formatAnswer(question, value, { other: t("responses.other") });
+  const { t, i18n } = useTranslation();
+  const parts = formatAnswer(question, value, {
+    other: t("responses.other"),
+    locale: i18n.language,
+  });
   return (
     <>
       {parts.map((part, index) => (

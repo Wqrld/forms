@@ -218,6 +218,9 @@
           "dropdown": "Dropdown",
           "linear_scale": "Linear scale",
           "date": "Date",
+          "number": "Number",
+          "rating": "Rating",
+          "time": "Time",
           "text_block": "Title and description"
         },
         "add_question": "Add question",
@@ -256,7 +259,9 @@
           "short_text": "Short answer text",
           "long_text": "Long answer text",
           "date": "dd/mm/yyyy",
-          "dropdown": "Choose"
+          "dropdown": "Choose",
+          "number": "0",
+          "time": "hh:mm"
         },
         "actions": {
           "menu": "Question actions",
@@ -308,7 +313,12 @@
           "key_errors": {
             "key_taken": "Another question already uses this key.",
             "invalid_key": "Use lowercase letters, digits, - and _ (max 64), starting with a letter or digit."
-          }
+          },
+          "step": "Step",
+          "decimals": "Decimals",
+          "rating_max": "Number of stars",
+          "earliest": "Earliest",
+          "latest": "Latest"
         },
         "saving": "Saving…",
         "saved": "Saved"
@@ -351,7 +361,10 @@
           "too_long": "This answer is too long",
           "too_short": "This answer is too short",
           "too_few_options": "Select more options",
-          "too_many_options": "Select fewer options"
+          "too_many_options": "Select fewer options",
+          "invalid_time": "Enter a valid time",
+          "too_many_decimals": "Too many decimal places",
+          "invalid_step": "This number does not match the allowed increments"
         },
         "send_copy": "Send me a copy of my answers",
         "preview": {
@@ -359,7 +372,9 @@
           "back": "Back to editor",
           "prefill_banner": "Fill in the answers to pre-fill, then Get link",
           "get_link": "Get link"
-        }
+        },
+        "rating_value": "{{value}} of {{max}}",
+        "clear": "Clear"
       },
       "responses": {
         "count_one": "{{count}} response",
@@ -401,7 +416,11 @@
           "multiple_note": "Percentages are of respondents. People can pick several options, so the total can exceed 100%.",
           "date_times": "×{{count}}",
           "see_all_one": "See the answer",
-          "see_all_other": "See all {{count}} answers"
+          "see_all_other": "See all {{count}} answers",
+          "sum": "Total",
+          "mean": "Mean",
+          "min": "Lowest",
+          "max": "Highest"
         },
         "table": {
           "submitted_at": "Submitted at",
@@ -872,6 +891,9 @@
           "dropdown": "Liste déroulante",
           "linear_scale": "Échelle linéaire",
           "date": "Date",
+          "number": "Nombre",
+          "rating": "Note",
+          "time": "Heure",
           "text_block": "Titre et description"
         },
         "add_question": "Ajouter une question",
@@ -910,7 +932,9 @@
           "short_text": "Texte de réponse court",
           "long_text": "Texte de réponse long",
           "date": "jj/mm/aaaa",
-          "dropdown": "Choisir"
+          "dropdown": "Choisir",
+          "number": "0",
+          "time": "hh:mm"
         },
         "actions": {
           "menu": "Actions de la question",
@@ -962,7 +986,12 @@
           "key_errors": {
             "key_taken": "Une autre question utilise déjà cette clé.",
             "invalid_key": "Utilisez des minuscules, chiffres, - et _ (64 max), en commençant par une lettre ou un chiffre."
-          }
+          },
+          "step": "Pas",
+          "decimals": "Décimales",
+          "rating_max": "Nombre d’étoiles",
+          "earliest": "Au plus tôt",
+          "latest": "Au plus tard"
         },
         "saving": "Enregistrement…",
         "saved": "Enregistré"
@@ -1005,7 +1034,10 @@
           "too_long": "Cette réponse est trop longue",
           "too_short": "Cette réponse est trop courte",
           "too_few_options": "Sélectionnez plus d'options",
-          "too_many_options": "Sélectionnez moins d'options"
+          "too_many_options": "Sélectionnez moins d'options",
+          "invalid_time": "Saisissez une heure valide",
+          "too_many_decimals": "Trop de décimales",
+          "invalid_step": "Ce nombre ne correspond pas aux valeurs autorisées"
         },
         "send_copy": "M'envoyer une copie de mes réponses",
         "preview": {
@@ -1013,7 +1045,9 @@
           "back": "Retour à l’éditeur",
           "prefill_banner": "Renseignez les réponses à pré-remplir, puis cliquez sur Obtenir le lien",
           "get_link": "Obtenir le lien"
-        }
+        },
+        "rating_value": "{{value}} sur {{max}}",
+        "clear": "Effacer"
       },
       "responses": {
         "count_one": "{{count}} réponse",
@@ -1055,7 +1089,11 @@
           "multiple_note": "Les pourcentages portent sur les répondants. Plusieurs options pouvant être choisies, le total peut dépasser 100 %.",
           "date_times": "×{{count}}",
           "see_all_one": "Voir la réponse",
-          "see_all_other": "Voir les {{count}} réponses"
+          "see_all_other": "Voir les {{count}} réponses",
+          "sum": "Total",
+          "mean": "Moyenne",
+          "min": "Minimum",
+          "max": "Maximum"
         },
         "table": {
           "submitted_at": "Envoyée le",
@@ -1526,6 +1564,9 @@
           "dropdown": "Keuzelijst",
           "linear_scale": "Lineaire schaal",
           "date": "Datum",
+          "number": "Getal",
+          "rating": "Beoordeling",
+          "time": "Tijd",
           "text_block": "Titel en beschrijving"
         },
         "add_question": "Vraag toevoegen",
@@ -1564,7 +1605,9 @@
           "short_text": "Kort antwoord",
           "long_text": "Lang antwoord",
           "date": "dd-mm-jjjj",
-          "dropdown": "Kies"
+          "dropdown": "Kies",
+          "number": "0",
+          "time": "uu:mm"
         },
         "actions": {
           "menu": "Vraagacties",
@@ -1616,7 +1659,12 @@
           "key_errors": {
             "key_taken": "Een andere vraag gebruikt deze sleutel al.",
             "invalid_key": "Gebruik kleine letters, cijfers, - en _ (max. 64), beginnend met een letter of cijfer."
-          }
+          },
+          "step": "Stap",
+          "decimals": "Decimalen",
+          "rating_max": "Aantal sterren",
+          "earliest": "Vroegst",
+          "latest": "Laatst"
         },
         "saving": "Opslaan…",
         "saved": "Opgeslagen"
@@ -1659,7 +1707,10 @@
           "too_long": "Dit antwoord is te lang",
           "too_short": "Dit antwoord is te kort",
           "too_few_options": "Selecteer meer opties",
-          "too_many_options": "Selecteer minder opties"
+          "too_many_options": "Selecteer minder opties",
+          "invalid_time": "Voer een geldige tijd in",
+          "too_many_decimals": "Te veel decimalen",
+          "invalid_step": "Dit getal past niet bij de toegestane stappen"
         },
         "send_copy": "Stuur me een kopie van mijn antwoorden",
         "preview": {
@@ -1667,7 +1718,9 @@
           "back": "Terug naar de editor",
           "prefill_banner": "Vul de antwoorden in die vooraf ingevuld moeten zijn en klik op Link ophalen",
           "get_link": "Link ophalen"
-        }
+        },
+        "rating_value": "{{value}} van {{max}}",
+        "clear": "Wissen"
       },
       "responses": {
         "count_one": "{{count}} antwoord",
@@ -1709,7 +1762,11 @@
           "multiple_note": "Percentages gaan over respondenten. Mensen kunnen meerdere opties kiezen, dus het totaal kan boven 100% uitkomen.",
           "date_times": "×{{count}}",
           "see_all_one": "Bekijk het antwoord",
-          "see_all_other": "Bekijk alle {{count}} antwoorden"
+          "see_all_other": "Bekijk alle {{count}} antwoorden",
+          "sum": "Totaal",
+          "mean": "Gemiddelde",
+          "min": "Laagste",
+          "max": "Hoogste"
         },
         "table": {
           "submitted_at": "Verzonden op",

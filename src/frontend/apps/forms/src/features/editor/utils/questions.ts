@@ -1,4 +1,8 @@
-import { Question, QuestionConfig, QuestionType } from "@/features/forms/api/types";
+import {
+  Question,
+  QuestionConfig,
+  QuestionType,
+} from "@/features/forms/api/types";
 
 export type ChoiceOption = { id: string; label: string };
 
@@ -6,11 +10,14 @@ export const QUESTION_TYPES: { type: QuestionType; icon: string }[] = [
   { type: "short_text", icon: "short_text" },
   { type: "long_text", icon: "notes" },
   { type: "email", icon: "mail_outline" },
+  { type: "number", icon: "pin" },
   { type: "single_choice", icon: "radio_button_checked" },
   { type: "multiple_choice", icon: "check_box" },
   { type: "dropdown", icon: "arrow_drop_down_circle" },
   { type: "linear_scale", icon: "linear_scale" },
+  { type: "rating", icon: "star" },
   { type: "date", icon: "event" },
+  { type: "time", icon: "schedule" },
   { type: "text_block", icon: "title" },
 ];
 
@@ -53,8 +60,19 @@ const CONFIG_KEYS: Record<QuestionType, string[]> = {
   dropdown: ["options"],
   linear_scale: ["min", "max", "min_label", "max_label"],
   date: [],
+  number: ["min", "max", "step", "decimals"],
+  rating: ["max"],
+  time: ["min", "max"],
   text_block: [],
 };
+
+/** Types whose config keys (`min`, `max`…) mean something else in other types: start afresh. */
+const RESET_ON_CHANGE: QuestionType[] = [
+  "linear_scale",
+  "rating",
+  "time",
+  "number",
+];
 
 /** Config of a question just created with this type. */
 export const defaultConfig = (
@@ -67,6 +85,9 @@ export const defaultConfig = (
   }
   if (type === "linear_scale") {
     return { min: 1, max: 5, min_label: "", max_label: "" };
+  }
+  if (type === "rating") {
+    return { max: 5 };
   }
   return {};
 };
@@ -88,7 +109,7 @@ export const configForTypeChange = (
   );
   const needsDefault =
     (isChoiceType(to) && getOptions(kept).length === 0) ||
-    (to === "linear_scale" && from !== "linear_scale");
+    (RESET_ON_CHANGE.includes(to) && from !== to);
   return needsDefault ? defaultConfig(to, firstOptionLabel, random) : kept;
 };
 
@@ -120,8 +141,14 @@ export const isSavable = (patch: Partial<Question>): boolean =>
   getOptions(patch.config ?? {}).every((option) => option.label.trim() !== "");
 
 /** Move the item at `from` so it ends up at index `to`. */
-export const moveItem = <T,>(items: T[], from: number, to: number): T[] => {
-  if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) {
+export const moveItem = <T>(items: T[], from: number, to: number): T[] => {
+  if (
+    from === to ||
+    from < 0 ||
+    to < 0 ||
+    from >= items.length ||
+    to >= items.length
+  ) {
     return items;
   }
   const next = [...items];
@@ -131,7 +158,9 @@ export const moveItem = <T,>(items: T[], from: number, to: number): T[] => {
 };
 
 /** 1-based number of answerable questions, "" for text blocks. */
-export const questionNumbers = (questions: Question[]): Record<string, number> => {
+export const questionNumbers = (
+  questions: Question[],
+): Record<string, number> => {
   const numbers: Record<string, number> = {};
   let n = 0;
   for (const question of questions) {

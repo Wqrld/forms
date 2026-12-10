@@ -1,4 +1,6 @@
 import {
+  buildNumberColumns,
+  formatStat,
   buildBars,
   buildHistogram,
   formatDate,
@@ -96,5 +98,35 @@ describe("dates", () => {
     expect(formatDate("2026-01-01", "en")).toContain("2026");
     expect(formatDate("2026-01-01", "en")).toContain("1");
     expect(formatDate("not a date", "en")).toBe("not a date");
+  });
+});
+
+describe("buildNumberColumns", () => {
+  it("labels single values and ranges, with heights relative to the tallest", () => {
+    const single = buildNumberColumns(
+      [
+        { from: 1, to: 1, count: 1 },
+        { from: 2, to: 2, count: 3 },
+      ],
+      4,
+      "en",
+    );
+    expect(single.map((c) => c.label)).toEqual(["1", "2"]);
+    expect(single.map((c) => c.height)).toEqual([33.3, 100]);
+    expect(single[1].percent).toBe(75);
+
+    const [range] = buildNumberColumns(
+      [{ from: 0, to: 10.5, count: 2 }],
+      2,
+      "fr",
+    );
+    expect(range.range).toBe("0 – 10,5");
+    expect(range.label).toBe("0");
+  });
+
+  it("formats statistics with at most two decimals", () => {
+    expect(formatStat(2.3333, "en")).toBe("2.33");
+    expect(formatStat(2.5, "fr")).toBe("2,5");
+    expect(formatStat(1500, "en")).toBe("1,500");
   });
 });

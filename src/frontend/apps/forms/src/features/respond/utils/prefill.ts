@@ -1,6 +1,7 @@
 import { getOptions } from "@/features/editor/utils/questions";
 import { PublicQuestion } from "../api/types";
 import { OTHER, Draft, Drafts, buildAnswer } from "./answers";
+import { parseNumber } from "./number";
 
 /** Same pattern as the backend: question keys and hidden field names. */
 export const KEY_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
@@ -96,6 +97,22 @@ export const prefillDraft = (
         ? String(n)
         : undefined;
     }
+    case "rating": {
+      const max =
+        typeof question.config.max === "number" ? question.config.max : 5;
+      const n = Number(raw.trim());
+      return raw.trim() !== "" && Number.isInteger(n) && n >= 1 && n <= max
+        ? String(n)
+        : undefined;
+    }
+    case "number": {
+      const n = parseNumber(raw.trim(), "en");
+      return n === null ? undefined : String(n);
+    }
+    case "time":
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.trim())
+        ? raw.trim()
+        : undefined;
     case "date":
       return isIsoDate(raw.trim()) ? raw.trim() : undefined;
     default:

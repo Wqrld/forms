@@ -6,6 +6,8 @@ export type AnswerPart = { text: string; muted?: boolean };
 export type AnswerLabels = {
   /** Prefix of the free-text "Other" option, e.g. "Other". */
   other: string;
+  /** Locale used to format numbers (e.g. "fr": 3,5); plain digits when absent. */
+  locale?: string;
 };
 
 const DEFAULT_LABELS: AnswerLabels = { other: "Other" };
@@ -15,6 +17,18 @@ type Option = { id: string; label: string };
 const optionsOf = (question: Pick<Question, "config">): Option[] => {
   const options = question.config?.options;
   return Array.isArray(options) ? (options as Option[]) : [];
+};
+
+/** A number in the given locale, without grouping (the answer is data, not a total). */
+export const formatNumber = (value: number, locale?: string): string => {
+  try {
+    return new Intl.NumberFormat(locale, {
+      useGrouping: false,
+      maximumFractionDigits: 10,
+    }).format(value);
+  } catch {
+    return String(value);
+  }
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -74,6 +88,17 @@ export const formatAnswer = (
         parts.push({ text: `${labels.other}: ${value.other}` });
       }
       return parts;
+    }
+    case "number": {
+      if (typeof value !== "number") {
+        return [{ text: plainText(value), muted: true }];
+      }
+      return [{ text: formatNumber(value, labels.locale) }];
+    }
+    case "rating": {
+      const max =
+        typeof question.config?.max === "number" ? question.config.max : 5;
+      return [{ text: `${plainText(value)}/${max}` }];
     }
     default:
       return [

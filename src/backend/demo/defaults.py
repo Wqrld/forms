@@ -118,6 +118,16 @@ FORMS = [
             },
             {"type": "date", "title": "Arrival date", "date_offset": [20, 40]},
             {
+                "type": "number",
+                "title": "How many guests are you bringing?",
+                "config": {"min": 0, "max": 4, "decimals": 0},
+            },
+            {
+                "type": "time",
+                "title": "When do you expect to arrive?",
+                "config": {"min": "08:00", "max": "22:00"},
+            },
+            {
                 "type": "long_text",
                 "title": "Anything else we should know?",
                 "config": {"max_length": 500},
@@ -245,6 +255,12 @@ FORMS = [
                 "title": "Pace of the session",
                 "config": {"min": 1, "max": 5, "min_label": "Too slow", "max_label": "Too fast"},
                 "weights": [1, 3, 8, 3, 1],
+            },
+            {
+                "type": "rating",
+                "title": "Overall rating",
+                "config": {"max": 5},
+                "weights": [0.5, 1, 3, 8, 6],
             },
             {
                 "type": "single_choice",

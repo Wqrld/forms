@@ -101,3 +101,24 @@ describe("answers that do not fit the question type", () => {
     ).toBe(true);
   });
 });
+
+describe("formatAnswer of number, rating and time", () => {
+  it("formats numbers in the locale and ratings out of their maximum", () => {
+    const number = { type: "number" as const, config: {} };
+    expect(formatAnswerText(number, 3.5)).toBe("3.5");
+    expect(formatAnswerText(number, 3.5, { other: "", locale: "fr" })).toBe(
+      "3,5",
+    );
+    expect(formatAnswerText(number, 1234, { other: "", locale: "en" })).toBe(
+      "1234",
+    );
+    expect(formatAnswerText(number, 0)).toBe("0");
+    expect(formatAnswerText({ type: "rating", config: { max: 10 } }, 7)).toBe(
+      "7/10",
+    );
+    expect(formatAnswerText({ type: "rating", config: {} }, 4)).toBe("4/5");
+    expect(formatAnswerText({ type: "time", config: {} }, "09:30")).toBe(
+      "09:30",
+    );
+  });
+});

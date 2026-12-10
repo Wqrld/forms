@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) add the number, rating and time question types
+- ✨(frontend) add the number, rating and time questions to the editor, respond page and results
 - ✨(helm) add the forms helm chart, helmfile and local kind/tilt tooling
 - 👷(ci) add the helm lint workflow
 - 👷(ci) add lint, test, e2e and image build workflows

@@ -65,6 +65,16 @@ describe("configForTypeChange", () => {
       {},
     );
   });
+
+  it("does not carry the bounds of another type over to the new ones", () => {
+    const scale = { min: 1, max: 7, min_label: "a", max_label: "b" };
+    expect(configForTypeChange("linear_scale", "rating", scale)).toEqual({
+      max: 5,
+    });
+    expect(configForTypeChange("linear_scale", "time", scale)).toEqual({});
+    expect(configForTypeChange("linear_scale", "number", scale)).toEqual({});
+    expect(configForTypeChange("number", "short_text", { min: 1 })).toEqual({});
+  });
 });
 
 describe("normalizeChoiceConfig", () => {

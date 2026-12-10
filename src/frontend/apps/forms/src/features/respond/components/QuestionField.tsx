@@ -21,7 +21,12 @@ type Props = {
 /** Id of the first control of a question, focused when it has an error. */
 export const controlId = (question: PublicQuestion) => `r_${question.id}`;
 
-const GROUP_TYPES = ["single_choice", "multiple_choice", "linear_scale"];
+const GROUP_TYPES = [
+  "single_choice",
+  "multiple_choice",
+  "linear_scale",
+  "rating",
+];
 
 export const QuestionField = ({ question, draft, error, onChange }: Props) => {
   const { t } = useTranslation();
@@ -121,6 +126,72 @@ export const QuestionField = ({ question, draft, error, onChange }: Props) => {
         />
       );
       break;
+    case "number":
+      control = (
+        <input
+          className="forms__respond-input forms__respond-input--number"
+          id={id}
+          name={question.id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={value as string}
+          onChange={(e) => onChange(e.target.value)}
+          {...aria}
+        />
+      );
+      break;
+    case "time":
+      control = (
+        <input
+          className="forms__respond-input forms__respond-input--time"
+          id={id}
+          name={question.id}
+          type="time"
+          min={typeof config.min === "string" ? config.min : undefined}
+          max={typeof config.max === "string" ? config.max : undefined}
+          value={value as string}
+          onChange={(e) => onChange(e.target.value)}
+          {...aria}
+        />
+      );
+      break;
+    case "rating": {
+      const max = typeof config.max === "number" ? config.max : 5;
+      const current = Number(value) || 0;
+      control = (
+        <div className="forms__respond-rating">
+          {Array.from({ length: max }, (_, i) => i + 1).map((step) => (
+            <label key={step} className="forms__respond-rating-step">
+              <input
+                className="forms__visually-hidden"
+                type="radio"
+                name={question.id}
+                id={step === 1 ? id : undefined}
+                value={step}
+                checked={current === step}
+                aria-label={t("respond.rating_value", { value: step, max })}
+                onChange={() => onChange(String(step))}
+                {...aria}
+              />
+              <span className="material-icons" aria-hidden="true">
+                {step <= current ? "star" : "star_border"}
+              </span>
+            </label>
+          ))}
+          {!question.required && current > 0 && (
+            <button
+              type="button"
+              className="forms__respond-rating-clear"
+              onClick={() => onChange("")}
+            >
+              {t("respond.clear")}
+            </button>
+          )}
+        </div>
+      );
+      break;
+    }
     case "dropdown":
       control = (
         <select
@@ -279,9 +350,10 @@ export const QuestionField = ({ question, draft, error, onChange }: Props) => {
       <span className="material-icons" aria-hidden="true">
         error_outline
       </span>
-      {t(`respond.errors.${error}`, {
-        defaultValue: t("respond.errors.invalid"),
-      })}
+      {t(
+        `respond.errors.${question.type === "number" && error === "invalid_type" ? "invalid_number" : error}`,
+        { defaultValue: t("respond.errors.invalid") },
+      )}
     </p>
   ) : null;
   const className = `forms__respond-question${error ? " forms__respond-question--error" : ""}`;
