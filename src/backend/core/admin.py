@@ -189,3 +189,24 @@ class EmailDeliveryAdmin(admin.ModelAdmin):
     search_fields = ("recipient", "form__title")
     raw_id_fields = ("form", "response")
     readonly_fields = ("kind", "form", "response", "recipient", "status", "error", "sent_at")
+
+
+@admin.register(models.DriveConnection)
+class DriveConnectionAdmin(admin.ModelAdmin):
+    """Admin class for the DriveConnection model: tokens are never shown."""
+
+    list_display = ("user", "status", "last_used_at", "created_at")
+    list_filter = ("status",)
+    search_fields = ("user__email",)
+    raw_id_fields = ("user",)
+    exclude = ("refresh_token", "access_token")
+
+
+@admin.register(models.DriveSpreadsheetLink)
+class DriveSpreadsheetLinkAdmin(admin.ModelAdmin):
+    """Admin class for the DriveSpreadsheetLink model."""
+
+    list_display = ("form", "owner", "status", "last_error", "last_synced_at")
+    list_filter = ("status", "file_format")
+    search_fields = ("form__title", "owner__email")
+    raw_id_fields = ("form", "owner")

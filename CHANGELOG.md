@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) sync the responses to a spreadsheet in drive, with a fake drive for development
 - ✨(frontend) add pre-filled links and hidden fields
 - 🔒️(backend) harden the respond api: proxies, size limits, response cap, form blocking
 - ✨(backend) add question keys and hidden fields for pre-filled links

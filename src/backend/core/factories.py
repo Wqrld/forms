@@ -162,3 +162,34 @@ class EmailDeliveryFactory(factory.django.DjangoModelFactory):
     form = factory.SubFactory(FormFactory)
     response = factory.SubFactory(ResponseFactory, form=factory.SelfAttribute("..form"))
     recipient = factory.Faker("email")
+
+
+class DriveConnectionFactory(factory.django.DjangoModelFactory):
+    """A factory to create Drive connections."""
+
+    class Meta:
+        model = models.DriveConnection
+
+    user = factory.SubFactory(UserFactory)
+    refresh_token = factory.Faker("pystr", min_chars=40, max_chars=40)
+    status = "active"
+
+
+class DriveSpreadsheetLinkFactory(factory.django.DjangoModelFactory):
+    """A factory to create responses spreadsheet links (the owner is connected to Drive)."""
+
+    class Meta:
+        model = models.DriveSpreadsheetLink
+        skip_postgeneration_save = True
+
+    form = factory.SubFactory(FormFactory)
+    owner = factory.SubFactory(UserFactory)
+    drive_item_id = factory.Faker("uuid4")
+    drive_parent_id = factory.Faker("uuid4")
+    status = "active"
+
+    @factory.post_generation
+    def connected(self, create, extracted, **kwargs):
+        """Give the owner an active connection, unless `connected=False`."""
+        if create and extracted is not False:
+            DriveConnectionFactory(user=self.owner)

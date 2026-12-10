@@ -34,6 +34,25 @@ urlpatterns = [
                 *oidc_urls,
                 path("forms/<uuid:form_id>/", include(form_related_router.urls)),
                 path(
+                    "forms/<uuid:form_id>/drive-spreadsheet/",
+                    viewsets.DriveSpreadsheetViewSet.as_view(
+                        {"get": "retrieve", "post": "create", "delete": "destroy"}
+                    ),
+                    name="form_drive_spreadsheet",
+                ),
+                path(
+                    "forms/<uuid:form_id>/drive-spreadsheet/sync/",
+                    viewsets.DriveSpreadsheetViewSet.as_view({"post": "sync"}),
+                    name="form_drive_spreadsheet_sync",
+                ),
+                path(
+                    "forms/<uuid:form_id>/drive-spreadsheet/file/",
+                    viewsets.DriveSpreadsheetViewSet.as_view({"get": "file"}),
+                    name="form_drive_spreadsheet_file",
+                ),
+                path("drive/connection/", viewsets.DriveConnectionView.as_view()),
+                path("drive/connect/", viewsets.DriveConnectView.as_view()),
+                path(
                     "notifications/unsubscribe/",
                     viewsets.UnsubscribeView.as_view(),
                     name="notifications_unsubscribe",

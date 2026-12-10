@@ -91,6 +91,11 @@ Summary payload:
 | `POST /forms/{id}/drive-spreadsheet/` `{parent_id?, file_format}` | create sheet (parent default: `Forms` folder in main workspace, auto-created) |
 | `POST /forms/{id}/drive-spreadsheet/sync/` | force resync now |
 | `DELETE /forms/{id}/drive-spreadsheet/` | unlink (file stays in Drive) |
+| `GET /forms/{id}/drive-spreadsheet/file/` | `fake` mode only: download the file (`open_url` points here) |
+
+Abilities: `GET` needs `responses_list`, `file/` `responses_export`, the others `drive_link_manage`
+(explicit editor+ access). All return 404 when `DRIVE_INTEGRATION_ENABLED` is off. Errors:
+`drive_not_connected`, `drive_spreadsheet_exists`, `drive_spreadsheet_broken`.
 
 ### Versions, definitions, templates, PDF (P2 unless noted)
 | Method & path | Notes | Ability |

@@ -1,5 +1,6 @@
 """Permission handlers for the forms core app."""
 
+from django.conf import settings
 from django.http import Http404
 
 from lasuite.drf.models.choices import RoleChoices
@@ -122,3 +123,24 @@ class FormAccessPermission(IsAuthenticated):
             if requested_role not in abilities["set_role_to"]:
                 return False
         return abilities.get(view.action, False)
+
+
+class DriveSpreadsheetPermission(IsAuthenticated):
+    """Permission class of the responses spreadsheet of a form (404 when Drive is disabled)."""
+
+    ABILITIES = {
+        "retrieve": "responses_list",
+        "file": "responses_export",
+        "create": "drive_link_manage",
+        "destroy": "drive_link_manage",
+        "sync": "drive_link_manage",
+    }
+
+    def has_permission(self, request, view):
+        """Check the ability matching the action on the parent form."""
+        if not settings.DRIVE_INTEGRATION_ENABLED:
+            raise Http404
+        if not super().has_permission(request, view):
+            return False
+        check_form_visible(view.form, request.user)
+        return view.form.get_abilities(request.user).get(self.ABILITIES.get(view.action), False)

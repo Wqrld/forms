@@ -118,7 +118,7 @@ def test_models_forms_abilities_anonymous_restricted():
     assert granted(factories.FormFactory().get_abilities(AnonymousUser())) == set()
 
 
-LINK_EXCLUDED = {"accesses_view", "responses_list", "responses_export"}
+LINK_EXCLUDED = {"accesses_view", "drive_link_manage", "responses_list", "responses_export"}
 
 
 @pytest.mark.parametrize(
@@ -142,7 +142,6 @@ LINK_EXCLUDED = {"accesses_view", "responses_list", "responses_export"}
                 "publish",
                 "toggle_accepting",
                 "version_restore",
-                "drive_link_manage",
             },
         ),
         ("authenticated", "editor", False, set()),

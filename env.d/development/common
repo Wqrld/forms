@@ -54,3 +54,8 @@ OIDC_REDIRECT_ALLOWED_HOSTS="localhost:8702,localhost:8700"
 # Must be a valid Fernet key (32 url-safe base64-encoded bytes)
 # To create one, use the bin/fernetkey command.
 # OIDC_STORE_REFRESH_TOKEN_KEY="your-32-byte-encryption-key=="
+
+# Drive responses spreadsheet: the fake Drive keeps the files in MinIO (see docs/plan/06)
+DRIVE_INTEGRATION_ENABLED=True
+DRIVE_AUTH_MODE=fake
+DRIVE_APP_URL=http://localhost:3000

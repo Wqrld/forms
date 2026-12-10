@@ -10,6 +10,7 @@ from pydantic import ValidationError as PydanticValidationError
 from rest_framework import serializers
 
 from core import exports, models
+from core.drive.client import get_open_url
 from core.keys import KEY_MAX_LENGTH, KEY_RE
 from core.questions import get_question_type
 
@@ -476,3 +477,59 @@ class NotificationSubscriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.NotificationSubscription
         fields = ["mode", "include_answers"]
+
+
+class DriveConnectionSerializer(serializers.Serializer):
+    """Whether the current user connected Drive (`GET /drive/connection/`)."""
+
+    connected = serializers.BooleanField(read_only=True)
+    status = serializers.CharField(read_only=True, allow_null=True)
+    drive_app_url = serializers.CharField(read_only=True, allow_null=True)
+
+
+class DriveSpreadsheetLinkSerializer(serializers.ModelSerializer):
+    """The responses spreadsheet of a form and where its sync stands."""
+
+    owner = UserLightSerializer(read_only=True)
+    is_owner = serializers.SerializerMethodField()
+    open_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = models.DriveSpreadsheetLink
+        fields = [
+            "status",
+            "file_format",
+            "drive_item_id",
+            "open_url",
+            "owner",
+            "is_owner",
+            "dirty_since",
+            "last_synced_at",
+            "last_synced_response_count",
+            "last_error",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    def get_is_owner(self, link):
+        """Whether the current user's connection writes the file."""
+        return link.owner_id == self.context["request"].user.pk
+
+    def get_open_url(self, link):
+        """Where the file opens: in Drive, or the API itself in fake mode (no Drive to open)."""
+        if not link.drive_item_id:
+            return None
+        if settings.DRIVE_AUTH_MODE == "fake":
+            return self.context["request"].build_absolute_uri(
+                f"/api/{settings.API_VERSION}/forms/{link.form_id}/drive-spreadsheet/file/"
+            )
+        return get_open_url(link.drive_item_id)
+
+
+class DriveSpreadsheetCreateSerializer(serializers.Serializer):
+    """`POST /forms/{id}/drive-spreadsheet/`: format, and folder (default: the Forms folder)."""
+
+    file_format = serializers.ChoiceField(
+        choices=models.DriveFileFormatChoices.choices, default=models.DriveFileFormatChoices.XLSX
+    )
+    parent_id = serializers.CharField(max_length=255, required=False, allow_blank=True)

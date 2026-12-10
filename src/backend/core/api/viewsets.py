@@ -8,14 +8,16 @@ import secrets
 from django.conf import settings
 from django.contrib.postgres.search import TrigramSimilarity
 from django.core.cache import cache
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import F, Max
 from django.db.models.expressions import RawSQL
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
 from django.utils.functional import cached_property
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
@@ -29,8 +31,15 @@ from rest_framework.permissions import AllowAny
 from rest_framework.throttling import UserRateThrottle
 
 from core import exports, models, notifications, responses
+from core.drive import sync as drive_sync
+from core.drive.client import FakeDriveClient
+from core.drive.workbook import MIMETYPES
 from core.questions import AnswersValidationError, clean_answers
-from core.tasks import notify_new_response, send_invitation_email, send_respondent_receipt
+from core.tasks import (
+    notify_new_response,
+    send_invitation_email,
+    send_respondent_receipt,
+)
 
 from . import filters, permissions, serializers
 from .utils import (
@@ -223,6 +232,7 @@ class FormViewSet(
         """Take the form out of the trash."""
         form = self.get_object()
         form.restore()
+        drive_sync.mark_dirty(form.pk)
         return drf.response.Response(self.get_serializer(form).data)
 
     @drf.decorators.action(detail=True, methods=["delete"], url_path="hard-delete")
@@ -245,7 +255,9 @@ class FormViewSet(
         """Freeze the draft in a new version, which responses are collected against."""
         form = self.get_object()
         # An anonymous editor, through a public edit link, leaves no author.
-        form.publish(request.user if request.user.is_authenticated else None)
+        with transaction.atomic():
+            form.publish(request.user if request.user.is_authenticated else None)
+            drive_sync.mark_dirty(form.pk)
         return drf.response.Response(self.get_serializer(form).data)
 
     @drf.decorators.action(detail=True, methods=["post"], url_path="discard-changes")
@@ -624,6 +636,7 @@ class ResponseViewSet(
         models.Form.objects.filter(pk=self.form.pk).update(
             response_count=F("response_count") - 1, updated_at=timezone.now()
         )
+        drive_sync.mark_dirty(self.form.pk)
 
     @drf.decorators.action(detail=False, methods=["get"])
     def summary(self, request, *args, **kwargs):
@@ -659,6 +672,7 @@ class ResponseViewSet(
         models.Form.objects.filter(pk=self.form.pk).update(
             response_count=0, last_response_at=None, updated_at=timezone.now()
         )
+        drive_sync.mark_dirty(self.form.pk)
         return drf.response.Response(status=204)
 
 
@@ -952,6 +966,7 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         models.Form.objects.filter(pk=form.pk).update(
             response_count=F("response_count") + 1, last_response_at=timezone.now()
         )
+        drive_sync.mark_dirty(form.pk)
         transaction.on_commit(lambda: notify_new_response.delay(str(response.id)))
         if send_copy:
             transaction.on_commit(lambda: send_respondent_receipt.delay(str(response.id)))
@@ -1025,3 +1040,179 @@ class ConfigView(drf.views.APIView):
             )
 
         return theme_customization
+
+
+class DriveConnectionView(drf.views.APIView):
+    """
+    The Drive connection of the current user: `GET` its state, `DELETE` it (the spreadsheets it
+    writes are paused). `GET /drive/connect/?returnTo=` creates it (`DriveConnectView`).
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def initial(self, request, *args, **kwargs):
+        """Nothing exists when the integration is disabled."""
+        if not settings.DRIVE_INTEGRATION_ENABLED:
+            raise Http404
+        super().initial(request, *args, **kwargs)
+
+    def get(self, request):
+        """Whether the user connected Drive, and whether the connection still works."""
+        connection = models.DriveConnection.objects.filter(user=request.user).first()
+        return drf.response.Response(
+            serializers.DriveConnectionSerializer(
+                {
+                    "connected": bool(connection and connection.is_active),
+                    "status": connection.status if connection else None,
+                    "drive_app_url": settings.DRIVE_APP_URL,
+                }
+            ).data
+        )
+
+    @transaction.atomic
+    def delete(self, request):
+        """Forget the token; the links it wrote are paused until the user connects again."""
+        connection = models.DriveConnection.objects.filter(user=request.user).first()
+        if connection is not None:
+            drive_sync.revoke_connection(connection, request.user, notify=False)
+            connection.delete()
+        return drf.response.Response(status=204)
+
+
+class DriveConnectView(DriveConnectionView):
+    """
+    `GET /drive/connect/?returnTo=`: let Forms write to the Drive of the user, then go back.
+    The `fake` mode connects at once; the `direct` mode (OIDC consent with `offline_access`)
+    is not implemented yet.
+    """
+
+    @transaction.atomic
+    def get(self, request):
+        """Connect, resume the spreadsheets a revoked token paused, and redirect."""
+        if settings.DRIVE_AUTH_MODE != "fake":
+            raise drf.exceptions.NotFound()
+        models.DriveConnection.objects.update_or_create(
+            user=request.user,
+            defaults={"status": models.DriveConnectionStatusChoices.ACTIVE, "scopes": "fake"},
+        )
+        drive_sync.resume_revoked_links(request.user)
+
+        return_to = request.query_params.get(settings.OIDC_REDIRECT_FIELD_NAME, "")
+        allowed_hosts = {request.get_host(), *settings.OIDC_REDIRECT_ALLOWED_HOSTS}
+        if not url_has_allowed_host_and_scheme(
+            return_to, allowed_hosts, require_https=request.is_secure()
+        ):
+            return_to = settings.LOGIN_REDIRECT_URL or "/"
+        return HttpResponseRedirect(return_to)
+
+    def delete(self, request):
+        """Only `GET` connects."""
+        raise drf.exceptions.MethodNotAllowed(request.method)
+
+
+class DriveSpreadsheetViewSet(FormChildMixin, viewsets.ViewSet):
+    """
+    The responses spreadsheet of a form in Drive, under `/forms/{form_id}/drive-spreadsheet/`:
+    `GET` its status, `POST` create it, `DELETE` unlink it (the file stays in Drive),
+    `POST sync/` rewrite it now, `GET file/` download it (`fake` mode only).
+    """
+
+    permission_classes = [permissions.DriveSpreadsheetPermission]
+
+    def _get_link(self):
+        link = (
+            models.DriveSpreadsheetLink.objects.select_related("owner")
+            .filter(form=self.form)
+            .first()
+        )
+        if link is None:
+            raise drf.exceptions.NotFound()
+        return link
+
+    def _respond(self, link, status=200):
+        serializer = serializers.DriveSpreadsheetLinkSerializer(
+            link, context={"request": self.request}
+        )
+        return drf.response.Response(serializer.data, status=status)
+
+    def retrieve(self, request, *args, **kwargs):
+        """Status of the spreadsheet (404 when the form has none)."""
+        return self._respond(self._get_link())
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        """Create the spreadsheet with the Drive connection of the current user."""
+        serializer = serializers.DriveSpreadsheetCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not models.DriveConnection.objects.filter(
+            user=request.user, status=models.DriveConnectionStatusChoices.ACTIVE
+        ).exists():
+            raise drf.exceptions.ValidationError(
+                ErrorDetail(_("Connect Drive first."), "drive_not_connected")
+            )
+        # A broken link (file deleted in Drive) is replaced; any other is kept.
+        existing = models.DriveSpreadsheetLink.objects.filter(form=self.form).first()
+        if existing is not None:
+            if existing.status != models.DriveLinkStatusChoices.BROKEN:
+                raise drf.exceptions.ValidationError(
+                    ErrorDetail(
+                        _("This form already has a responses spreadsheet."),
+                        "drive_spreadsheet_exists",
+                    )
+                )
+            existing.delete()
+        link = models.DriveSpreadsheetLink.objects.create(
+            form=self.form,
+            owner=request.user,
+            file_format=serializer.validated_data["file_format"],
+            drive_parent_id=serializer.validated_data.get("parent_id", ""),
+            dirty_since=timezone.now(),
+        )
+        transaction.on_commit(lambda: drive_sync.schedule_sync(self.form.pk, countdown=0))
+        return self._respond(link, status=201)
+
+    def destroy(self, request, *args, **kwargs):
+        """Stop syncing; the file stays in Drive."""
+        self._get_link().delete()
+        return drf.response.Response(status=204)
+
+    @drf.decorators.action(detail=False, methods=["post"])
+    def sync(self, request, *args, **kwargs):
+        """Rewrite the file now, also resuming a paused link."""
+        link = self._get_link()
+        if link.status == models.DriveLinkStatusChoices.BROKEN:
+            raise drf.exceptions.ValidationError(
+                ErrorDetail(_("Create a new spreadsheet."), "drive_spreadsheet_broken")
+            )
+        if not models.DriveConnection.objects.filter(
+            user=link.owner, status=models.DriveConnectionStatusChoices.ACTIVE
+        ).exists():
+            raise drf.exceptions.ValidationError(
+                ErrorDetail(
+                    _("The owner of the spreadsheet must connect Drive again."),
+                    "drive_not_connected",
+                )
+            )
+        models.DriveSpreadsheetLink.objects.filter(pk=link.pk).update(
+            status=models.DriveLinkStatusChoices.SYNCING,
+            consecutive_failures=0,
+            dirty_since=link.dirty_since or timezone.now(),
+        )
+        drive_sync.sync_drive_sheet.delay(str(self.form.pk))
+        link.refresh_from_db()
+        return self._respond(link)
+
+    @drf.decorators.action(detail=False, methods=["get"])
+    def file(self, request, *args, **kwargs):
+        """Download the file of the fake Drive (there is no Drive to open it in)."""
+        link = self._get_link()
+        if settings.DRIVE_AUTH_MODE != "fake" or not link.drive_item_id:
+            raise drf.exceptions.NotFound()
+        key = FakeDriveClient.get_key(link.drive_item_id)
+        if not default_storage.exists(key):
+            raise drf.exceptions.NotFound()
+        with default_storage.open(key) as file:
+            response = HttpResponse(file.read(), content_type=MIMETYPES[link.file_format])
+        filename = f"{slugify(self.form.title) or 'responses'}.{link.file_format}"
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response

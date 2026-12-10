@@ -183,6 +183,27 @@ sequenceDiagram
   another editor can "Take over" (re-link with their own DriveConnection to the same file, subject to
   Drive permissions).
 
+**Implementation notes (2026-12-10, `core/drive/`):**
+- `client.py` (`FakeDriveClient`, error classes with the `last_error` codes `drive_unavailable`,
+  `drive_connection_revoked`, `drive_file_locked`, `drive_file_not_found`, `drive_file_too_large`;
+  plus `drive_owner_lost_access` set by the sync), `workbook.py`, `sync.py` (debounce, lock, backoff,
+  tasks `core.drive.sync.sync_drive_sheet` / `sync_dirty_drive_sheets` on the default `celery`
+  queue — no separate `drive` queue, so deployments need no new worker).
+- Creation is the first sync: `POST` creates the link (`syncing`, dirty) and the sync creates the
+  file when `drive_item_id` is empty.
+- `locked` and network errors share one backoff (1, 2, 4 … 30 min) and count towards
+  `DRIVE_SYNC_MAX_FAILURES` (10) → `paused` + one `drive_sync_failed` mail. Not found → `broken`;
+  too large → `paused`; revoked → every link of the user `paused`, one mail; reconnecting resumes them.
+- Owner check runs in the worker without a request, so **team-based roles are not known there**
+  (teams come from OIDC claims, like Drive): a link created by a team-only editor pauses with
+  `drive_owner_lost_access`. To revisit when teams are resolved remotely (People).
+- `drive_link_manage` requires an explicit access (the edit link alone never grants it): the file
+  holds the responses.
+- Tokens: `core.fields.EncryptedTextField` (Fernet, `DRIVE_TOKEN_ENCRYPTION_KEY`, derived from
+  `SECRET_KEY` when unset).
+- The `direct` client and the OIDC `offline_access` consent flow are **not implemented yet**;
+  `GET /drive/connect/` only works in `fake` mode.
+
 ## 6. Workbook layout
 
 **Sheet "Responses"**

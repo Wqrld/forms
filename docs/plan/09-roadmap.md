@@ -2,7 +2,7 @@
 
 Estimates assume 1–2 developers familiar with Drive's codebase. "w" = week.
 
-## Current status (2026-12-08) — read this first in a new session
+## Current status (2026-12-10) — read this first in a new session
 
 **Done & committed on `main`:** M0 backend/dev stack/frontend skeleton/mail pipeline; M1 backend
 models + question registry, forms & questions authoring API, public respond API, responses API
@@ -69,7 +69,10 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → ~~editor **preview**~~ (done: `/forms/<id>/preview`, no API submit) → ~~**pre-filled
    links + hidden fields**~~ (done: question `key`, "Get pre-filled link" from the ⋯ menu, hidden fields in
    Settings, columns in table/detail/exports) → Drive
-   sheet with the fake `DriveClient` → then the remaining M1 polish (grid, right panel, outline,
+   sheet with the fake `DriveClient` (*backend done 2026-12-10*: models, `core/drive/`, API,
+   tasks, beat safety net, failure mail, `DRIVE_AUTH_MODE=fake` in dev; **next: the status card in
+   the Responses tab** (create / connect / Open in Drive / Sync now / Unlink, polling while
+   `syncing`), then the `direct` client + offline consent flow) → then the remaining M1 polish (grid, right panel, outline,
    preview).
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):

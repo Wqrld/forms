@@ -447,6 +447,29 @@ class Base(Configuration):
     DRIVE_INTEGRATION_ENABLED = values.BooleanValue(
         default=False, environ_name="DRIVE_INTEGRATION_ENABLED", environ_prefix=None
     )
+    # How Forms writes to Drive: `direct` (offline refresh token sent to Drive) or, in
+    # development and tests only, `fake` (files are kept in the media storage of Forms).
+    DRIVE_AUTH_MODE = values.Value("direct", environ_name="DRIVE_AUTH_MODE", environ_prefix=None)
+    DRIVE_API_URL = values.Value(None, environ_name="DRIVE_API_URL", environ_prefix=None)
+    DRIVE_APP_URL = values.Value(None, environ_name="DRIVE_APP_URL", environ_prefix=None)
+    # Name of the folder created in the main workspace of the user for the spreadsheets.
+    DRIVE_FOLDER_NAME = values.Value("Forms", environ_name="DRIVE_FOLDER_NAME", environ_prefix=None)
+    # Fernet key of the stored Drive tokens (derived from SECRET_KEY when unset).
+    DRIVE_TOKEN_ENCRYPTION_KEY = SecretFileValue(
+        None, environ_name="DRIVE_TOKEN_ENCRYPTION_KEY", environ_prefix=None
+    )
+    # Seconds a change waits for the next ones before the spreadsheet is rewritten.
+    DRIVE_SYNC_DEBOUNCE_SECONDS = values.PositiveIntegerValue(
+        30, environ_name="DRIVE_SYNC_DEBOUNCE_SECONDS", environ_prefix=None
+    )
+    # Failed syncs in a row after which the link is paused and its owner told.
+    DRIVE_SYNC_MAX_FAILURES = values.PositiveIntegerValue(
+        10, environ_name="DRIVE_SYNC_MAX_FAILURES", environ_prefix=None
+    )
+    # Largest file written to Drive, in bytes (Drive's own DATA_UPLOAD_MAX_MEMORY_SIZE).
+    DRIVE_MAX_FILE_SIZE = values.PositiveIntegerValue(
+        20 * 1024 * 1024, environ_name="DRIVE_MAX_FILE_SIZE", environ_prefix=None
+    )
 
     # Response notifications (see docs/plan/05-email-notifications.md)
     NOTIFY_BURST_THRESHOLD = values.PositiveIntegerValue(
@@ -477,6 +500,13 @@ class Base(Configuration):
     CELERY_BROKER_TRANSPORT_OPTIONS = values.DictValue({})
     # Mails go through their own queue: the workers must consume it (`-Q celery,mail`).
     CELERY_TASK_ROUTES = values.DictValue({"core.tasks.mail.*": {"queue": "mail"}})
+    CELERY_BEAT_SCHEDULE = {
+        # Safety net of the debounced Drive syncs (a lost task, a worker restart).
+        "sync-dirty-drive-sheets": {
+            "task": "core.drive.sync.sync_dirty_drive_sheets",
+            "schedule": 15 * 60,
+        },
+    }
 
     # Session
     SESSION_ENGINE = "django.contrib.sessions.backends.cache"
@@ -684,6 +714,11 @@ class Base(Configuration):
                 "OIDC_ALLOW_DUPLICATE_EMAILS cannot be set to True simultaneously. "
             )
 
+        if cls.DRIVE_AUTH_MODE not in ("direct", "fake"):
+            raise ValueError("DRIVE_AUTH_MODE must be one of: direct, fake.")
+        if cls.DRIVE_AUTH_MODE == "fake" and issubclass(cls, Production):
+            raise ValueError("DRIVE_AUTH_MODE=fake is for development and tests only.")
+
         if cls.POSTHOG_KEY is not None:
             posthog.api_key = cls.POSTHOG_KEY
             posthog.host = cls.POSTHOG_HOST
@@ -766,6 +801,8 @@ class Test(Base):
     USE_SWAGGER = True
 
     CELERY_TASK_ALWAYS_EAGER = values.BooleanValue(True)
+
+    DRIVE_AUTH_MODE = "fake"
 
     OIDC_STORE_ACCESS_TOKEN = False
     OIDC_STORE_REFRESH_TOKEN = False

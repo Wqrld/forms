@@ -32,6 +32,7 @@ from pydantic import BaseModel as PydanticBaseModel
 from pydantic import Field, StringConstraints, field_validator
 from timezone_field import TimeZoneField
 
+from core.fields import EncryptedTextField
 from core.keys import KEY_MAX_LENGTH, KEY_PATTERN, generate_key
 from core.questions import QUESTION_TYPES, get_question_type, question_type_choices
 
@@ -478,7 +479,8 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
             "accesses_manage": can_manage,
             "accesses_view": has_access_role,
             "destroy": can_manage,
-            "drive_link_manage": can_update,
+            # The spreadsheet holds the responses: an explicit access is needed, as for exports.
+            "drive_link_manage": can_update and has_access_role,
             "duplicate": can_get and user.is_authenticated,
             "favorite": can_get and user.is_authenticated,
             "hard_delete": is_owner,
@@ -1209,3 +1211,100 @@ class EmailDelivery(BaseModel):
         self.status = EmailDeliveryStatusChoices.FAILED
         self.error = str(error)[:1000]
         self.save(update_fields=["status", "error", "updated_at"])
+
+
+class DriveConnectionStatusChoices(models.TextChoices):
+    """Whether the stored Drive token of a user still works."""
+
+    ACTIVE = "active", _("Active")
+    REVOKED = "revoked", _("Revoked")
+    ERROR = "error", _("Error")
+
+
+class DriveConnection(BaseModel):
+    """The offline token that lets Forms write to the Drive of a user (see doc 06 §3)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="drive_connection")
+    refresh_token = EncryptedTextField(blank=True)
+    access_token = EncryptedTextField(blank=True)
+    access_token_expires_at = models.DateTimeField(null=True, blank=True)
+    scopes = models.CharField(max_length=255, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=DriveConnectionStatusChoices.choices,
+        default=DriveConnectionStatusChoices.ACTIVE,
+    )
+    last_used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "forms_drive_connection"
+        verbose_name = _("Drive connection")
+        verbose_name_plural = _("Drive connections")
+
+    def __str__(self):
+        return f"Drive connection of {self.user!s}: {self.status:s}"
+
+    @property
+    def is_active(self):
+        """Whether syncs may use the connection."""
+        return self.status == DriveConnectionStatusChoices.ACTIVE
+
+
+class DriveFileFormatChoices(models.TextChoices):
+    """Formats of the responses spreadsheet."""
+
+    XLSX = "xlsx", _("Excel (.xlsx)")
+    ODS = "ods", _("OpenDocument (.ods)")
+
+
+class DriveLinkStatusChoices(models.TextChoices):
+    """Where the responses spreadsheet of a form stands."""
+
+    # Being created, or rewritten
+    SYNCING = "syncing", _("Syncing")
+    ACTIVE = "active", _("Active")
+    # Last sync failed, it is retried
+    ERROR = "error", _("Error")
+    # Stopped after too many failures or a revoked connection: needs the owner
+    PAUSED = "paused", _("Paused")
+    # The file was deleted in Drive or access to it is lost: needs a new spreadsheet
+    BROKEN = "broken", _("Broken")
+
+
+class DriveSpreadsheetLink(BaseModel):
+    """The spreadsheet in Drive that receives the responses of a form (one way, see doc 06)."""
+
+    form = models.OneToOneField(Form, on_delete=models.CASCADE, related_name="drive_link")
+    # Whose Drive connection writes the file: the user who created it.
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="drive_links")
+    drive_item_id = models.CharField(max_length=255, blank=True)
+    drive_parent_id = models.CharField(max_length=255, blank=True)
+    file_format = models.CharField(
+        max_length=10, choices=DriveFileFormatChoices.choices, default=DriveFileFormatChoices.XLSX
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=DriveLinkStatusChoices.choices,
+        default=DriveLinkStatusChoices.SYNCING,
+    )
+    # Set by every change to the responses or questions, cleared by the sync that includes it.
+    dirty_since = models.DateTimeField(null=True, blank=True)
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+    last_synced_response_count = models.PositiveIntegerField(default=0)
+    # A code of `core.drive.client.DriveError` (shown translated by the frontend).
+    last_error = models.CharField(max_length=100, blank=True)
+    consecutive_failures = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "forms_drive_spreadsheet_link"
+        verbose_name = _("Drive spreadsheet link")
+        verbose_name_plural = _("Drive spreadsheet links")
+
+    def __str__(self):
+        return f"Drive spreadsheet of {self.form!s}: {self.status:s}"
+
+    @property
+    def filename(self):
+        """Name of the file in Drive."""
+        title = " ".join(self.form.title.split())[:200] or "Form"
+        return f"{title} ({_('responses')}).{self.file_format}"

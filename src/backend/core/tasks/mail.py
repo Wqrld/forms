@@ -375,3 +375,69 @@ def send_respondent_receipt(response_id):
         error = _deliver(delivery, "respondent_receipt", subject, recipient, context)
     if error:
         raise error
+
+
+def _drive_failure_message(code, count):
+    """Why the spreadsheet stopped, and what fixes it (translated in the caller's language)."""
+    if code == "drive_connection_revoked":
+        return ngettext(
+            "Forms can no longer write to your Drive, so your responses spreadsheet is no "
+            "longer updated. Connect Drive again from the responses page to resume it.",
+            "Forms can no longer write to your Drive, so %(count)d responses spreadsheets are "
+            "no longer updated. Connect Drive again from the responses page to resume them.",
+            count,
+        ) % {"count": count}
+    if code == "drive_file_not_found":
+        return gettext(
+            "The responses spreadsheet was deleted from Drive, or you lost access to it. "
+            "Create a new spreadsheet from the responses page."
+        )
+    if code == "drive_file_too_large":
+        return gettext(
+            "The responses spreadsheet is now larger than Drive accepts and is no longer "
+            "updated. Download the responses from the responses page instead."
+        )
+    return gettext(
+        "The responses spreadsheet could not be updated several times in a row, so its "
+        'updates are paused. Use "Sync now" on the responses page to try again.'
+    )
+
+
+@shared_task(
+    autoretry_for=(smtplib.SMTPException, ConnectionError),
+    max_retries=5,
+    retry_backoff=True,
+    ignore_result=True,
+)
+def send_drive_sync_failed(user_id, form_id, code, count=1):
+    """Tell the owner of a Drive spreadsheet link that its sync stopped and how to fix it."""
+    if not settings.EMAIL_HOST:
+        logger.debug("EMAIL_HOST host is not set, skipping email sending")
+        return
+
+    user = models.User.objects.filter(pk=user_id, is_active=True).first()
+    form = models.Form.objects.filter(pk=form_id, hard_deleted_at__isnull=True).first()
+    if user is None or form is None or not user.email:
+        return
+
+    with override(user.language or settings.LANGUAGE_CODE):
+        context = _base_context(form)
+        title = gettext("Your responses spreadsheet is no longer updated")
+        context.update(
+            {
+                "title": title,
+                "message": _drive_failure_message(code, count),
+                "button_label": gettext("Open the responses"),
+            }
+        )
+        subject = gettext("%(form)s: the responses spreadsheet is no longer updated") % {
+            "form": form.title
+        }
+        send_mail(
+            clean_subject(subject),
+            render_to_string("mail/text/template.txt", context),
+            settings.EMAIL_FROM,
+            [user.email],
+            html_message=render_to_string("mail/html/template.html", context),
+            fail_silently=False,
+        )
