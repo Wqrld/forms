@@ -138,8 +138,8 @@ RUN apk del git
 RUN mkdir -p /usr/local/etc/gunicorn
 COPY docker/files/usr/local/etc/gunicorn/forms.py /usr/local/etc/gunicorn/forms.py
 
-# Un-privileged user running the application
-ARG DOCKER_USER
+# Un-privileged user running the application (never root, unless overridden)
+ARG DOCKER_USER=1001:127
 USER ${DOCKER_USER}
 
 # Copy statics

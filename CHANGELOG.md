@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- 👷(ci) add lint, test, e2e and image build workflows
+- 🐳(docker) default the production images to an un-privileged user and disable gunicorn's control socket
 - ✨(backend) send a daily digest of new responses
 - ✨(frontend) offer the daily digest in the notifications popover
 - ✨(backend) export large response sets asynchronously with an export ready email

@@ -107,7 +107,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       i18n, layouts (Simple/Explorer), Header (logo, Gaufre, UserMenu, LanguagePicker), 401/403,
       home Hero, nginx conf with try_files mapping.
 - [ ] Logo/favicons (design task). *(neutral placeholder SVG in place)*
-- [ ] CI: lint, tests, build, e2e login spec.
+- [x] CI: lint, tests, build, e2e login spec (`.github/workflows/`: `forms.yml`, `forms-frontend.yml`;
+  `images.yml` publishes `ghcr.io/<owner>/forms-backend` and `forms-frontend` to GHCR on main/tags).
 - [ ] **Kubernetes from day 1** ([11](11-kubernetes-helm.md)): `src/helm/forms` chart (copied from
       Drive, WOPI removed, respond ingress, two celery worker pools, beat singleton), helmfile with
       `dev-backend`, `bin/start-kind.sh` + `bin/Tiltfile`, CI: helmfile lint, kind install + smoke

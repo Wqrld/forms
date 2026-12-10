@@ -14,3 +14,7 @@ accesslog = "-"
 # Using '-' for the error log file makes gunicorn log errors to stderr
 errorlog = "-"
 loglevel = "info"
+
+# The container user has no writable home: do not open the control socket
+# (gunicorn 25 defaults to ~/.gunicorn).
+control_socket_disable = True
