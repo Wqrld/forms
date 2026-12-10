@@ -201,8 +201,23 @@ sequenceDiagram
   holds the responses.
 - Tokens: `core.fields.EncryptedTextField` (Fernet, `DRIVE_TOKEN_ENCRYPTION_KEY`, derived from
   `SECRET_KEY` when unset).
-- The `direct` client and the OIDC `offline_access` consent flow are **not implemented yet**;
-  `GET /drive/connect/` only works in `fake` mode.
+- The `direct` client is implemented (`core/drive/client.py::DirectDriveClient`, token handling in
+  `core/drive/tokens.py`, errors in `core/drive/errors.py`), tested with mocked HTTP. Tokens: cached
+  access token reused while valid > 60 s, else refreshed at `OIDC_OP_TOKEN_ENDPOINT` under the cache
+  lock `drive-token:{user_id}` (rotated refresh token persisted; `invalid_grant` → revoked). A 401
+  from Drive forces one refresh and one retry. 403/404 → not found, 409 `item_locked` → locked,
+  413 / `file_size_exceeded` → too large, anything else → retried.
+  Verified in Drive's code: the external root `GET items/` and `GET items/{id}/children/` are
+  paginated (`results`/`next`) and filter on `type` and `title` (case-insensitive *contains*, so the
+  client compares the title exactly); items expose `main_workspace`; `POST children` takes
+  `{type, filename}` (or `{type: "folder", title}`) and returns `policy`, a presigned S3 PUT URL signed
+  with `x-amz-acl: private` (Drive's frontend also sends `Content-Type`); then `POST upload-ended/`.
+  **Not verified:** `PUT items/{id}/content/` (does not exist upstream yet, implemented against §4),
+  that the external API whitelist exposes `list`/`children`/`upload_ended` to a `forms` audience token
+  in a real deployment, `AWS_S3_DOMAIN_REPLACE` reachability of the presigned URL from the Forms
+  worker, and the exact error `code` Drive returns for an oversized upload (`file_size_exceeded` is
+  raised by `upload-ended`, which also deletes the item). The OIDC `offline_access` consent flow is
+  **not implemented yet**; `GET /drive/connect/` only works in `fake` mode.
 
 ## 6. Workbook layout
 
