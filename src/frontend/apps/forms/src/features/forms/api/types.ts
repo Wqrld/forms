@@ -1,4 +1,12 @@
 export type FormStatus = "draft" | "published" | "closed";
+/** Effective state of a form for respondents, computed by the backend (`Form.response_state`). */
+export type ResponseState =
+  | "draft"
+  | "not_yet_open"
+  | "open"
+  | "closed_manual"
+  | "closed_schedule"
+  | "closed_full";
 export type FormRole = "reader" | "editor" | "admin" | "owner";
 export type ResponseReach = "public" | "authenticated" | "restricted";
 export type LinkReach = "restricted" | "authenticated" | "public";
@@ -44,6 +52,11 @@ export type FormListItem = {
   description: string;
   status: FormStatus;
   accepting_responses: boolean;
+  /** Effective state, computed by the backend from the switch, the schedule and the limit. */
+  response_state: ResponseState;
+  opens_at: string | null;
+  closes_at: string | null;
+  max_responses: number | null;
   has_unpublished_changes: boolean;
   response_count: number;
   last_response_at: string | null;
@@ -72,7 +85,15 @@ export type Form = FormListItem & {
 
 /** Fields of a form that `PATCH /forms/{id}/` accepts. `settings` is merged server-side. */
 export type FormPatch = Partial<
-  Pick<Form, "title" | "description" | "response_reach">
+  Pick<
+    Form,
+    | "title"
+    | "description"
+    | "response_reach"
+    | "opens_at"
+    | "closes_at"
+    | "max_responses"
+  >
 > & { settings?: FormSettings };
 
 export type Paginated<T> = {

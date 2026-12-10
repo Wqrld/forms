@@ -13,7 +13,7 @@ frontend never re-implements permission logic.
 | `GET /forms/?scope=mine\|shared\|recent\|favorites&title=&ordering=` | list | — |
 | `POST /forms/` `{title?, template?}` | create (creator becomes owner, one default question) | auth |
 | `GET /forms/{id}/` | retrieve: form + draft questions + abilities + drive link summary | `retrieve` |
-| `PATCH /forms/{id}/` `{title, description, settings, theme, response_reach, accepting_responses…}` | update (requires `If-Match: <draft_revision>` → 412 on conflict) | `update` |
+| `PATCH /forms/{id}/` `{title, description, settings, theme, response_reach, opens_at, closes_at, max_responses…}` | update (requires `If-Match: <draft_revision>` → 412 on conflict, except when only the live fields `opens_at`/`closes_at`/`max_responses` are sent; they validate `closes_at > opens_at` and `1 ≤ max_responses ≤ FORMS_MAX_RESPONSES_PER_FORM`). Responses carry the computed `response_state` | `update` |
 | `DELETE /forms/{id}/` | soft delete → trash | `destroy` |
 | `GET /forms/trashbin/` · `POST /forms/{id}/restore/` · `DELETE /forms/{id}/hard-delete/` | trash | owner |
 | `POST /forms/{id}/duplicate/` `{with_responses: false}` | duplicate (questions, settings; never accesses) | `duplicate` |
@@ -140,7 +140,7 @@ are isolated from authoring endpoints. Identified by `slug`, never by UUID.
 
 | Method & path | Notes |
 |---|---|
-| `GET /public/forms/{slug}/` | published schema (`FormVersion.schema`) + respondent context: `{can_respond, reason: closed\|login_required\|not_invited\|already_responded, user_email?, captcha_challenge?}`. Never exposes draft, accesses, counts. `Cache-Control: private, max-age=0`. |
+| `GET /public/forms/{slug}/` | published schema (`FormVersion.schema`) + respondent context: `{can_respond, reason: closed\|not_yet_open\|login_required\|not_invited\|already_responded, closed_reason?: manual\|schedule\|full (with closed), closed_message?, opens_at? (with not_yet_open: schema is then only the title), user_email?, captcha_challenge?}`. Submitting before the opening date: 403 `form_not_open`; after closing / when full: 403 `form_closed`. Never exposes draft, accesses, counts. `Cache-Control: private, max-age=0`. |
 | `POST /public/forms/{slug}/responses/` | submit `{version, answers, respondent_email?, send_copy?, captcha?, client_id?}` → 201 `{confirmation_message, edit_url?}`; 409 if the version is stale **and** incompatible (removed required question) → client reloads schema; compatible stale versions are accepted. |
 | `POST /public/forms/{slug}/files/` `{question_id, filename, size, mimetype}` | P2: returns presigned PUT policy + `file_id` |
 | `POST /public/forms/{slug}/files/{file_id}/upload-ended/` | P2: triggers malware analysis |

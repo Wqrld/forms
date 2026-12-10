@@ -1,19 +1,20 @@
 import { Badge } from "@gouvfr-lasuite/ui-components";
 import { useTranslation } from "react-i18next";
-import { FormListItem } from "@/features/forms/api/types";
+import {
+  StateSource,
+  statusLabel,
+  statusText,
+} from "@/features/forms/utils/responseState";
 
-/** Draft (never published), Accepting responses, or Closed. */
-export const FormStatusBadge = ({
-  form,
-}: {
-  form: Pick<FormListItem, "status" | "accepting_responses">;
-}) => {
-  const { t } = useTranslation();
-  if (form.status === "draft") {
-    return <Badge type="info">{t("form.status.draft")}</Badge>;
-  }
-  if (form.status === "published" && form.accepting_responses) {
-    return <Badge type="success">{t("form.status.accepting")}</Badge>;
-  }
-  return <Badge type="neutral">{t("form.status.closed")}</Badge>;
+/**
+ * The effective state: Draft, Accepting responses, "Opens Mon 12 Jan, 09:00", "Closed on 12 Jan",
+ * "Closed · limit reached" or Closed (switched off).
+ */
+export const FormStatusBadge = ({ form }: { form: StateSource }) => {
+  const { t, i18n } = useTranslation();
+  return (
+    <Badge type={statusLabel(form).type}>
+      {statusText(form, t, i18n.language)}
+    </Badge>
+  );
 };

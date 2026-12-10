@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button, Spinner } from "@gouvfr-lasuite/ui-components";
 import { APIError } from "@/features/api/APIError";
 import { authUrl } from "@/features/auth/authUrl";
+import { formatDateTime } from "@/features/forms/utils/responseState";
 import { usePublicForm } from "../api/hooks";
 import { PublicForm, PublicQuestion, RespondReason } from "../api/types";
 import { Drafts } from "../utils/answers";
@@ -26,7 +27,7 @@ const Notice = ({
 );
 
 const Blocked = ({ data }: { data: PublicForm }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const reason = data.reason as RespondReason;
   if (reason === "login_required") {
     return (
@@ -41,12 +42,24 @@ const Blocked = ({ data }: { data: PublicForm }) => {
       </Notice>
     );
   }
-  if (reason === "closed") {
+  if (reason === "not_yet_open") {
     return (
-      <Notice icon="lock">
-        {data.closed_message || t("respond.reason.closed")}
+      <Notice icon="schedule">
+        {t("respond.reason.not_yet_open", {
+          date: data.opens_at
+            ? formatDateTime(data.opens_at, i18n.language)
+            : "",
+        })}
       </Notice>
     );
+  }
+  if (reason === "closed") {
+    // The message of the author, else one that says why (deadline, limit) when it is known.
+    const why =
+      data.closed_reason === "schedule" || data.closed_reason === "full"
+        ? t(`respond.reason.closed_${data.closed_reason}`)
+        : t("respond.reason.closed");
+    return <Notice icon="lock">{data.closed_message || why}</Notice>;
   }
   return <Notice icon="lock">{t(`respond.reason.${reason}`)}</Notice>;
 };

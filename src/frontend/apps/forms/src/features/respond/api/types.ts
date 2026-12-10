@@ -8,7 +8,11 @@ export type PublicQuestion = Omit<Question, "position" | "key"> & {
 };
 
 export type RespondReason =
-  "closed" | "login_required" | "not_invited" | "already_responded";
+  | "closed"
+  | "not_yet_open"
+  | "login_required"
+  | "not_invited"
+  | "already_responded";
 
 export type PublicSettings = {
   collect_email?: "none" | "verified" | "input";
@@ -36,6 +40,10 @@ export type PublicForm = {
   can_respond: boolean;
   reason: RespondReason | null;
   closed_message?: string;
+  /** Why a `closed` form is closed: the switch, the schedule or the limit of responses. */
+  closed_reason?: "manual" | "schedule" | "full";
+  /** The opening date of a `not_yet_open` form. */
+  opens_at?: string | null;
   user_email?: string;
 };
 

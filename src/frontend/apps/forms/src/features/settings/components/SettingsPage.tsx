@@ -1,4 +1,5 @@
-import { Select, Switch, TextArea } from "@gouvfr-lasuite/ui-components";
+import { Input, Select, Switch, TextArea } from "@gouvfr-lasuite/ui-components";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
 import { useDebouncedField } from "@/features/editor/hooks/useDebouncedField";
@@ -6,7 +7,14 @@ import {
   useMutationToggleAccepting,
   useMutationUpdateForm,
 } from "@/features/forms/api/hooks";
-import { Form, ResponseReach } from "@/features/forms/api/types";
+import { Form, FormPatch, ResponseReach } from "@/features/forms/api/types";
+import {
+  browserTimeZone,
+  fromLocalInput,
+  isLimitedByRules,
+  statusText,
+  toLocalInput,
+} from "@/features/forms/utils/responseState";
 import { respondUrl } from "@/features/send/utils";
 import { HiddenFieldsEditor } from "./HiddenFieldsEditor";
 import {
@@ -71,8 +79,94 @@ const TextSetting = ({
   );
 };
 
+const DEFAULT_LIMIT = 100;
+
+/** A date-time in the user's time zone, saved when the field is left (or a date is picked). */
+const DateTimeSetting = ({
+  label,
+  help,
+  value,
+  disabled,
+  clearLabel,
+  onSave,
+}: {
+  label: string;
+  help: string;
+  value: string | null;
+  disabled: boolean;
+  clearLabel: string;
+  onSave: (iso: string | null) => void;
+}) => {
+  const server = toLocalInput(value);
+  const [text, setText] = useState(server);
+  // Follow the server value (after a save or a refresh) unless the field is being edited.
+  useEffect(() => setText(server), [server]);
+  const commit = (next: string) => {
+    if (next !== server) {
+      onSave(fromLocalInput(next));
+    }
+  };
+  return (
+    <Row title={label} help={help}>
+      <div className="forms__settings__datetime">
+        <Input
+          type="datetime-local"
+          label={label}
+          hideLabel
+          disabled={disabled}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onBlur={() => commit(text)}
+        />
+        {server && !disabled && (
+          <button
+            type="button"
+            className="forms__settings__clear"
+            onClick={() => onSave(null)}
+          >
+            {clearLabel}
+          </button>
+        )}
+      </div>
+    </Row>
+  );
+};
+
+/** The number of responses after which the form closes by itself. */
+const LimitCountField = ({
+  value,
+  label,
+  disabled,
+  onSave,
+}: {
+  value: number;
+  label: string;
+  disabled: boolean;
+  onSave: (value: number) => void;
+}) => {
+  const [text, change, flush] = useDebouncedField(String(value), (next) => {
+    const count = Math.floor(Number(next));
+    if (count >= 1 && count !== value) {
+      onSave(count);
+    }
+  });
+  return (
+    <Input
+      type="number"
+      min={1}
+      step={1}
+      label={label}
+      hideLabel
+      disabled={disabled}
+      value={text}
+      onChange={(event) => change(event.target.value)}
+      onBlur={flush}
+    />
+  );
+};
+
 export const SettingsPage = ({ form }: { form: Form }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const update = useMutationUpdateForm();
   const toggle = useMutationToggleAccepting();
   const onConflict = useDraftConflictHandler(form.id);
@@ -88,6 +182,9 @@ export const SettingsPage = ({ form }: { form: Form }) => {
       { id: form.id, settings: settingsPatch(settings, change) },
       { onError: onErrorNoConflictToast },
     );
+  // The schedule and the limit are live: saved at once, outside of the draft.
+  const setLive = (patch: FormPatch) =>
+    update.mutate({ id: form.id, ...patch });
   const setReach = (response_reach: ResponseReach) =>
     update.mutate(
       { id: form.id, response_reach },
@@ -226,6 +323,63 @@ export const SettingsPage = ({ form }: { form: Form }) => {
             }
           />
         </Row>
+        <hr className="forms__settings__sep" />
+        <DateTimeSetting
+          label={t("settings.availability.schedule_opens")}
+          help={t("settings.availability.schedule_opens_help")}
+          value={form.opens_at}
+          disabled={readOnly}
+          clearLabel={t("settings.availability.schedule_clear")}
+          onSave={(opens_at) => setLive({ opens_at })}
+        />
+        <DateTimeSetting
+          label={t("settings.availability.schedule_closes")}
+          help={t("settings.availability.schedule_closes_help")}
+          value={form.closes_at}
+          disabled={readOnly}
+          clearLabel={t("settings.availability.schedule_clear")}
+          onSave={(closes_at) => setLive({ closes_at })}
+        />
+        <p className="forms__settings__note">
+          {t("settings.availability.schedule_timezone", {
+            timezone: browserTimeZone(),
+          })}
+        </p>
+        <Row
+          title={t("settings.availability.limit")}
+          help={t("settings.availability.limit_help")}
+        >
+          <div className="forms__settings__limit">
+            {form.max_responses !== null && (
+              <LimitCountField
+                value={form.max_responses}
+                label={t("settings.availability.limit_count")}
+                disabled={readOnly}
+                onSave={(max_responses) => setLive({ max_responses })}
+              />
+            )}
+            <Switch
+              label={t("settings.availability.limit")}
+              disabled={readOnly}
+              checked={form.max_responses !== null}
+              onChange={(event) =>
+                setLive({
+                  max_responses: event.target.checked
+                    ? Math.max(DEFAULT_LIMIT, form.response_count)
+                    : null,
+                })
+              }
+            />
+          </div>
+        </Row>
+        {isPublished && isLimitedByRules(form) && (
+          <p className="forms__settings__note" role="status">
+            {t("settings.availability.state_now", {
+              state: statusText(form, t, i18n.language),
+            })}
+          </p>
+        )}
+        <hr className="forms__settings__sep" />
         <TextSetting
           label={t("settings.availability.closed_message")}
           help={t("settings.availability.closed_message_help")}

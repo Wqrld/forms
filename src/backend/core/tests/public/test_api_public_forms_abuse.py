@@ -7,6 +7,7 @@ from django.contrib import admin
 from django.test import override_settings
 
 import pytest
+from freezegun import freeze_time
 from rest_framework.test import APIClient
 from rest_framework.throttling import SimpleRateThrottle
 
@@ -126,6 +127,111 @@ def test_api_public_forms_submit_max_responses_checked_under_the_lock(client, fo
     assert response.status_code == 403
     assert response.json()["errors"][0]["code"] == "form_closed"
     assert form.responses.count() == 1
+
+
+# Schedule and per-form limit
+
+
+@freeze_time("2026-03-10T12:00:00Z")
+def test_api_public_forms_not_yet_open(client, form):
+    """Before the opening date the page gets the date, and no questions."""
+    form.opens_at = "2026-03-11T08:00:00Z"
+    form.save()
+
+    content = retrieve(client, form).json()
+
+    assert content["reason"] == "not_yet_open"
+    assert content["can_respond"] is False
+    assert content["opens_at"] == "2026-03-11T08:00:00Z"
+    assert list(content["schema"]) == ["title"]
+    response = submit(client, form)
+    assert response.status_code == 403
+    assert response.json()["errors"][0]["code"] == "form_not_open"
+    assert not form.responses.exists()
+
+
+def test_api_public_forms_opens_and_closes_with_the_clock(client, form):
+    """The form takes responses in the window only, with the reason once it is closed."""
+    form.opens_at = "2026-03-10T10:00:00Z"
+    form.closes_at = "2026-03-10T14:00:00Z"
+    form.settings.closed_message = "Over"
+    form.save()
+
+    with freeze_time("2026-03-10T09:59:59Z"):
+        assert retrieve(client, form).json()["reason"] == "not_yet_open"
+        assert submit(client, form).status_code == 403
+    with freeze_time("2026-03-10T10:00:00Z"):
+        assert retrieve(client, form).json()["can_respond"] is True
+        assert submit(client, form).status_code == 201
+    with freeze_time("2026-03-10T14:00:00Z"):
+        content = retrieve(client, form).json()
+        assert content["reason"] == "closed"
+        assert content["closed_reason"] == "schedule"
+        assert content["closed_message"] == "Over"
+        assert content["schema"]["questions"]
+        assert "opens_at" not in content
+        response = submit(client, form)
+        assert response.status_code == 403
+        assert response.json()["errors"][0]["code"] == "form_closed"
+    assert form.responses.count() == 1
+
+
+def test_api_public_forms_closed_reason_manual(client, form):
+    """A form switched off says so."""
+    form.accepting_responses = False
+    form.save()
+
+    assert retrieve(client, form).json()["closed_reason"] == "manual"
+
+
+def test_api_public_forms_form_max_responses(client, form):
+    """The limit of the form closes it, with the reason."""
+    form.max_responses = 2
+    form.save()
+
+    statuses = [submit(client, form).status_code for _ in range(3)]
+
+    assert statuses == [201, 201, 403]
+    content = retrieve(client, form).json()
+    assert content["reason"] == "closed"
+    assert content["closed_reason"] == "full"
+    assert form.responses.count() == 2
+
+
+def test_api_public_forms_form_max_responses_last_place_taken_once(client, form):
+    """Two requests that passed the early check for the last place: one 201, one closed."""
+    form.max_responses = 1
+    form.save()
+
+    with mock.patch("core.api.viewsets.get_respond_blocker", return_value=None):
+        statuses = [submit(client, form).status_code, submit(client, form).status_code]
+
+    assert statuses == [201, 403]
+    assert form.responses.count() == 1
+
+
+def test_api_public_forms_not_yet_open_checked_under_the_lock(client, form):
+    """The opening date is also checked when the early check was passed."""
+    form.opens_at = "2999-01-01T00:00:00Z"
+    form.save()
+
+    with mock.patch("core.api.viewsets.get_respond_blocker", return_value=None):
+        response = submit(client, form)
+
+    assert response.status_code == 403
+    assert response.json()["errors"][0]["code"] == "form_not_open"
+
+
+def test_api_public_forms_not_yet_open_login_wins(client, form):
+    """Who may not answer is told so, not about the date."""
+    form.response_reach = "authenticated"
+    form.opens_at = "2999-01-01T00:00:00Z"
+    form.save()
+
+    content = retrieve(client, form).json()
+
+    assert content["reason"] == "login_required"
+    assert "opens_at" not in content
 
 
 # Blocked forms

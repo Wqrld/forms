@@ -18,8 +18,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 
 **"Everyday basics" progress (2026-12-10):** `number`, `rating` and `time` question types are done
 (backend registry + migration 0012, editor, respond page, summary with sum/mean/min/max, exports,
-demo data, e2e `everyday-types.spec.ts`). Next: schedule open/close + max responses, then pages &
-conditions (doc 10).
+demo data, e2e `everyday-types.spec.ts`). Schedule open/close + max responses are done (live
+settings, computed `response_state`, Settings fields, status badges, respond states, e2e
+`schedule-and-limit.spec.ts`). Next: pages & conditions (doc 10).
 
 **Next up (in order):**
 1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers).
@@ -144,7 +145,7 @@ conditions (doc 10).
       outline with scroll-spy and reorder; explorer grid view and right info panel done)*
 - [x] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(charts: bars,
       histogram, date list; delete-all, "see all answers" modal, table search + period filter)*
-- [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*
+- [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; ~~open/close dates, max responses~~ done, anonymous mode, notifications pending)*
 - [x] Demo command with realistic forms & responses (fresh database only, not idempotent).
 
 ## Milestone 2 — Notifications & Drive sheet (≈3 w, partly parallel) → beta  ★ user requirements

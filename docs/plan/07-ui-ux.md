@@ -221,8 +221,14 @@ Grouped cards with `Switch`/`RadioGroup`/`Select` rows, mirroring the order of 0
 1. **Responses** — Who can respond (Anyone with the link / Signed-in users / Only invited people),
    Collect emails (No / Verified / Respondent input), Send respondents a copy (Off / When requested /
    Always), Limit to one response, Allow editing after submit (P2).
-2. **Availability** — Accepting responses, Open/close dates (`DatePicker` + time, P2), Max
-   responses (P2), Closed message.
+2. **Availability** — Accepting responses, "Accept responses from / until" (native
+   `datetime-local` inputs in the browser's time zone, which is named under them; saved when the
+   field is left; Clear link), "Limit the number of responses" switch + number field (default 100),
+   Closed message. These are live settings (applied at once, not draft). Status badges show the
+   effective state everywhere: "Accepting responses", "Opens Mon 12 Jan, 09:00", "Closed on 12 Jan",
+   "Closed · limit reached", "Closed"; the Responses toolbar and Settings explain a closure that
+   comes from the schedule or limit. Respond page: "This form opens on …" (no questions), or the
+   closed message (else a message naming the deadline / limit).
 3. **Presentation** — Confirmation message, Show progress bar (P2), Shuffle question order (P2),
    "Submit another response" link, organisation logo / header image (P2).
 4. **Privacy** — Privacy notice text, **Delete responses**: Never / N days after submission /

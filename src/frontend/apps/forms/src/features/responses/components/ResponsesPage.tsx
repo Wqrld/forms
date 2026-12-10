@@ -15,6 +15,8 @@ import {
   useMutationToggleAccepting,
 } from "@/features/forms/api/hooks";
 import { ExportFormat, Form } from "@/features/forms/api/types";
+import { isLimitedByRules } from "@/features/forms/utils/responseState";
+import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatusBadge";
 import { useConfig } from "@/features/config/ConfigProvider";
 import { DriveSheetCard } from "@/features/drive/components/DriveSheetCard";
 import { ResponsesSummaryView } from "./ResponsesSummaryView";
@@ -74,6 +76,10 @@ const Toolbar = ({ form }: { form: Form }) => {
 
   return (
     <div className="forms__responses__toolbar-actions">
+      {isPublished && isLimitedByRules(form) && (
+        // Why the form is closed (or not open yet) although the switch may be on.
+        <FormStatusBadge form={form} />
+      )}
       {isPublished && (
         <Switch
           label={t("responses.accepting")}

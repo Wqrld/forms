@@ -390,6 +390,17 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
         max_length=20, choices=FormStatusChoices.choices, default=FormStatusChoices.DRAFT
     )
     accepting_responses = models.BooleanField(_("accepting responses"), default=True)
+    # The schedule and the cap are live settings (like `accepting_responses`): they apply to the
+    # published form at once and are not part of the draft nor of the versions.
+    opens_at = models.DateTimeField(_("opens at"), null=True, blank=True)
+    closes_at = models.DateTimeField(_("closes at"), null=True, blank=True)
+    max_responses = models.PositiveIntegerField(
+        _("maximum number of responses"),
+        null=True,
+        blank=True,
+        validators=[validators.MinValueValidator(1)],
+        help_text=_("The form closes when it received this many responses."),
+    )
     # Set by operators (admin) on abuse: the respondent side behaves as if the form did not exist.
     is_blocked = models.BooleanField(
         _("blocked"), default=False, help_text=_("Disabled by an administrator (abuse).")
@@ -513,21 +524,51 @@ class Form(BaseModel):  # pylint: disable=too-many-instance-attributes
         return self.response_reach
 
     @property
+    def response_limit(self):
+        """The effective cap on the responses: the lowest of the form's and the operator's."""
+        limits = [
+            limit
+            for limit in (self.max_responses, settings.FORMS_MAX_RESPONSES_PER_FORM)
+            if limit is not None
+        ]
+        return min(limits) if limits else None
+
+    @property
     def is_full(self):
-        """Whether the form received as many responses as `FORMS_MAX_RESPONSES_PER_FORM`."""
-        limit = settings.FORMS_MAX_RESPONSES_PER_FORM
+        """Whether the form received as many responses as its limit (form or operator)."""
+        limit = self.response_limit
         return limit is not None and self.response_count >= limit
+
+    @property
+    def response_state(self):
+        """
+        The effective state of the form for respondents, computed from the clock and the
+        counters (nothing is stored): `draft` (never published), `closed_manual` (switched
+        off, closed, deleted or blocked), `not_yet_open`, `closed_schedule`, `closed_full`
+        or `open`. The manual switch wins over the schedule, which wins over the limit.
+        """
+        if self.status == FormStatusChoices.DRAFT:
+            return "draft"
+        if (
+            self.deleted_at
+            or self.is_blocked
+            or self.status != FormStatusChoices.PUBLISHED
+            or not self.accepting_responses
+        ):
+            return "closed_manual"
+        now = timezone.now()
+        if self.opens_at and now < self.opens_at:
+            return "not_yet_open"
+        if self.closes_at and now >= self.closes_at:
+            return "closed_schedule"
+        if self.is_full:
+            return "closed_full"
+        return "open"
 
     @property
     def is_open(self):
         """Whether the form is published and takes responses, whoever the respondent is."""
-        return (
-            not self.deleted_at
-            and not self.is_blocked
-            and self.status == FormStatusChoices.PUBLISHED
-            and self.accepting_responses
-            and not self.is_full
-        )
+        return self.response_state == "open"
 
     def reach_allows(self, user):
         """Whether the user is among the people who may respond (open or not)."""

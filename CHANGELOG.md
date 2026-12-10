@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) schedule the opening and closing of a form and limit its responses
+- ✨(frontend) add the schedule and the response limit to the settings and the status badges
 - ✨(backend) add the number, rating and time question types
 - ✨(frontend) add the number, rating and time questions to the editor, respond page and results
 - ✨(helm) add the forms helm chart, helmfile and local kind/tilt tooling

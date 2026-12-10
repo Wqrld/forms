@@ -4,6 +4,7 @@
 import json
 import logging
 import secrets
+from collections.abc import Mapping
 from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -224,7 +225,12 @@ class FormViewSet(
         # Lock the form to serialise the draft writes, then compare with its fresh revision.
         models.Form.objects.select_for_update().get(pk=form.pk)
         form.refresh_from_db(fields=["draft_revision"])
-        check_draft_revision(self.request, form, required=True)
+        # The schedule and the limit are live settings, outside of the draft revision.
+        data = self.request.data
+        live_only = (
+            isinstance(data, Mapping) and bool(data) and set(data) <= serializers.LIVE_FORM_FIELDS
+        )
+        check_draft_revision(self.request, form, required=not live_only)
         serializer.save()
 
     def perform_destroy(self, instance):
@@ -863,13 +869,17 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         content = {
             "version": form.current_version.number,
             "schema": {"title": schema["title"]}
-            if reason in ("login_required", "not_invited")
+            if reason in ("login_required", "not_invited", "not_yet_open")
             else schema,
             "can_respond": reason is None,
             "reason": reason,
         }
         if reason == "closed":
             content["closed_message"] = form.settings.closed_message
+            # Why: `manual`, `schedule` or `full` (the message is the form's in every case).
+            content["closed_reason"] = form.response_state.removeprefix("closed_")
+        if reason == "not_yet_open":
+            content["opens_at"] = form.opens_at
         if request.user.is_authenticated:
             content["user_email"] = request.user.email
         response = drf.response.Response(content)
@@ -991,7 +1001,9 @@ class PublicFormViewSet(drf.mixins.RetrieveModelMixin, viewsets.GenericViewSet):
         # What was checked before the lock may have changed while waiting for it: the cap on
         # the responses, the form being closed or blocked, a second response of the respondent.
         if not locked.is_open:
-            raise RESPOND_ERRORS["closed"]()
+            raise RESPOND_ERRORS[
+                "not_yet_open" if locked.response_state == "not_yet_open" else "closed"
+            ]()
         user = self.request.user
         limited = version.schema["settings"]["limit_one_response"]
         if limited and has_responded(form, user, fingerprint):

@@ -49,6 +49,14 @@ class FormClosed(exceptions.APIException):
     default_code = "form_closed"
 
 
+class NotYetOpen(exceptions.APIException):
+    """The form is scheduled to open later."""
+
+    status_code = status.HTTP_403_FORBIDDEN
+    default_detail = _("This form is not open yet.")
+    default_code = "form_not_open"
+
+
 class LoginRequired(exceptions.APIException):
     """The respondent must sign in to answer."""
 
@@ -83,6 +91,7 @@ class VersionOutdated(exceptions.APIException):
 
 RESPOND_ERRORS = {
     "closed": FormClosed,
+    "not_yet_open": NotYetOpen,
     "login_required": LoginRequired,
     "not_invited": NotInvited,
     "already_responded": AlreadyResponded,
@@ -127,7 +136,10 @@ def get_respond_blocker(form, user, fingerprint=None):
         return "login_required"
     if not form.reach_allows(user):
         return "not_invited"
-    if not form.is_open:
+    state = form.response_state
+    if state == "not_yet_open":
+        return "not_yet_open"
+    if state != "open":
         return "closed"
     if form_settings["limit_one_response"] and has_responded(form, user, fingerprint):
         return "already_responded"

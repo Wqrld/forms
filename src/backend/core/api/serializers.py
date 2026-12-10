@@ -138,10 +138,15 @@ class AcceptingSerializer(serializers.Serializer):
     accepting_responses = serializers.BooleanField()
 
 
+# Live settings: they apply at once and touch neither the draft nor its revision.
+LIVE_FORM_FIELDS = frozenset({"opens_at", "closes_at", "max_responses"})
+
+
 class FormListSerializer(serializers.ModelSerializer):
     """Serialize forms for the lists: no questions nor settings."""
 
     is_favorite = serializers.BooleanField(read_only=True)
+    response_state = serializers.CharField(read_only=True)
     user_role = serializers.SerializerMethodField(read_only=True)
     abilities = serializers.SerializerMethodField(read_only=True)
 
@@ -153,6 +158,10 @@ class FormListSerializer(serializers.ModelSerializer):
             "description",
             "status",
             "accepting_responses",
+            "response_state",
+            "opens_at",
+            "closes_at",
+            "max_responses",
             "is_blocked",
             "has_unpublished_changes",
             "response_count",
@@ -199,8 +208,26 @@ class FormSerializer(FormListSerializer):
         read_only_fields = [
             field
             for field in fields
-            if field not in ("title", "description", "settings", "response_reach")
+            if field
+            not in ("title", "description", "settings", "response_reach", *LIVE_FORM_FIELDS)
         ]
+
+    def validate(self, attrs):
+        """The form closes after it opens, and its cap is within the operator's."""
+        opens_at = attrs.get("opens_at", getattr(self.instance, "opens_at", None))
+        closes_at = attrs.get("closes_at", getattr(self.instance, "closes_at", None))
+        if opens_at and closes_at and closes_at <= opens_at:
+            raise serializers.ValidationError(
+                {"closes_at": _("The closing date must be after the opening date.")},
+                code="closes_before_opens",
+            )
+        cap = settings.FORMS_MAX_RESPONSES_PER_FORM
+        if attrs.get("max_responses") and cap is not None and attrs["max_responses"] > cap:
+            raise serializers.ValidationError(
+                {"max_responses": _("The limit cannot exceed %(max)s responses.") % {"max": cap}},
+                code="max_responses_too_high",
+            )
+        return attrs
 
     def validate_response_reach(self, reach):
         """Public responses can be forbidden by the operator."""

@@ -187,7 +187,10 @@
         "status": {
           "draft": "Draft",
           "accepting": "Accepting responses",
-          "closed": "Closed"
+          "closed": "Closed",
+          "not_yet_open": "Opens {{date}}",
+          "closed_schedule": "Closed on {{date}}",
+          "closed_full": "Closed · limit reached"
         },
         "tabs": {
           "questions": "Questions",
@@ -346,7 +349,10 @@
           "closed": "This form is no longer accepting responses",
           "login_required": "Sign in to respond to this form.",
           "not_invited": "You are not invited to respond to this form.",
-          "already_responded": "You have already responded to this form."
+          "already_responded": "You have already responded to this form.",
+          "not_yet_open": "This form opens on {{date}}.",
+          "closed_schedule": "This form is closed: its deadline has passed.",
+          "closed_full": "This form is closed: it received the maximum number of responses."
         },
         "errors": {
           "required": "This question is required",
@@ -470,7 +476,7 @@
       },
       "settings": {
         "read_only": "View only. You need editing access to change these settings.",
-        "publish_hint": "Settings are part of the draft: changes reach respondents when you publish. Accepting responses and the closed message apply immediately.",
+        "publish_hint": "Settings are part of the draft: changes reach respondents when you publish. Accepting responses, the schedule, the response limit and the closed message apply immediately.",
         "responses": {
           "title": "Responses",
           "reach": "Who can respond",
@@ -511,6 +517,16 @@
           "accepting": "Accepting responses",
           "accepting_help": "When off, respondents see the message below.",
           "accepting_draft": "Available once the form is published.",
+          "schedule_opens": "Accept responses from",
+          "schedule_opens_help": "Before this date, respondents see when the form opens.",
+          "schedule_closes": "Accept responses until",
+          "schedule_closes_help": "After this date, respondents see the closed message.",
+          "schedule_timezone": "Times are in your time zone ({{timezone}}).",
+          "schedule_clear": "Clear",
+          "limit": "Limit the number of responses",
+          "limit_help": "The form closes by itself once it received this many responses.",
+          "limit_count": "Maximum number of responses",
+          "state_now": "Right now: {{state}}",
           "closed_message": "Message when closed",
           "closed_message_help": "Shown to respondents when the form is not accepting responses."
         },
@@ -551,7 +567,8 @@
         },
         "status": {
           "accepting": "The form is accepting responses.",
-          "closed": "The form is not accepting responses right now."
+          "closed": "The form is not accepting responses right now.",
+          "not_yet_open": "The form is not open yet: it opens on {{date}}."
         },
         "reach": {
           "public": "Anyone with the link can respond.",
@@ -860,7 +877,10 @@
         "status": {
           "draft": "Brouillon",
           "accepting": "Réponses ouvertes",
-          "closed": "Fermé"
+          "closed": "Fermé",
+          "not_yet_open": "Ouvre le {{date}}",
+          "closed_schedule": "Fermé le {{date}}",
+          "closed_full": "Fermé · limite atteinte"
         },
         "tabs": {
           "questions": "Questions",
@@ -1019,7 +1039,10 @@
           "closed": "Ce formulaire n'accepte plus de réponses",
           "login_required": "Connectez-vous pour répondre à ce formulaire.",
           "not_invited": "Vous n'êtes pas invité à répondre à ce formulaire.",
-          "already_responded": "Vous avez déjà répondu à ce formulaire."
+          "already_responded": "Vous avez déjà répondu à ce formulaire.",
+          "not_yet_open": "Ce formulaire ouvrira le {{date}}.",
+          "closed_schedule": "Ce formulaire est fermé : la date limite est dépassée.",
+          "closed_full": "Ce formulaire est fermé : le nombre maximal de réponses est atteint."
         },
         "errors": {
           "required": "Cette question est obligatoire",
@@ -1143,7 +1166,7 @@
       },
       "settings": {
         "read_only": "Lecture seule. Il faut un accès en édition pour modifier ces paramètres.",
-        "publish_hint": "Les paramètres font partie du brouillon : les modifications atteignent les répondants à la publication. L'acceptation des réponses et le message de fermeture s'appliquent immédiatement.",
+        "publish_hint": "Les paramètres font partie du brouillon : les modifications atteignent les répondants à la publication. L'acceptation des réponses, le calendrier, la limite de réponses et le message de fermeture s'appliquent immédiatement.",
         "responses": {
           "title": "Réponses",
           "reach": "Qui peut répondre",
@@ -1184,6 +1207,16 @@
           "accepting": "Accepte les réponses",
           "accepting_help": "Désactivé, les répondants voient le message ci-dessous.",
           "accepting_draft": "Disponible une fois le formulaire publié.",
+          "schedule_opens": "Accepter les réponses à partir du",
+          "schedule_opens_help": "Avant cette date, les répondants voient quand le formulaire ouvre.",
+          "schedule_closes": "Accepter les réponses jusqu'au",
+          "schedule_closes_help": "Après cette date, les répondants voient le message de fermeture.",
+          "schedule_timezone": "Les heures sont dans votre fuseau horaire ({{timezone}}).",
+          "schedule_clear": "Effacer",
+          "limit": "Limiter le nombre de réponses",
+          "limit_help": "Le formulaire se ferme tout seul une fois ce nombre de réponses reçu.",
+          "limit_count": "Nombre maximal de réponses",
+          "state_now": "En ce moment : {{state}}",
           "closed_message": "Message à la fermeture",
           "closed_message_help": "Affiché aux répondants quand le formulaire n'accepte pas de réponses."
         },
@@ -1224,7 +1257,8 @@
         },
         "status": {
           "accepting": "Le formulaire accepte les réponses.",
-          "closed": "Le formulaire n'accepte pas de réponses pour le moment."
+          "closed": "Le formulaire n'accepte pas de réponses pour le moment.",
+          "not_yet_open": "Le formulaire n'est pas encore ouvert : il ouvrira le {{date}}."
         },
         "reach": {
           "public": "Toute personne ayant le lien peut répondre.",
@@ -1533,7 +1567,10 @@
         "status": {
           "draft": "Concept",
           "accepting": "Antwoorden open",
-          "closed": "Gesloten"
+          "closed": "Gesloten",
+          "not_yet_open": "Opent op {{date}}",
+          "closed_schedule": "Gesloten op {{date}}",
+          "closed_full": "Gesloten · limiet bereikt"
         },
         "tabs": {
           "questions": "Vragen",
@@ -1692,7 +1729,10 @@
           "closed": "Dit formulier accepteert geen antwoorden meer",
           "login_required": "Log in om dit formulier in te vullen.",
           "not_invited": "Je bent niet uitgenodigd om dit formulier in te vullen.",
-          "already_responded": "Je hebt dit formulier al ingevuld."
+          "already_responded": "Je hebt dit formulier al ingevuld.",
+          "not_yet_open": "Dit formulier gaat open op {{date}}.",
+          "closed_schedule": "Dit formulier is gesloten: de deadline is verstreken.",
+          "closed_full": "Dit formulier is gesloten: het maximale aantal antwoorden is bereikt."
         },
         "errors": {
           "required": "Deze vraag is verplicht",
@@ -1816,7 +1856,7 @@
       },
       "settings": {
         "read_only": "Alleen lezen. Je hebt bewerkingsrechten nodig om deze instellingen te wijzigen.",
-        "publish_hint": "Instellingen maken deel uit van het concept: wijzigingen bereiken respondenten na publicatie. Antwoorden aannemen en het sluitingsbericht gelden direct.",
+        "publish_hint": "Instellingen maken deel uit van het concept: wijzigingen bereiken respondenten na publicatie. Antwoorden aannemen, de planning, de antwoordlimiet en het sluitingsbericht gelden direct.",
         "responses": {
           "title": "Antwoorden",
           "reach": "Wie kan antwoorden",
@@ -1857,6 +1897,16 @@
           "accepting": "Neemt antwoorden aan",
           "accepting_help": "Indien uit zien respondenten het onderstaande bericht.",
           "accepting_draft": "Beschikbaar zodra het formulier is gepubliceerd.",
+          "schedule_opens": "Antwoorden aannemen vanaf",
+          "schedule_opens_help": "Vóór deze datum zien respondenten wanneer het formulier opengaat.",
+          "schedule_closes": "Antwoorden aannemen tot",
+          "schedule_closes_help": "Na deze datum zien respondenten het sluitingsbericht.",
+          "schedule_timezone": "Tijden staan in uw tijdzone ({{timezone}}).",
+          "schedule_clear": "Wissen",
+          "limit": "Aantal antwoorden beperken",
+          "limit_help": "Het formulier sluit vanzelf zodra het zoveel antwoorden heeft ontvangen.",
+          "limit_count": "Maximaal aantal antwoorden",
+          "state_now": "Op dit moment: {{state}}",
           "closed_message": "Bericht bij sluiting",
           "closed_message_help": "Getoond aan respondenten als het formulier geen antwoorden aanneemt."
         },
@@ -1897,7 +1947,8 @@
         },
         "status": {
           "accepting": "Het formulier accepteert antwoorden.",
-          "closed": "Het formulier accepteert op dit moment geen antwoorden."
+          "closed": "Het formulier accepteert op dit moment geen antwoorden.",
+          "not_yet_open": "Het formulier is nog niet open: het gaat open op {{date}}."
         },
         "reach": {
           "public": "Iedereen met de link kan antwoorden.",

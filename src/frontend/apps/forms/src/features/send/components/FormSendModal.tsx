@@ -13,6 +13,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm, useMutationRegenerateSlug } from "@/features/forms/api/hooks";
 import {
+  formatDateTime,
+  readState,
+} from "@/features/forms/utils/responseState";
+import {
   buildEmbedSnippet,
   clampDimension,
   EMBED_DEFAULT_HEIGHT,
@@ -56,7 +60,7 @@ export const FormSendModal = ({
   onClose,
   formId,
 }: FormSendModalProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToastProvider();
   const modals = useModals();
   const regenerate = useMutationRegenerateSlug();
@@ -66,6 +70,16 @@ export const FormSendModal = ({
 
   const [tab, setTab] = useState<Tab>("link");
   const [qrSvg, setQrSvg] = useState("");
+
+  const state = form ? readState(form) : "open";
+  const sendStatus =
+    state === "open" || state === "draft"
+      ? t("send.status.accepting")
+      : state === "not_yet_open" && form?.opens_at
+        ? t("send.status.not_yet_open", {
+            date: formatDateTime(form.opens_at, i18n.language),
+          })
+        : t("send.status.closed");
 
   const url = form ? respondUrl(window.location.origin, form.slug) : "";
   const snippet = useMemo(
@@ -208,10 +222,7 @@ export const FormSendModal = ({
                 </Button>
               </div>
               <p className="forms__send__hint">
-                {form.accepting_responses
-                  ? t("send.status.accepting")
-                  : t("send.status.closed")}{" "}
-                {t(`send.reach.${form.response_reach}`)}{" "}
+                {sendStatus} {t(`send.reach.${form.response_reach}`)}{" "}
                 {form.abilities.update && (
                   <Link href={`/forms/${form.id}/settings`} onClick={onClose}>
                     {t("send.change")}

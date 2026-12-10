@@ -267,6 +267,7 @@ export const useMutationToggleAccepting = () => {
           ? {
               ...old,
               accepting_responses: form.accepting_responses,
+              response_state: form.response_state,
               status: form.status,
             }
           : old,

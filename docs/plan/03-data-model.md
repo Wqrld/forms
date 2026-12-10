@@ -46,8 +46,14 @@ Same as Drive: `sub`, `full_name`, `short_name`, `email`, `admin_email` (USERNAM
 | `slug` | Char(16), unique | random URL-safe id for `/f/{slug}` (not the UUID: unguessable, short, regenerable) |
 | `status` | Choice | `draft` (never published) / `published` / `closed` |
 | `accepting_responses` | Bool | manual toggle; effective state also considers schedule & caps |
-| `opens_at`, `closes_at` | DateTime null | P2 |
-| `max_responses` | PositiveInt null | P2 |
+| `opens_at`, `closes_at` | DateTime (tz-aware) null | schedule. **Live settings** (like `accepting_responses`, not part of the draft nor of the versions): applied at once, no `draft_revision` bump, `PATCH` without `If-Match` when only these fields are sent. `closes_at` > `opens_at`. Open from `opens_at` (included) until `closes_at` (excluded). Not copied by duplicate |
+| `max_responses` | PositiveInt ≥ 1, null | live cap, ≤ `FORMS_MAX_RESPONSES_PER_FORM`; the effective limit is the lowest of both |
+
+**Effective state** (`Form.response_state`, computed from the clock and `response_count`, nothing
+stored, no beat task): `draft` (never published) → `closed_manual` (switch off, `closed` status,
+trash, blocked) → `not_yet_open` → `closed_schedule` → `closed_full` → `open`. `is_open` is
+`response_state == "open"` and is re-checked under the row lock when a response is stored, so the
+last place cannot be taken twice. Notification mails and the digest do not depend on it.
 | `response_reach` | Choice | `public` / `authenticated` / `restricted` (reuses `LinkReachChoices` values) |
 | `link_reach`, `link_role` | Choice | **edit-side** link sharing, same semantics as Drive (default `restricted`) |
 | `settings` | JSONB (pydantic `FormSettings`) | see below |

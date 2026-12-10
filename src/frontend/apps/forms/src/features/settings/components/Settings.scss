@@ -169,3 +169,32 @@
     font-size: 16px;
   }
 }
+
+.forms__settings__datetime {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+.forms__settings__clear {
+  padding: 0;
+  color: t.$fg2;
+  font-size: 12px;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.forms__settings__limit {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.forms__settings__note {
+  margin: 0;
+  color: t.$fg2;
+  font-size: 13px;
+}
