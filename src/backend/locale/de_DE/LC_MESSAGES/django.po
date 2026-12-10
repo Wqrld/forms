@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:45+0000\n"
+"POT-Creation-Date: 2026-12-10 14:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,138 +29,906 @@ msgstr ""
 msgid "Important dates"
 msgstr ""
 
+#: core/admin.py:132
+msgid "Block the selected forms (abuse)"
+msgstr ""
+
+#: core/admin.py:136
+#, python-format
+msgid "%(count)d form(s) blocked."
+msgstr ""
+
+#: core/admin.py:138
+msgid "Unblock the selected forms"
+msgstr ""
+
+#: core/admin.py:142
+#, python-format
+msgid "%(count)d form(s) unblocked."
+msgstr ""
+
+#: core/api/filters.py:21
+msgid "Mine"
+msgstr ""
+
+#: core/api/filters.py:22
+msgid "Shared with me"
+msgstr ""
+
+#: core/api/filters.py:23
+msgid "Recent"
+msgstr ""
+
+#: core/api/filters.py:24
+msgid "Favorites"
+msgstr ""
+
+#: core/api/filters.py:34
+msgid "Title"
+msgstr ""
+
+#: core/api/filters.py:37
+msgid "Scope"
+msgstr ""
+
+#: core/api/filters.py:64
+msgid "Search"
+msgstr ""
+
+#: core/api/serializers.py:95
+msgid "Use lowercase letters, digits, _ and -."
+msgstr ""
+
+#: core/api/serializers.py:103 core/models.py:736
+msgid "This key is already used in this form."
+msgstr ""
+
+#: core/api/serializers.py:209
+msgid "Forms open to anybody are disabled on this instance."
+msgstr ""
+
+#: core/api/serializers.py:263
+#, python-format
+msgid "Link reach '%(reach)s' is not allowed."
+msgstr ""
+
+#: core/api/serializers.py:270
+msgid "The link role must be empty when the link is restricted."
+msgstr ""
+
+#: core/api/serializers.py:275
+#, python-format
+msgid "Link role '%(role)s' is not allowed."
+msgstr ""
+
+#: core/api/serializers.py:350
+msgid "Too many answers."
+msgstr ""
+
+#: core/api/serializers.py:352 core/api/serializers.py:358
+msgid "Invalid character."
+msgstr ""
+
+#: core/api/serializers.py:411 core/models.py:972
+msgid "Either user or team must be set, not both."
+msgstr ""
+
+#: core/api/serializers.py:418
+msgid "This user or team already has an access to this form."
+msgstr ""
+
+#: core/api/serializers.py:467
+msgid "This email is already invited to this form."
+msgstr ""
+
+#: core/api/utils.py:17
+msgid "This form was modified since you loaded it."
+msgstr ""
+
+#: core/api/utils.py:25
+msgid "The If-Match header is required."
+msgstr ""
+
+#: core/api/utils.py:48
+msgid "This form is closed."
+msgstr ""
+
+#: core/api/utils.py:56
+msgid "You must sign in to answer this form."
+msgstr ""
+
+#: core/api/utils.py:64
+msgid "You are not invited to answer this form."
+msgstr ""
+
+#: core/api/utils.py:72
+msgid "You have already answered this form."
+msgstr ""
+
+#: core/api/utils.py:80
+msgid "This form was updated, please reload it."
+msgstr ""
+
+#: core/api/viewsets.py:394
+msgid "Only owners of a form can assign other users as owners."
+msgstr ""
+
+#: core/api/viewsets.py:453
+msgid "Only owners of a form can invite other users as owners."
+msgstr ""
+
+#: core/api/viewsets.py:518
+#, python-format
+msgid "A form cannot have more than %(max)s questions."
+msgstr ""
+
+#: core/api/viewsets.py:591
+msgid "The order must list every question of the form exactly once."
+msgstr ""
+
+#: core/api/viewsets.py:661
+msgid "This question does not have text answers."
+msgstr ""
+
+#: core/api/viewsets.py:755
+msgid "This link is invalid or has expired."
+msgstr ""
+
+#: core/api/viewsets.py:922
+msgid "This value is too long."
+msgstr ""
+
+#: core/api/viewsets.py:937
+msgid "This field is required."
+msgstr ""
+
+#: core/api/viewsets.py:1228
+msgid "Connect Drive first."
+msgstr ""
+
+#: core/api/viewsets.py:1236
+msgid "This form already has a responses spreadsheet."
+msgstr ""
+
+#: core/api/viewsets.py:1262
+msgid "Create a new spreadsheet."
+msgstr ""
+
+#: core/api/viewsets.py:1269
+msgid "The owner of the spreadsheet must connect Drive again."
+msgstr ""
+
 #: core/apps.py:12
 msgid "Forms core application"
 msgstr ""
 
-#: core/models.py:36
+#: core/drive/workbook.py:41
+msgid "Form"
+msgstr ""
+
+#: core/drive/workbook.py:42
+msgid "Respond link"
+msgstr ""
+
+#: core/drive/workbook.py:43
+msgid "Responses in Forms"
+msgstr ""
+
+#: core/drive/workbook.py:44
+msgid "Last update"
+msgstr ""
+
+#: core/drive/workbook.py:46
+msgid "Warning"
+msgstr ""
+
+#: core/drive/workbook.py:48
+msgid ""
+"This file is managed by Forms: the Responses sheet is rewritten after each "
+"response, your changes to it will be overwritten."
+msgstr ""
+
+#: core/drive/workbook.py:58 core/drive/workbook.py:115 core/exports.py:44
+#: core/exports.py:55
+msgid "Responses"
+msgstr ""
+
+#: core/drive/workbook.py:76 core/drive/workbook.py:116
+msgid "About"
+msgstr ""
+
+#: core/models.py:62
 msgid "id"
 msgstr ""
 
-#: core/models.py:37
+#: core/models.py:63
 msgid "primary key for the record as UUID"
 msgstr ""
 
-#: core/models.py:43
+#: core/models.py:69
 msgid "created on"
 msgstr ""
 
-#: core/models.py:44
+#: core/models.py:70
 msgid "date and time at which a record was created"
 msgstr ""
 
-#: core/models.py:49
+#: core/models.py:75
 msgid "updated on"
 msgstr ""
 
-#: core/models.py:50
+#: core/models.py:76
 msgid "date and time at which a record was last updated"
 msgstr ""
 
-#: core/models.py:86
+#: core/models.py:112
 msgid ""
 "We couldn't find a user with this sub but the email is already associated "
 "with a registered user."
 msgstr ""
 
-#: core/models.py:99
+#: core/models.py:125
 msgid ""
 "Enter a valid sub. This value may contain only letters, numbers, and @/./+/-/"
 "_/: characters."
 msgstr ""
 
-#: core/models.py:105
+#: core/models.py:131
 msgid "sub"
 msgstr ""
 
-#: core/models.py:107
+#: core/models.py:133
 msgid ""
 "Required. 255 characters or fewer. Letters, numbers, and @/./+/-/_/: "
 "characters only."
 msgstr ""
 
-#: core/models.py:116
+#: core/models.py:142
 msgid "full name"
 msgstr ""
 
-#: core/models.py:117
+#: core/models.py:143
 msgid "short name"
 msgstr ""
 
-#: core/models.py:119
+#: core/models.py:145
 msgid "identity email address"
 msgstr ""
 
-#: core/models.py:123
+#: core/models.py:149
 msgid "admin email address"
 msgstr ""
 
-#: core/models.py:129
+#: core/models.py:155
 msgid "language"
 msgstr ""
 
-#: core/models.py:130
+#: core/models.py:156
 msgid "The language in which the user wants to see the interface."
 msgstr ""
 
-#: core/models.py:138
+#: core/models.py:164
 msgid "The timezone in which the user wants to see times."
 msgstr ""
 
-#: core/models.py:141
+#: core/models.py:167
 msgid "device"
 msgstr ""
 
-#: core/models.py:143
+#: core/models.py:169
 msgid "Whether the user is a device or a real user."
 msgstr ""
 
-#: core/models.py:146
+#: core/models.py:172
 msgid "staff status"
 msgstr ""
 
-#: core/models.py:148
+#: core/models.py:174
 msgid "Whether the user can log into this admin site."
 msgstr ""
 
-#: core/models.py:151
+#: core/models.py:177
 msgid "active"
 msgstr ""
 
-#: core/models.py:154
+#: core/models.py:180
 msgid ""
 "Whether this user should be treated as active. Unselect this instead of "
 "deleting accounts."
 msgstr ""
 
-#: core/models.py:162
+#: core/models.py:188
 msgid "Claims from the OIDC token."
 msgstr ""
 
-#: core/models.py:166
+#: core/models.py:192
 msgid "last release note seen"
 msgstr ""
 
-#: core/models.py:179
+#: core/models.py:205
 msgid "user"
 msgstr ""
 
-#: core/models.py:180
+#: core/models.py:206
 msgid "users"
 msgstr ""
 
-#: forms_project/settings.py:155
-msgid "English"
+#: core/models.py:277
+msgid "Untitled form"
 msgstr ""
 
-#: forms_project/settings.py:156
-msgid "French"
+#: core/models.py:283
+msgid "Draft"
 msgstr ""
 
-#: forms_project/settings.py:157
-msgid "German"
+#: core/models.py:284
+msgid "Published"
+msgstr ""
+
+#: core/models.py:285
+msgid "Closed"
+msgstr ""
+
+#: core/models.py:379 core/models.py:719
+msgid "title"
+msgstr ""
+
+#: core/models.py:380 core/models.py:720
+msgid "description"
+msgstr ""
+
+#: core/models.py:383
+msgid "slug"
+msgstr ""
+
+#: core/models.py:387
+msgid "Random identifier of the public respond link."
+msgstr ""
+
+#: core/models.py:392
+msgid "accepting responses"
+msgstr ""
+
+#: core/models.py:395
+msgid "blocked"
+msgstr ""
+
+#: core/models.py:395
+msgid "Disabled by an administrator (abuse)."
+msgstr ""
+
+#: core/models.py:416
+msgid "deleted at"
+msgstr ""
+
+#: core/models.py:417
+msgid "hard deleted at"
+msgstr ""
+
+#: core/models.py:427
+msgid "form"
+msgstr ""
+
+#: core/models.py:428
+msgid "forms"
+msgstr ""
+
+#: core/models.py:560
+msgid "This form is not deleted."
+msgstr ""
+
+#: core/models.py:563
+msgid "This form was permanently deleted and cannot be restored."
+msgstr ""
+
+#: core/models.py:573
+msgid "Only a deleted form can be permanently deleted."
+msgstr ""
+
+#: core/models.py:584
+#, python-format
+msgid "Copy of %(title)s"
+msgstr ""
+
+#: core/models.py:647
+msgid "There is nothing to publish."
+msgstr ""
+
+#: core/models.py:708
+msgid "This form has never been published."
+msgstr ""
+
+#: core/models.py:717
+msgid "position"
+msgstr ""
+
+#: core/models.py:718
+msgid "type"
+msgstr ""
+
+#: core/models.py:721
+msgid "required"
+msgstr ""
+
+#: core/models.py:722
+msgid "config"
+msgstr ""
+
+#: core/models.py:723
+msgid "validation"
+msgstr ""
+
+#: core/models.py:725
+msgid "key"
+msgstr ""
+
+#: core/models.py:739
+msgid "question"
+msgstr ""
+
+#: core/models.py:740
+msgid "questions"
+msgstr ""
+
+#: core/models.py:803 core/models.py:852
+msgid "number"
+msgstr ""
+
+#: core/models.py:805
+msgid "schema"
+msgstr ""
+
+#: core/models.py:814
+msgid "form version"
+msgstr ""
+
+#: core/models.py:815
+msgid "form versions"
+msgstr ""
+
+#: core/models.py:820
+msgid "This version number already exists for this form."
+msgstr ""
+
+#: core/models.py:845
+msgid "respondent email"
+msgstr ""
+
+#: core/models.py:848
+msgid "answers"
+msgstr ""
+
+#: core/models.py:850
+msgid "hidden values"
+msgstr ""
+
+#: core/models.py:852
+msgid "Sequence number in the form."
+msgstr ""
+
+#: core/models.py:859
+msgid "response"
+msgstr ""
+
+#: core/models.py:860 core/models.py:1310
+msgid "responses"
+msgstr ""
+
+#: core/models.py:869
+msgid "This response number already exists in this form."
+msgstr ""
+
+#: core/models.py:880
+msgid "This version belongs to another form."
+msgstr ""
+
+#: core/models.py:895
+msgid "Form/user link trace"
+msgstr ""
+
+#: core/models.py:896
+msgid "Form/user link traces"
+msgstr ""
+
+#: core/models.py:901
+msgid "A link trace already exists for this form/user."
+msgstr ""
+
+#: core/models.py:917
+msgid "Form favorite"
+msgstr ""
+
+#: core/models.py:918
+msgid "Form favorites"
+msgstr ""
+
+#: core/models.py:924
+msgid ""
+"This form is already targeted by a favorite relation instance for the same "
+"user."
+msgstr ""
+
+#: core/models.py:953
+msgid "Form/user relation"
+msgstr ""
+
+#: core/models.py:954
+msgid "Form/user relations"
+msgstr ""
+
+#: core/models.py:960
+msgid "This user is already in this form."
+msgstr ""
+
+#: core/models.py:966
+msgid "This team is already in this form."
+msgstr ""
+
+#: core/models.py:1037
+msgid "email address"
+msgstr ""
+
+#: core/models.py:1048
+msgid "Form invitation"
+msgstr ""
+
+#: core/models.py:1049
+msgid "Form invitations"
+msgstr ""
+
+#: core/models.py:1116
+msgid "Off"
+msgstr ""
+
+#: core/models.py:1117
+msgid "Each response"
+msgstr ""
+
+#: core/models.py:1118
+msgid "Daily digest"
+msgstr ""
+
+#: core/models.py:1134
+msgid "include answers"
+msgstr ""
+
+#: core/models.py:1136
+msgid "Include the answers in the email body."
+msgstr ""
+
+#: core/models.py:1141
+msgid "notification subscription"
+msgstr ""
+
+#: core/models.py:1142
+msgid "notification subscriptions"
+msgstr ""
+
+#: core/models.py:1147
+msgid "This user already has a subscription to this form."
+msgstr ""
+
+#: core/models.py:1158
+msgid "Response notification"
+msgstr ""
+
+#: core/models.py:1159
+msgid "Responses summary"
+msgstr ""
+
+#: core/models.py:1160
+msgid "Respondent receipt"
+msgstr ""
+
+#: core/models.py:1166
+msgid "Pending"
+msgstr ""
+
+#: core/models.py:1167
+msgid "Sent"
+msgstr ""
+
+#: core/models.py:1168
+msgid "Failed"
+msgstr ""
+
+#: core/models.py:1191
+msgid "email delivery"
+msgstr ""
+
+#: core/models.py:1192
+msgid "email deliveries"
+msgstr ""
+
+#: core/models.py:1219 core/models.py:1265
+msgid "Active"
+msgstr ""
+
+#: core/models.py:1220
+msgid "Revoked"
+msgstr ""
+
+#: core/models.py:1221 core/models.py:1267
+msgid "Error"
+msgstr ""
+
+#: core/models.py:1241
+msgid "Drive connection"
+msgstr ""
+
+#: core/models.py:1242
+msgid "Drive connections"
+msgstr ""
+
+#: core/models.py:1256
+msgid "Excel (.xlsx)"
+msgstr ""
+
+#: core/models.py:1257
+msgid "OpenDocument (.ods)"
+msgstr ""
+
+#: core/models.py:1264
+msgid "Syncing"
+msgstr ""
+
+#: core/models.py:1269
+msgid "Paused"
+msgstr ""
+
+#: core/models.py:1271
+msgid "Broken"
+msgstr ""
+
+#: core/models.py:1300
+msgid "Drive spreadsheet link"
+msgstr ""
+
+#: core/models.py:1301
+msgid "Drive spreadsheet links"
+msgstr ""
+
+#: core/questions/base.py:65
+msgid "This question type does not support validation rules."
+msgstr ""
+
+#: core/questions/block.py:12
+msgid "Title and description"
+msgstr ""
+
+#: core/questions/choice.py:116
+msgid "Multiple choice"
+msgstr ""
+
+#: core/questions/choice.py:143
+msgid "Dropdown"
+msgstr ""
+
+#: core/questions/choice.py:151
+msgid "Checkboxes"
+msgstr ""
+
+#: core/questions/date.py:14
+msgid "Date"
+msgstr ""
+
+#: core/questions/scale.py:32
+msgid "Linear scale"
+msgstr ""
+
+#: core/questions/text.py:102
+msgid "Short answer"
+msgstr ""
+
+#: core/questions/text.py:134
+msgid "Paragraph"
+msgstr ""
+
+#: core/questions/text.py:153 core/responses.py:115
+msgid "Email"
+msgstr ""
+
+#: core/responses.py:38
+msgid "(deleted)"
+msgstr ""
+
+#: core/responses.py:114
+msgid "Submitted at"
+msgstr ""
+
+#: core/tasks/mail.py:46
+#, python-format
+msgid "%(name)s shared a form with you!"
+msgstr ""
+
+#: core/tasks/mail.py:48
+#, python-format
+msgid "%(name)s invited you with the role \"%(role)s\" on the form: %(form)s"
+msgstr ""
+
+#: core/tasks/mail.py:51
+msgid "Open"
+msgstr ""
+
+#: core/tasks/mail.py:57
+#, python-format
+msgid "%(name)s shared a form with you: %(form)s"
+msgstr ""
+
+#: core/tasks/mail.py:211
+#, python-format
+msgid "New response to “%(form)s”"
+msgstr ""
+
+#: core/tasks/mail.py:212
+#, python-format
+msgid "%(form)s received a new response."
+msgstr ""
+
+#: core/tasks/mail.py:213
+msgid "View response"
+msgstr ""
+
+#: core/tasks/mail.py:214
+msgid "Anonymous"
+msgstr ""
+
+#: core/tasks/mail.py:220
+#, python-format
+msgid "New response to “%(form)s” (#%(number)d)"
+msgstr ""
+
+#: core/tasks/mail.py:265
+#, python-format
+msgid "%(count)d new response to “%(form)s”"
+msgid_plural "%(count)d new responses to “%(form)s”"
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/tasks/mail.py:274
+#, python-format
+msgid "%(form)s received %(count)d new response."
+msgid_plural "%(form)s received %(count)d new responses."
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/tasks/mail.py:279
+msgid "View responses"
+msgstr ""
+
+#: core/tasks/mail.py:365
+#, python-format
+msgid "Copy of your answers to “%(form)s”"
+msgstr ""
+
+#: core/tasks/mail.py:369
+#, python-format
+msgid "Thank you! Here is a copy of your answers to “%(form)s”."
+msgstr ""
+
+#: core/tasks/mail.py:384
+#, python-format
+msgid ""
+"Forms can no longer write to your Drive, so your responses spreadsheet is no "
+"longer updated. Connect Drive again from the responses page to resume it."
+msgid_plural ""
+"Forms can no longer write to your Drive, so %(count)d responses spreadsheets "
+"are no longer updated. Connect Drive again from the responses page to resume "
+"them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/tasks/mail.py:392
+msgid ""
+"The responses spreadsheet was deleted from Drive, or you lost access to it. "
+"Create a new spreadsheet from the responses page."
+msgstr ""
+
+#: core/tasks/mail.py:397
+msgid ""
+"The responses spreadsheet is now larger than Drive accepts and is no longer "
+"updated. Download the responses from the responses page instead."
+msgstr ""
+
+#: core/tasks/mail.py:401
+msgid ""
+"The responses spreadsheet could not be updated several times in a row, so "
+"its updates are paused. Use \"Sync now\" on the responses page to try again."
+msgstr ""
+
+#: core/tasks/mail.py:425
+msgid "Your responses spreadsheet is no longer updated"
+msgstr ""
+
+#: core/tasks/mail.py:430
+msgid "Open the responses"
+msgstr ""
+
+#: core/tasks/mail.py:433
+#, python-format
+msgid "%(form)s: the responses spreadsheet is no longer updated"
+msgstr ""
+
+#: core/templates/mail/html/respondent_receipt.html:151
+#: core/templates/mail/html/response_notification.html:151
+#: core/templates/mail/html/response_summary.html:151
+#: core/templates/mail/html/template.html:155
+#: core/templates/mail/text/respondent_receipt.txt:4
+#: core/templates/mail/text/response_notification.txt:4
+#: core/templates/mail/text/response_summary.txt:4
+#: core/templates/mail/text/template.txt:4
+msgid "Logo email"
+msgstr ""
+
+#: core/templates/mail/html/respondent_receipt.html:186
+#: core/templates/mail/html/response_notification.html:186
+#: core/templates/mail/text/respondent_receipt.txt:9
+#: core/templates/mail/text/response_notification.txt:9
+msgid "Submitted"
+msgstr ""
+
+#: core/templates/mail/html/respondent_receipt.html:237
+#: core/templates/mail/text/respondent_receipt.txt:20
+msgid "You received this because you asked for a copy of your answers."
+msgstr ""
+
+#: core/templates/mail/html/respondent_receipt.html:238
+#: core/templates/mail/html/response_notification.html:245
+#: core/templates/mail/html/response_summary.html:231
+#: core/templates/mail/text/respondent_receipt.txt:22
+#: core/templates/mail/text/response_notification.txt:21
+#: core/templates/mail/text/response_summary.txt:13
+#, python-format
+msgid "Brought to you by %(brandname)s"
+msgstr ""
+
+#: core/templates/mail/html/response_notification.html:196
+#: core/templates/mail/text/response_notification.txt:14
+#, python-format
+msgid "… (%(n)s more answer)"
+msgid_plural "… (%(n)s more answers)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/templates/mail/html/response_notification.html:243
+#: core/templates/mail/html/response_summary.html:229
+#: core/templates/mail/text/response_notification.txt:19
+#: core/templates/mail/text/response_summary.txt:11
+msgid "You receive this because you subscribed to the responses of this form."
+msgstr ""
+
+#: core/templates/mail/html/response_notification.html:243
+#: core/templates/mail/html/response_summary.html:229
+#: core/templates/mail/text/response_notification.txt:19
+#: core/templates/mail/text/response_summary.txt:11
+msgid "Manage notifications"
+msgstr ""
+
+#: core/templates/mail/html/response_notification.html:243
+#: core/templates/mail/html/response_summary.html:229
+#: core/templates/mail/text/response_notification.txt:19
+#: core/templates/mail/text/response_summary.txt:11
+msgid "Turn off"
+msgstr ""
+
+#: core/templates/mail/html/template.html:221
+#: core/templates/mail/text/template.txt:15
+#, python-format
+msgid " Brought to you by %(brandname)s "
 msgstr ""
 
 #: forms_project/settings.py:158
+msgid "English"
+msgstr ""
+
+#: forms_project/settings.py:159
+msgid "French"
+msgstr ""
+
+#: forms_project/settings.py:160
+msgid "German"
+msgstr ""
+
+#: forms_project/settings.py:161
 msgid "Dutch"
 msgstr ""

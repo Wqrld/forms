@@ -1305,20 +1305,61 @@
     "translation": {
       "app_title": "Forms",
       "app_description": "Maak formulieren, verzamel antwoorden en analyseer de resultaten.",
+      "share": {
+        "button": "Delen",
+        "aria_label": "Formulier delen",
+        "title": "“{{title}}” delen",
+        "search_placeholder": "Naam of e-mailadres",
+        "cannot_view": "Je hebt geen toegang tot de deelinstellingen van dit formulier.",
+        "only_owner": "Je bent de enige eigenaar van dit formulier. Benoem eerst iemand anders tot eigenaar voordat je je rol wijzigt.",
+        "link_hint": "Link voor samenwerkers: opent de editor voor mensen die al toegang hebben. Gebruik Versturen of het tabblad Instellingen om antwoorden te verzamelen.",
+        "copy_link": {
+          "success": "Link voor samenwerkers gekopieerd."
+        },
+        "link": {
+          "reach": {
+            "restricted": "Alleen mensen met toegang",
+            "authenticated": "Elke ingelogde gebruiker",
+            "public": "Iedereen met de link"
+          },
+          "reach_hint": {
+            "restricted": "Alleen hieronder toegevoegde mensen kunnen de formuliereditor openen",
+            "authenticated": "Elke ingelogde gebruiker met de link voor samenwerkers kan de editor openen",
+            "public": "Iedereen met de link voor samenwerkers kan de editor openen"
+          },
+          "role": {
+            "reader": "Het formulier bekijken",
+            "editor": "Het formulier bewerken"
+          },
+          "role_hint": {
+            "reader": "Kan de vragen zien, niet de antwoorden",
+            "editor": "Kan de vragen en instellingen wijzigen, maar de antwoorden niet zien"
+          },
+          "hint": "Dit gaat over het openen en bewerken van het formulier, niet over het invullen ervan. Wie kan antwoorden stel je in bij Versturen en op het tabblad Instellingen."
+        },
+        "roles": {
+          "reader": "Lezer",
+          "editor": "Bewerker",
+          "admin": "Beheerder",
+          "owner": "Eigenaar"
+        },
+        "roles_hint": {
+          "reader": "Kan het formulier en de antwoorden zien",
+          "editor": "Kan ook de vragen en instellingen wijzigen",
+          "admin": "Kan ook het delen beheren en antwoorden verwijderen",
+          "owner": "Kan ook het formulier verwijderen en eigenaren benoemen"
+        },
+        "errors": {
+          "invitation_email_already_registered": "Deze persoon heeft al een account: zoek op naam of e-mailadres om diegene direct toe te voegen.",
+          "invitation_already_exists": "Dit e-mailadres is al uitgenodigd voor dit formulier.",
+          "access_already_exists": "Deze persoon heeft al toegang tot dit formulier."
+        }
+      },
       "login": "Inloggen",
       "logout": "Uitloggen",
       "api": {
         "error": {
           "unexpected": "Er is een onverwachte fout opgetreden."
-        }
-      },
-      "editor": {
-        "outline": {
-          "label": "Overzicht van het formulier",
-          "title": "Overzicht",
-          "show": "Overzicht tonen",
-          "hide": "Overzicht verbergen",
-          "empty": "Nog geen vragen."
         }
       },
       "home": {
@@ -1366,6 +1407,40 @@
           "title": "Nog niets hier",
           "description": "Formulieren die je maakt of die met je zijn gedeeld, verschijnen hier."
         },
+        "new_form": "Nieuw formulier",
+        "nav": "Navigatie van formulieren",
+        "count_one": "{{count}} formulier",
+        "count_other": "{{count}} formulieren",
+        "load_more": "Meer laden",
+        "scope": {
+          "mine": "Mijn formulieren",
+          "shared": "Met mij gedeeld",
+          "recent": "Recent",
+          "favorites": "Favorieten",
+          "trash": "Prullenbak"
+        },
+        "columns": {
+          "name": "Naam",
+          "status": "Status",
+          "responses": "Antwoorden",
+          "modified": "Laatst gewijzigd",
+          "actions": "Acties"
+        },
+        "actions": {
+          "label": "Acties voor {{title}}",
+          "open": "Openen",
+          "share": "Delen",
+          "duplicate": "Dupliceren",
+          "favorite": "Toevoegen aan favorieten",
+          "unfavorite": "Verwijderen uit favorieten",
+          "delete": "Verwijderen",
+          "send": "Versturen"
+        },
+        "delete": {
+          "title": "Dit formulier verwijderen?",
+          "description": "\"{{title}}\" wordt naar de prullenbak verplaatst."
+        },
+        "create": "Formulier maken",
         "search": {
           "label": "Formulieren zoeken",
           "placeholder": "Zoeken op titel",
@@ -1404,6 +1479,189 @@
       "404": {
         "title": "Deze pagina bestaat niet.",
         "button": "Home"
+      },
+      "form": {
+        "untitled": "Formulier zonder titel",
+        "title_label": "Formuliertitel",
+        "back": "Terug naar mijn formulieren",
+        "unpublished_changes": "Niet-gepubliceerde wijzigingen",
+        "coming_next": "Binnenkort beschikbaar.",
+        "status": {
+          "draft": "Concept",
+          "accepting": "Antwoorden open",
+          "closed": "Gesloten"
+        },
+        "tabs": {
+          "questions": "Vragen",
+          "responses": "Antwoorden",
+          "settings": "Instellingen"
+        },
+        "publish": {
+          "label": "Publiceren",
+          "changes": "Wijzigingen publiceren",
+          "success": "Formulier gepubliceerd."
+        },
+        "copy_link": {
+          "label": "Link kopiëren",
+          "success": "Link gekopieerd."
+        },
+        "preview": {
+          "label": "Voorbeeld"
+        }
+      },
+      "editor": {
+        "conflict": "Dit formulier is elders gewijzigd — opnieuw geladen.",
+        "types": {
+          "short_text": "Kort antwoord",
+          "long_text": "Alinea",
+          "email": "E-mail",
+          "single_choice": "Meerkeuze",
+          "multiple_choice": "Selectievakjes",
+          "dropdown": "Keuzelijst",
+          "linear_scale": "Lineaire schaal",
+          "date": "Datum",
+          "text_block": "Titel en beschrijving"
+        },
+        "add_question": "Vraag toevoegen",
+        "add_below": "Een vraag eronder toevoegen",
+        "drag": "Slepen om te herordenen",
+        "outline": {
+          "label": "Overzicht van het formulier",
+          "title": "Overzicht",
+          "show": "Overzicht tonen",
+          "hide": "Overzicht verbergen",
+          "empty": "Nog geen vragen."
+        },
+        "questions_count_one": "{{count}} vraag",
+        "questions_count_other": "{{count}} vragen",
+        "title_placeholder": "Titel",
+        "question_placeholder": "Vraag",
+        "untitled_question": "Vraag zonder titel",
+        "question_title": "Vraagtitel",
+        "question_description": "Hulptekst",
+        "description_placeholder": "Hulptekst (optioneel)",
+        "form_description": "Formulierbeschrijving",
+        "form_description_placeholder": "Een beschrijving toevoegen",
+        "option_n": "Optie {{n}}",
+        "option_label": "Optie {{n}}",
+        "remove_option": "Optie {{n}} verwijderen",
+        "add_option": "Optie toevoegen",
+        "or": "of",
+        "add_other": "“Anders” toevoegen",
+        "other": "Anders",
+        "remove_other": "De optie “Anders” verwijderen",
+        "scale": {
+          "min_label": "Label van de laagste waarde",
+          "max_label": "Label van de hoogste waarde"
+        },
+        "preview": {
+          "short_text": "Kort antwoord",
+          "long_text": "Lang antwoord",
+          "date": "dd-mm-jjjj",
+          "dropdown": "Kies"
+        },
+        "actions": {
+          "menu": "Vraagacties",
+          "move_up": "Omhoog",
+          "move_down": "Omlaag",
+          "duplicate": "Dupliceren",
+          "delete": "Verwijderen"
+        },
+        "delete": {
+          "title": "Deze vraag verwijderen?",
+          "description": "De antwoorden die al voor deze vraag zijn verzameld, blijven bewaard in de antwoorden."
+        },
+        "validation": {
+          "none": "Geen",
+          "length": "Tekstlengte",
+          "email": "E-mailadres",
+          "url": "URL",
+          "number": "Getal"
+        },
+        "reach": {
+          "public": "Iedereen met de link",
+          "authenticated": "Ingelogde gebruikers",
+          "restricted": "Alleen uitgenodigde mensen"
+        },
+        "panel": {
+          "form": "Formulier",
+          "question": "Vraag",
+          "question_n": "Vraag {{n}}",
+          "close": "Sluiten",
+          "type": "Type",
+          "required": "Verplicht",
+          "validation": "Het antwoord moet zijn",
+          "min": "Minimum",
+          "max": "Maximum",
+          "max_length": "Maximale lengte",
+          "allow_other": "Optie “Anders”",
+          "min_selected": "Min. keuzes",
+          "max_selected": "Max. keuzes",
+          "options_count_one": "{{count}} optie",
+          "options_count_other": "{{count}} opties",
+          "from": "Van",
+          "to": "Tot",
+          "status": "Status",
+          "responses": "Antwoorden",
+          "reach": "Wie kan antwoorden",
+          "select_hint": "Selecteer een vraag om de instellingen te wijzigen.",
+          "key": "Sleutel",
+          "key_help": "Gebruikt in vooraf ingevulde links en exports",
+          "key_errors": {
+            "key_taken": "Een andere vraag gebruikt deze sleutel al.",
+            "invalid_key": "Gebruik kleine letters, cijfers, - en _ (max. 64), beginnend met een letter of cijfer."
+          }
+        },
+        "saving": "Opslaan…",
+        "saved": "Opgeslagen"
+      },
+      "respond": {
+        "choose": "Kies",
+        "other": "Anders:",
+        "other_text": "Anders, namelijk",
+        "required": "Verplicht",
+        "your_email": "Je e-mailadres",
+        "submit": "Verzenden",
+        "submit_another": "Nog een antwoord verzenden",
+        "recorded": "Je antwoord is opgeslagen",
+        "sign_in": "Inloggen om te antwoorden",
+        "not_found": "Dit formulier bestaat niet",
+        "not_found_help": "Controleer de link of vraag de maker om een nieuwe.",
+        "too_many_attempts": "Te veel pogingen, probeer het over een paar minuten opnieuw.",
+        "outdated": "Het formulier is bijgewerkt, controleer je antwoorden.",
+        "errors_summary_one": "1 vraag vraagt je aandacht",
+        "errors_summary_other": "{{count}} vragen vragen je aandacht",
+        "email_verified": "Je e-mailadres ({{email}}) wordt bij je antwoord opgeslagen.",
+        "powered_by": "Mogelijk gemaakt door Forms",
+        "never_passwords": "Verstuur nooit wachtwoorden via een formulier",
+        "reason": {
+          "closed": "Dit formulier accepteert geen antwoorden meer",
+          "login_required": "Log in om dit formulier in te vullen.",
+          "not_invited": "Je bent niet uitgenodigd om dit formulier in te vullen.",
+          "already_responded": "Je hebt dit formulier al ingevuld."
+        },
+        "errors": {
+          "required": "Deze vraag is verplicht",
+          "invalid": "Dit antwoord is niet geldig",
+          "invalid_type": "Dit antwoord is niet geldig",
+          "invalid_email": "Voer een geldig e-mailadres in",
+          "invalid_url": "Voer een geldig webadres in (https://…)",
+          "invalid_number": "Voer een getal in",
+          "out_of_range": "Dit getal valt buiten het toegestane bereik",
+          "invalid_date": "Voer een geldige datum in",
+          "invalid_option": "Deze keuze is niet beschikbaar",
+          "too_long": "Dit antwoord is te lang",
+          "too_short": "Dit antwoord is te kort",
+          "too_few_options": "Selecteer meer opties",
+          "too_many_options": "Selecteer minder opties"
+        },
+        "send_copy": "Stuur me een kopie van mijn antwoorden",
+        "preview": {
+          "banner": "Voorbeeld — antwoorden worden niet opgeslagen",
+          "back": "Terug naar de editor",
+          "prefill_banner": "Vul de antwoorden in die vooraf ingevuld moeten zijn en klik op Link ophalen",
+          "get_link": "Link ophalen"
+        }
       },
       "responses": {
         "count_one": "{{count}} antwoord",
@@ -1466,7 +1724,8 @@
           "heading": "Antwoord #{{number}}",
           "close": "Sluiten",
           "version": "versie {{version}}",
-          "no_answer": "Geen antwoord"
+          "no_answer": "Geen antwoord",
+          "hidden": "Verborgen velden"
         },
         "delete": {
           "label": "Antwoord verwijderen",
@@ -1546,6 +1805,67 @@
           "title": "Privacy",
           "notice": "Privacyverklaring",
           "notice_help": "Getoond boven de verzendknop."
+        },
+        "hidden": {
+          "title": "Verborgen velden",
+          "help": "Waarden die in de link worden meegegeven (?h.sleutel=waarde) en bij elk antwoord worden opgeslagen, zonder aan respondenten getoond te worden.",
+          "add": "Toevoegen",
+          "add_label": "Een veld toevoegen, bijv. bron",
+          "remove": "{{key}} verwijderen",
+          "example": "Voorbeeld:",
+          "errors": {
+            "invalid": "Gebruik kleine letters, cijfers, - en _ (max. 64), beginnend met een letter of cijfer.",
+            "duplicate": "Dit veld bestaat al.",
+            "max": "Maximaal {{count}} verborgen velden."
+          }
+        }
+      },
+      "send": {
+        "button": "Versturen",
+        "aria_label": "Formulier versturen",
+        "title": "“{{title}}” versturen",
+        "done": "Klaar",
+        "copy": "Kopiëren",
+        "change": "Wijzigen",
+        "link": {
+          "title": "Antwoordlink",
+          "label": "Antwoordlink"
+        },
+        "status": {
+          "accepting": "Het formulier accepteert antwoorden.",
+          "closed": "Het formulier accepteert op dit moment geen antwoorden."
+        },
+        "reach": {
+          "public": "Iedereen met de link kan antwoorden.",
+          "authenticated": "Alleen ingelogde gebruikers kunnen antwoorden.",
+          "restricted": "Alleen mensen met toegang kunnen antwoorden."
+        },
+        "reset": {
+          "button": "Link opnieuw instellen",
+          "title": "De antwoordlink opnieuw instellen?",
+          "description": "De huidige link en alle insluitcodes die deze gebruiken, werken niet meer. Deel de nieuwe link met je respondenten.",
+          "success": "De antwoordlink is opnieuw ingesteld."
+        },
+        "share_hint": "Deze link is voor respondenten. Gebruik Delen om collega's toegang te geven tot het formulier en de antwoorden.",
+        "embed": {
+          "title": "Insluiten in een website",
+          "width": "Breedte (px)",
+          "height": "Hoogte (px)",
+          "code": "Insluitcode",
+          "copy": "HTML kopiëren",
+          "copied": "Insluitcode gekopieerd."
+        },
+        "tabs": {
+          "label": "Verstuuropties",
+          "link": "Link",
+          "embed": "Insluiten",
+          "qr": "QR-code"
+        },
+        "qr": {
+          "alt": "QR-code van de antwoordlink",
+          "png": "Downloaden als PNG",
+          "svg": "Downloaden als SVG",
+          "hint": "Print hem op posters of toon hem in presentaties."
         }
       },
       "notifications": {
@@ -1566,6 +1886,15 @@
         "done": "Je ontvangt geen e-mails meer over nieuwe antwoorden op “{{title}}”.",
         "invalid_title": "Deze link werkt niet",
         "invalid": "Deze link is ongeldig of verlopen. Open het formulier om de meldingen te beheren."
+      },
+      "prefill": {
+        "menu": "Vooraf ingevulde link ophalen",
+        "title": "Vooraf ingevulde link",
+        "label": "Vooraf ingevulde link",
+        "empty": "Geen van de beantwoorde vragen heeft een sleutel, dus dit is de gewone antwoordlink. Geef vragen een sleutel in de editor om ze vooraf in te vullen.",
+        "unpublished": "Het concept heeft niet-gepubliceerde wijzigingen. De link opent de gepubliceerde versie: publiceer eerst zodat deze overeenkomt.",
+        "hint": "Respondenten kunnen de vooraf ingevulde antwoorden nog wijzigen.",
+        "more": "Meer acties"
       },
       "drive": {
         "card": {

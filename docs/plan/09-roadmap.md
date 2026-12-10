@@ -61,8 +61,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    - [x] Confirm `returnTo` validation on `authenticate/` (mozilla-django-oidc `get_next_url` checks
          host + scheme); `X-Robots-Tag: noindex` on `/f/`;
          invitation throttle; consider HSTS > 60 s in Production.
-5. **Dutch translations are partial:** `nl` has no `form`, `editor`, `respond`, `send` sections
-   (falls back to English); fill them in one pass.
+5. ~~**Dutch translations are partial**~~ (done 2026-12-10): `nl` frontend is complete (same keys as
+   `en`/`fr`), and the backend `.po` files (emails, API errors, admin) are filled for `nl_NL` and `fr_FR`.
 5b. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
    widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
 6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → pulled
@@ -78,7 +78,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    (`PUT items/{id}/content/`), `make run-with-drive`, `docs/drive-integration.md`, "Choose a folder…"
    (SDK picker, v0.2a), hidden-field columns are already in the sheet) → ~~remaining M1 polish~~ (done 2026-12-10: explorer grid + info panel, editor outline with
    scroll-spy and drag / Alt+arrows reorder).
-   **Next:** Dutch translations (item 5), then the pending M2 mails (daily digest, export_ready),
+   **Next:** the pending M2 mails (daily digest, export_ready),
    then v0.2a.1 (pages + conditions, doc 10).
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
