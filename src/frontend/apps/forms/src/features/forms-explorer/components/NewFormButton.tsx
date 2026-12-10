@@ -14,7 +14,11 @@ export const NewFormButton = ({ fullWidth }: { fullWidth?: boolean }) => {
       color="brand"
       fullWidth={fullWidth}
       disabled={create.isPending}
-      icon={<span className="material-icons" aria-hidden="true">add</span>}
+      icon={
+        <span className="material-icons" aria-hidden="true">
+          add
+        </span>
+      }
       onClick={() =>
         create.mutate(undefined, {
           onSuccess: (form) => router.push(`/forms/${form.id}/edit`),

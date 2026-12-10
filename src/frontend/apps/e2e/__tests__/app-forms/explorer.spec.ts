@@ -120,4 +120,59 @@ test.describe("explorer", () => {
     await page.reload();
     await expect(row(page, title)).toHaveCount(0);
   });
+
+  test("switches to the grid view and shows the info panel", async ({
+    page,
+  }) => {
+    await login(page);
+    const title = uniqueTitle("Grid form");
+    await apiCreateForm(page, { title });
+    await page.goto("/forms");
+    await expect(row(page, title)).toBeVisible();
+
+    // Grid view: cards instead of rows, kept after a reload.
+    const gridButton = page.getByRole("button", { name: "Grid view" });
+    await gridButton.click();
+    await expect(gridButton).toHaveAttribute("aria-pressed", "true");
+    const card = page.locator(".forms__card", { hasText: title });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("Draft");
+    await page.reload();
+    await expect(
+      page.locator(".forms__card", { hasText: title }),
+    ).toBeVisible();
+
+    // The card menu reuses the row actions.
+    await page.getByRole("button", { name: `Actions for ${title}` }).click();
+    await expect(
+      page.getByRole("menuitem", { name: "Duplicate", exact: true }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Info panel: empty first, then the selected form.
+    await page
+      .getByRole("button", { name: "Show or hide information" })
+      .click();
+    const panel = page.getByRole("complementary", {
+      name: "Form information",
+    });
+    await expect(panel).toContainText("Select a form to see its details.");
+    await card.click();
+    await expect(panel.getByRole("heading", { name: title })).toBeVisible();
+    await expect(panel).toContainText("Draft");
+    await expect(panel).toContainText("Owner");
+    await expect(page).toHaveURL(/\/forms$/);
+
+    // The selection survives the switch to the list; double-click opens the form.
+    await page.getByRole("button", { name: "List view" }).click();
+    await expect(row(page, title)).toHaveAttribute("aria-selected", "true");
+    await row(page, title).dblclick();
+    await expect(page).toHaveURL(/\/forms\/[^/]+\/edit/);
+
+    // The panel stays closed once closed.
+    await page.goto("/forms");
+    await expect(panel).toBeVisible();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toBeHidden();
+  });
 });

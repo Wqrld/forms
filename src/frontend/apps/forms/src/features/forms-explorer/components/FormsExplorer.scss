@@ -192,4 +192,291 @@
 .c__badge {
   border-radius: t.$radius;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+// Toolbar: list/grid switch and info toggle, right-aligned in the page head.
+.forms__explorer {
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  &__views {
+    display: flex;
+    gap: 2px;
+  }
+
+  &__view-btn--active {
+    background-color: t.$surface3;
+    color: t.$fg;
+  }
+}
+
+// Content column + info panel.
+.forms__explorer-shell {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100%;
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.forms__explorer-grid__row {
+  cursor: pointer;
+
+  &[aria-selected="true"],
+  &[aria-selected="true"]:hover {
+    background-color: t.$surface3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$border-focus;
+    outline-offset: -2px;
+  }
+}
+
+// Grid view.
+.forms__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+
+.forms__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background-color: t.$bg;
+  border: 1px solid t.$border;
+  border-radius: t.$radius;
+  cursor: pointer;
+
+  &:hover {
+    background-color: t.$hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$border-focus;
+    outline-offset: 2px;
+  }
+
+  &--selected,
+  &--selected:hover {
+    background-color: t.$surface3;
+    border-color: t.$border-strong;
+  }
+
+  &__thumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 96px;
+    padding: 12px;
+    background-color: t.$surface2;
+    border-bottom: 1px solid t.$border;
+    color: t.$fg2;
+    font-size: 13px;
+    font-weight: 500;
+
+    .material-icons {
+      color: t.$brand-text;
+      font-size: 28px;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: t.$fg;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__fav {
+    color: t.$fg3;
+    font-size: 16px;
+  }
+
+  &__menu {
+    flex: none;
+    margin-right: -6px;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: t.$fg2;
+    font-size: 13px;
+  }
+}
+
+// Right info panel.
+.forms__info {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 16px;
+  width: 320px;
+  height: calc(100vh - 48px);
+  padding: 16px;
+  overflow: auto;
+  background-color: t.$bg;
+  border-left: 1px solid t.$border;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: t.$fg;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 8px;
+    color: t.$fg2;
+    font-size: 14px;
+    text-align: center;
+
+    .material-icons {
+      color: t.$border-strong;
+      font-size: 40px;
+    }
+  }
+
+  &__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    color: t.$fg;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid t.$border-strong;
+    border-radius: t.$radius;
+
+    &:hover {
+      background-color: t.$hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.$border-focus;
+      outline-offset: 2px;
+    }
+
+    .material-icons {
+      font-size: 18px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(320px, 100vw);
+    height: auto;
+    box-shadow: t.$shadow;
+  }
+}
+
+.forms__info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  color: t.$fg;
+
+  &__label {
+    color: t.$fg3;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  &__value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+
+    a {
+      color: t.$brand-text;
+    }
+  }
+
+  &__num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__hint {
+    color: t.$fg2;
+    font-size: 13px;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+
+    code {
+      min-width: 0;
+      overflow: hidden;
+      font-family: inherit;
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
 }

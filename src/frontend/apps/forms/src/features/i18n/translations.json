@@ -68,6 +68,39 @@
       },
       "explorer": {
         "my_forms": "My forms",
+        "view": {
+          "label": "View",
+          "list": "List view",
+          "grid": "Grid view"
+        },
+        "card": {
+          "responses_zero": "No responses yet",
+          "responses_one": "{{count}} response",
+          "responses_other": "{{count}} responses"
+        },
+        "info": {
+          "toggle": "Show or hide information",
+          "aria": "Form information",
+          "title": "Information",
+          "close": "Close",
+          "empty": "Select a form to see its details.",
+          "owner": "Owner",
+          "created": "Created",
+          "modified": "Last modified",
+          "responses": "Responses",
+          "last_response": "Last response {{when}}",
+          "reach": "Who can respond",
+          "sharing": "Shared with",
+          "sharing_none": "Only you",
+          "sharing_people_one": "{{count}} person",
+          "sharing_people_other": "{{count}} people",
+          "drive": "Spreadsheet in Drive",
+          "drive_linked": "Linked",
+          "drive_none": "Not linked",
+          "link": "Respond link",
+          "copy_link": "Copy link",
+          "link_copied": "Link copied."
+        },
         "empty": {
           "title": "Nothing here yet",
           "description": "Forms you create or that are shared with you will appear here."
@@ -679,6 +712,39 @@
       },
       "explorer": {
         "my_forms": "Mes formulaires",
+        "view": {
+          "label": "Affichage",
+          "list": "Affichage en liste",
+          "grid": "Affichage en grille"
+        },
+        "card": {
+          "responses_zero": "Aucune réponse",
+          "responses_one": "{{count}} réponse",
+          "responses_other": "{{count}} réponses"
+        },
+        "info": {
+          "toggle": "Afficher ou masquer les informations",
+          "aria": "Informations sur le formulaire",
+          "title": "Informations",
+          "close": "Fermer",
+          "empty": "Sélectionnez un formulaire pour voir ses détails.",
+          "owner": "Propriétaire",
+          "created": "Créé le",
+          "modified": "Dernière modification",
+          "responses": "Réponses",
+          "last_response": "Dernière réponse {{when}}",
+          "reach": "Qui peut répondre",
+          "sharing": "Partagé avec",
+          "sharing_none": "Vous seul",
+          "sharing_people_one": "{{count}} personne",
+          "sharing_people_other": "{{count}} personnes",
+          "drive": "Tableur dans Drive",
+          "drive_linked": "Lié",
+          "drive_none": "Non lié",
+          "link": "Lien de réponse",
+          "copy_link": "Copier le lien",
+          "link_copied": "Lien copié."
+        },
         "empty": {
           "title": "Rien pour l'instant",
           "description": "Les formulaires que vous créez ou qui sont partagés avec vous apparaîtront ici."
@@ -1240,6 +1306,39 @@
       },
       "explorer": {
         "my_forms": "Mijn formulieren",
+        "view": {
+          "label": "Weergave",
+          "list": "Lijstweergave",
+          "grid": "Rasterweergave"
+        },
+        "card": {
+          "responses_zero": "Nog geen antwoorden",
+          "responses_one": "{{count}} antwoord",
+          "responses_other": "{{count}} antwoorden"
+        },
+        "info": {
+          "toggle": "Informatie tonen of verbergen",
+          "aria": "Formulierinformatie",
+          "title": "Informatie",
+          "close": "Sluiten",
+          "empty": "Selecteer een formulier om de details te zien.",
+          "owner": "Eigenaar",
+          "created": "Aangemaakt",
+          "modified": "Laatst gewijzigd",
+          "responses": "Antwoorden",
+          "last_response": "Laatste antwoord {{when}}",
+          "reach": "Wie kan antwoorden",
+          "sharing": "Gedeeld met",
+          "sharing_none": "Alleen jij",
+          "sharing_people_one": "{{count}} persoon",
+          "sharing_people_other": "{{count}} personen",
+          "drive": "Spreadsheet in Drive",
+          "drive_linked": "Gekoppeld",
+          "drive_none": "Niet gekoppeld",
+          "link": "Antwoordlink",
+          "copy_link": "Link kopiëren",
+          "link_copied": "Link gekopieerd."
+        },
         "empty": {
           "title": "Nog niets hier",
           "description": "Formulieren die je maakt of die met je zijn gedeeld, verschijnen hier."

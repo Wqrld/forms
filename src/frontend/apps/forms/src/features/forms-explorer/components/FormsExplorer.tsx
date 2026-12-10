@@ -24,6 +24,12 @@ import { useExplorerScope } from "../hooks/useExplorerScope";
 import { FormsExplorerEmpty } from "./FormsExplorerEmpty";
 import { TrashList } from "./TrashList";
 import { FormStatusBadge } from "./FormStatusBadge";
+import { ExplorerShell } from "./ExplorerShell";
+import { ExplorerToolbar } from "./ExplorerToolbar";
+import { FormCard } from "./FormCard";
+import { FormInfoPanel } from "./FormInfoPanel";
+import { useExplorerState } from "../hooks/useExplorerState";
+import { findSelected } from "../utils/view";
 
 const Icon = ({ name }: { name: string }) => (
   <span className="material-icons" aria-hidden="true">
@@ -130,16 +136,50 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
   );
 };
 
-const FormRow = ({ form }: { form: FormListItem }) => {
+type ItemProps = {
+  form: FormListItem;
+  selected: boolean;
+  onSelect: () => void;
+  /** Panel closed: a click on the title opens the form, as before. */
+  openOnClick: boolean;
+};
+
+const FormRow = ({ form, selected, onSelect, openOnClick }: ItemProps) => {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const href = `/forms/${form.id}/edit`;
   return (
-    <tr className="forms__explorer-grid__row">
+    <tr
+      className="forms__explorer-grid__row"
+      aria-selected={selected}
+      tabIndex={0}
+      onClick={onSelect}
+      onDoubleClick={() => router.push(href)}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) {
+          return;
+        }
+        if (event.key === " ") {
+          event.preventDefault();
+          onSelect();
+        } else if (event.key === "Enter") {
+          router.push(href);
+        }
+      }}
+    >
       <td>
         <div className="forms__explorer-grid__name">
           <span className="forms__explorer-grid__icon">
             <Icon name="list_alt" />
           </span>
-          <Link href={`/forms/${form.id}/edit`}>
+          <Link
+            href={href}
+            onClick={(event) => {
+              if (!openOnClick) {
+                event.preventDefault();
+              }
+            }}
+          >
             {form.title || t("form.untitled")}
           </Link>
           {form.is_favorite && (
@@ -161,7 +201,11 @@ const FormRow = ({ form }: { form: FormListItem }) => {
       <td className="forms__explorer-grid__meta">
         {formatRelativeDate(form.updated_at, i18n.language)}
       </td>
-      <td className="forms__explorer-grid__actions">
+      <td
+        className="forms__explorer-grid__actions"
+        onClick={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}
+      >
         <FormRowMenu form={form} />
       </td>
     </tr>
@@ -172,7 +216,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 /** Form list of the current user, for the scope selected in the left panel. */
 export const FormsExplorer = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const scope = useExplorerScope();
   const { isReady } = useRouter();
   const [input, setInput] = useState("");
@@ -192,86 +236,127 @@ export const FormsExplorer = () => {
   );
   const forms = flattenForms(query.data);
   const count = query.data?.pages[0]?.count ?? 0;
+  const ui = useExplorerState();
+  const selected = findSelected(forms, ui.selectedId);
 
   if (isTrash) {
     return <TrashList />;
   }
 
   return (
-    <div className="forms__explorer">
-      <div className="forms__explorer__head">
-        <h1 className="forms__explorer__title">
-          {t(`explorer.scope.${scope}`)}
-        </h1>
-        {query.data && (
-          <span className="forms__explorer__count">
-            {t("explorer.count", { count })}
-          </span>
-        )}
-      </div>
-      <div className="forms__explorer__search">
-        <Input
-          label={t("explorer.search.label")}
-          type="search"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-        />
-      </div>
-      <div className="forms__explorer__card">
-        {query.isLoading || !isReady ? (
-          <div className="forms__explorer__loading">
-            <Spinner />
-          </div>
-        ) : forms.length === 0 ? (
-          title ? (
-            <div className="forms__explorer-empty">
-              <span className="material-icons" aria-hidden="true">
-                search_off
-              </span>
-              <strong>{t("explorer.search.empty")}</strong>
-            </div>
-          ) : (
-            <FormsExplorerEmpty showCreate={scope === "mine"} />
-          )
-        ) : (
-          <div className="forms__explorer-grid__wrap">
-            <table className="forms__explorer-grid">
-              <thead>
-                <tr>
-                  <th>{t("explorer.columns.name")}</th>
-                  <th>{t("explorer.columns.status")}</th>
-                  <th className="forms__explorer-grid__num">
-                    {t("explorer.columns.responses")}
-                  </th>
-                  <th>{t("explorer.columns.modified")}</th>
-                  <th>
-                    <span className="forms__visually-hidden">
-                      {t("explorer.columns.actions")}
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {forms.map((form) => (
-                  <FormRow key={form.id} form={form} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-      {query.hasNextPage && (
-        <div className="forms__explorer__more">
-          <Button
-            variant="bordered"
-            color="neutral"
-            disabled={query.isFetchingNextPage}
-            onClick={() => query.fetchNextPage()}
-          >
-            {t("explorer.load_more")}
-          </Button>
+    <ExplorerShell
+      panel={
+        ui.infoOpen && (
+          <FormInfoPanel
+            form={selected}
+            onClose={() => ui.setInfoOpen(false)}
+          />
+        )
+      }
+    >
+      <div className="forms__explorer">
+        <div className="forms__explorer__head">
+          <h1 className="forms__explorer__title">
+            {t(`explorer.scope.${scope}`)}
+          </h1>
+          {query.data && (
+            <span className="forms__explorer__count">
+              {t("explorer.count", { count })}
+            </span>
+          )}
+          <ExplorerToolbar
+            viewMode={ui.viewMode}
+            onViewModeChange={ui.setViewMode}
+            infoOpen={ui.infoOpen}
+            onInfoToggle={() => ui.setInfoOpen(!ui.infoOpen)}
+          />
         </div>
-      )}
-    </div>
+        <div className="forms__explorer__search">
+          <Input
+            label={t("explorer.search.label")}
+            type="search"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+          />
+        </div>
+        <div className="forms__explorer__card">
+          {query.isLoading || !isReady ? (
+            <div className="forms__explorer__loading">
+              <Spinner />
+            </div>
+          ) : forms.length === 0 ? (
+            title ? (
+              <div className="forms__explorer-empty">
+                <span className="material-icons" aria-hidden="true">
+                  search_off
+                </span>
+                <strong>{t("explorer.search.empty")}</strong>
+              </div>
+            ) : (
+              <FormsExplorerEmpty showCreate={scope === "mine"} />
+            )
+          ) : ui.viewMode === "grid" ? (
+            <ul className="forms__cards">
+              {forms.map((form) => (
+                <FormCard
+                  key={form.id}
+                  form={form}
+                  selected={selected?.id === form.id}
+                  onSelect={() => ui.setSelectedId(form.id)}
+                  href={`/forms/${form.id}/edit`}
+                  openOnClick={!ui.infoOpen}
+                  badge={<FormStatusBadge form={form} />}
+                  meta={formatRelativeDate(form.updated_at, i18n.language)}
+                  menu={<FormRowMenu form={form} />}
+                />
+              ))}
+            </ul>
+          ) : (
+            <div className="forms__explorer-grid__wrap">
+              <table className="forms__explorer-grid">
+                <thead>
+                  <tr>
+                    <th>{t("explorer.columns.name")}</th>
+                    <th>{t("explorer.columns.status")}</th>
+                    <th className="forms__explorer-grid__num">
+                      {t("explorer.columns.responses")}
+                    </th>
+                    <th>{t("explorer.columns.modified")}</th>
+                    <th>
+                      <span className="forms__visually-hidden">
+                        {t("explorer.columns.actions")}
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {forms.map((form) => (
+                    <FormRow
+                      key={form.id}
+                      form={form}
+                      selected={selected?.id === form.id}
+                      onSelect={() => ui.setSelectedId(form.id)}
+                      openOnClick={!ui.infoOpen}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+        {query.hasNextPage && (
+          <div className="forms__explorer__more">
+            <Button
+              variant="bordered"
+              color="neutral"
+              disabled={query.isFetchingNextPage}
+              onClick={() => query.fetchNextPage()}
+            >
+              {t("explorer.load_more")}
+            </Button>
+          </div>
+        )}
+      </div>
+    </ExplorerShell>
   );
 };
