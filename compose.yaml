@@ -28,7 +28,7 @@ services:
 
   minio:
     user: ${DOCKER_USER:-1000}
-    image: minio/minio
+    image: pgsty/minio:latest@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
     environment:
       - MINIO_ROOT_USER=forms
       - MINIO_ROOT_PASSWORD=password
@@ -46,7 +46,7 @@ services:
       - ./data/media:/data
 
   createbuckets:
-    image: minio/mc
+    image: pgsty/mc:latest@sha256:a06865b0188e26e91e710f38ade6025c71de209a90035607822f1518f949e6b9
     depends_on:
       minio:
         condition: service_healthy

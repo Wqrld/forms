@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- 💚(ci) use the pgsty minio images, as minio's own can no longer be pulled
 - 💚(ci) run the e2e tests on ubuntu 24.04, which playwright supports
 - ✨(backend) schedule the opening and closing of a form and limit its
   responses
