@@ -46,7 +46,16 @@ const Toolbar = ({ form }: { form: Form }) => {
   const isPublished = form.status !== "draft" && form.current_version !== null;
 
   const onExport = (format: ExportFormat) =>
-    exportResponses.mutate({ formId: form.id, format });
+    exportResponses.mutate(
+      { formId: form.id, format },
+      {
+        onSuccess: ({ queued }) => {
+          if (queued) {
+            toast(t("responses.export.queued"), VariantType.INFO);
+          }
+        },
+      },
+    );
 
   const onDeleteAll = async () => {
     const decision = await modals.deleteConfirmationModal({

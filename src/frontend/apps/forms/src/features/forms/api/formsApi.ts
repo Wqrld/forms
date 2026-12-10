@@ -280,15 +280,22 @@ export const getResponsesSummary = async (
   return response.json();
 };
 
-/** Download the responses: the file comes back as a stream, named by Content-Disposition. */
+/**
+ * Download the responses: the file comes back as a stream, named by Content-Disposition,
+ * or `{ queued: true }` when a large export is prepared in the background.
+ */
 export const exportResponses = async (
   formId: string,
   format: ExportFormat,
-): Promise<{ blob: Blob; filename: string }> => {
+): Promise<{ blob: Blob; filename: string } | { queued: true }> => {
   const response = await fetchAPI(`forms/${formId}/exports/`, {
     method: "POST",
     body: json({ format }),
   });
+  // Large exports are prepared in the background and sent by email (202).
+  if (response.status === 202) {
+    return { queued: true };
+  }
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const match = /filename="?([^";]+)"?/.exec(disposition);
   return {

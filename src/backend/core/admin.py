@@ -210,3 +210,12 @@ class DriveSpreadsheetLinkAdmin(admin.ModelAdmin):
     list_filter = ("status", "file_format")
     search_fields = ("form__title", "owner__email")
     raw_id_fields = ("form", "owner")
+
+
+@admin.register(models.Export)
+class ExportAdmin(admin.ModelAdmin):
+    """Admin class for the Export model."""
+
+    list_display = ("form", "requested_by", "format", "status", "expires_at")
+    list_filter = ("status", "format")
+    raw_id_fields = ("form", "requested_by")

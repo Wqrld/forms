@@ -1,0 +1,42 @@
+<mjml>
+  <mj-include path="./partial/header.mjml" />
+
+  <mj-body background-color="#F5F6F8">
+    <mj-raw>{% load i18n %}</mj-raw>
+    <mj-wrapper css-class="wrapper">
+      <mj-section padding="20px 20px 0px 20px">
+        <mj-column>
+          <mj-image src="{{logo_img}}" width="160px" align="left" alt="{% trans 'Logo email' %}" />
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0px 20px 20px 20px">
+        <mj-column>
+          <mj-text>
+            <h1>{{intro}}</h1>
+          </mj-text>
+          <mj-text font-size="14px" color="#626A80">
+            {{meta}}
+          </mj-text>
+          <mj-button
+            href="{{link}}"
+            background-color="#5E5CD0"
+            color="#FFFFFF"
+            border-radius="4px"
+            align="left"
+          >
+            {{button_label}}
+          </mj-button>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="0px 20px 20px 20px">
+        <mj-column>
+          <mj-divider border-width="1px" border-style="solid" border-color="#E1E3E8" />
+          <mj-text font-size="14px" color="#626A80">
+            <p>{% trans "You receive this because you asked for an export of the responses. Sign in to Forms to download it." %}</p>
+            <p>{% blocktrans %}Brought to you by {{brandname}}{% endblocktrans %}</p>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

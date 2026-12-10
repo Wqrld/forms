@@ -373,6 +373,7 @@
         "other": "Other",
         "export": {
           "label": "Export",
+          "queued": "Your export is being prepared. You will receive an email when it is ready.",
           "csv": "CSV (.csv)",
           "xlsx": "Excel (.xlsx)",
           "ods": "OpenDocument (.ods)"
@@ -1024,6 +1025,7 @@
         "other": "Autre",
         "export": {
           "label": "Exporter",
+          "queued": "Votre export est en cours de préparation. Vous recevrez un e-mail lorsqu'il sera prêt.",
           "csv": "CSV (.csv)",
           "xlsx": "Excel (.xlsx)",
           "ods": "OpenDocument (.ods)"
@@ -1675,6 +1677,7 @@
         "other": "Anders",
         "export": {
           "label": "Exporteren",
+          "queued": "Je export wordt voorbereid. Je ontvangt een e-mail zodra hij klaar is.",
           "csv": "CSV (.csv)",
           "xlsx": "Excel (.xlsx)",
           "ods": "OpenDocument (.ods)"

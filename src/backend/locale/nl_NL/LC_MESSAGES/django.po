@@ -970,3 +970,32 @@ msgstr "Duits"
 #: forms_project/settings.py:161
 msgid "Dutch"
 msgstr "Nederlands"
+
+msgid "Export ready"
+msgstr "Export klaar"
+
+msgid "Done"
+msgstr "Klaar"
+
+msgid "export"
+msgstr "export"
+
+msgid "exports"
+msgstr "exports"
+
+msgid "Your export of “%(form)s” is ready"
+msgstr "Je export van “%(form)s” is klaar"
+
+msgid "The export of the responses to “%(form)s” is ready."
+msgstr "De export van de antwoorden op “%(form)s” is klaar."
+
+msgid "Download"
+msgstr "Downloaden"
+
+msgid "You receive this because you asked for an export of the responses. Sign in to Forms to download it."
+msgstr "Je ontvangt dit omdat je een export van de antwoorden hebt aangevraagd. Log in bij Forms om hem te downloaden."
+
+msgid "%(count)d response · %(format)s file · available until %(expiry)s"
+msgid_plural "%(count)d responses · %(format)s file · available until %(expiry)s"
+msgstr[0] "%(count)d antwoord · %(format)s-bestand · beschikbaar tot %(expiry)s"
+msgstr[1] "%(count)d antwoorden · %(format)s-bestand · beschikbaar tot %(expiry)s"

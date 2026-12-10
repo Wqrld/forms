@@ -83,6 +83,7 @@ class ResponsePermission(permissions.BasePermission):
         "delete_all": "responses_delete",
         "destroy": "responses_delete",
         "create": "responses_export",
+        "download": "responses_export",
     }
 
     def has_permission(self, request, view):

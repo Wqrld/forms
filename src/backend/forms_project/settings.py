@@ -497,6 +497,14 @@ class Base(Configuration):
     FORMS_RESPONDENT_RECEIPT_MODE = values.Value(
         "verified_only", environ_name="FORMS_RESPONDENT_RECEIPT_MODE", environ_prefix=None
     )
+    # Exports of more responses than this are prepared by a worker and sent by email; the files
+    # are kept `FORMS_EXPORT_RETENTION_HOURS` hours.
+    FORMS_EXPORT_ASYNC_THRESHOLD = values.PositiveIntegerValue(
+        5000, environ_name="FORMS_EXPORT_ASYNC_THRESHOLD", environ_prefix=None
+    )
+    FORMS_EXPORT_RETENTION_HOURS = values.PositiveIntegerValue(
+        24, environ_name="FORMS_EXPORT_RETENTION_HOURS", environ_prefix=None
+    )
     FORMS_RECEIPT_RATE_PER_RECIPIENT = values.PositiveIntegerValue(
         3, environ_name="FORMS_RECEIPT_RATE_PER_RECIPIENT", environ_prefix=None
     )
@@ -514,6 +522,10 @@ class Base(Configuration):
         "sync-dirty-drive-sheets": {
             "task": "core.drive.sync.sync_dirty_drive_sheets",
             "schedule": 15 * 60,
+        },
+        "delete-expired-exports": {
+            "task": "core.tasks.exports.delete_expired_exports",
+            "schedule": 60 * 60,
         },
     }
 

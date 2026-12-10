@@ -4,6 +4,7 @@
 import json
 import logging
 import secrets
+from datetime import timedelta
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.conf import settings
@@ -13,7 +14,7 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import F, Max
 from django.db.models.expressions import RawSQL
-from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.cache import patch_cache_control
@@ -42,6 +43,7 @@ from core.tasks import (
     send_invitation_email,
     send_respondent_receipt,
 )
+from core.tasks.exports import prepare_export
 
 from . import filters, permissions, serializers
 from .utils import (
@@ -688,15 +690,56 @@ class ExportViewSet(FormChildMixin, viewsets.GenericViewSet):
     throttle_scope = "export"
 
     def create(self, request, *args, **kwargs):
-        """Download the responses in the requested format (`csv`, `xlsx` or `ods`)."""
+        """
+        Download the responses in the requested format (`csv`, `xlsx` or `ods`). Past
+        `FORMS_EXPORT_ASYNC_THRESHOLD` responses the export is prepared by a worker instead
+        (202): the requester gets an email with the link of the download when it is ready.
+        """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         export_format = serializer.validated_data["format"]
+
+        if self.form.response_count > settings.FORMS_EXPORT_ASYNC_THRESHOLD:
+            export = models.Export.objects.create(
+                form=self.form,
+                requested_by=request.user,
+                format=export_format,
+                response_count=self.form.response_count,
+                # Replaced when the file is written; bounds the life of a lost or failed export.
+                expires_at=timezone.now() + timedelta(hours=settings.FORMS_EXPORT_RETENTION_HOURS),
+            )
+            transaction.on_commit(lambda: prepare_export.delay(str(export.pk)))
+            return drf.response.Response(
+                {"id": str(export.pk), "status": export.status}, status=202
+            )
+
         write, content_type = exports.FORMATS[export_format]
         response = HttpResponse(write(self.form), content_type=content_type)
         filename = f"{slugify(self.form.title) or 'responses'}.{export_format}"
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         return response
+
+    @drf.decorators.action(detail=True, methods=["get"])
+    def download(self, request, *args, **kwargs):
+        """
+        The file of an asynchronous export, streamed from the storage. Only the user who
+        requested it gets it, while they still may export the responses and before it expires.
+        """
+        export = get_object_or_404(
+            models.Export,
+            pk=kwargs["pk"],
+            form=self.form,
+            requested_by=request.user,
+            status=models.ExportStatusChoices.DONE,
+            expires_at__gt=timezone.now(),
+        )
+        try:
+            file = default_storage.open(export.file_key, "rb")
+        except FileNotFoundError as err:
+            raise Http404 from err
+        _write, content_type = exports.FORMATS[export.format]
+        filename = f"{slugify(self.form.title) or 'responses'}.{export.format}"
+        return FileResponse(file, as_attachment=True, filename=filename, content_type=content_type)
 
 
 class NotificationViewSet(FormChildMixin, viewsets.GenericViewSet):

@@ -62,7 +62,8 @@ it is skipped when `EMAIL_HOST` is not configured. Postgres extensions `pg_trgm`
 | `DELETE /forms/{id}/responses/{rid}/` · `POST /forms/{id}/responses/delete-all/` (204, resets `response_count`/`last_response_at`) | marks drive sheet dirty | `responses_delete` |
 | `GET /forms/{id}/responses/summary/` | per-question aggregates (see below) | `responses_list` |
 | `GET /forms/{id}/responses/summary/{qid}/texts/?q=&page=&page_size=` | paginated text answers of one `short_text`/`long_text`/`email` question, newest first, `{id, number, submitted_at, text}`; 404 unknown question, 400 other types | `responses_list` |
-| `POST /forms/{id}/exports/` `{format: csv\|xlsx\|ods}` | async for > 5 000 rows (Celery → S3 → notification); sync stream otherwise | `responses_export` |
+| `POST /forms/{id}/exports/` `{format: csv\|xlsx\|ods}` | `200` file stream up to `FORMS_EXPORT_ASYNC_THRESHOLD` (5 000) responses; above, `202 {id, status}`: a Celery task writes the file to the default storage (`exports/<form>/<export>.<ext>`) and the requester gets the `export_ready` email | `responses_export` |
+| `GET /forms/{id}/exports/{export_id}/download/` | Streams the file as an attachment (no public storage URL). Only the requester, while they keep `responses_export`; `404` for others, while pending/failed, after expiry (`FORMS_EXPORT_RETENTION_HOURS`, 24; hourly beat task deletes files + rows). Shares the `export` throttle | `responses_export` |
 | `GET /forms/{id}/responses/{rid}/files/{fid}/` | media-auth style signed redirect to S3 (P2) | `responses_list` |
 
 Summary payload:

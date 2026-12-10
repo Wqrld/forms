@@ -526,7 +526,11 @@ export const useMutationExportResponses = () => {
       formId: string;
       format: ExportFormat;
     }) => {
-      const { blob, filename } = await api.exportResponses(formId, format);
+      const result = await api.exportResponses(formId, format);
+      if ("queued" in result) {
+        return { queued: true };
+      }
+      const { blob, filename } = result;
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -535,6 +539,7 @@ export const useMutationExportResponses = () => {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      return { queued: false };
     },
   });
 };

@@ -78,7 +78,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    (`PUT items/{id}/content/`), `make run-with-drive`, `docs/drive-integration.md`, "Choose a folder…"
    (SDK picker, v0.2a), hidden-field columns are already in the sheet) → ~~remaining M1 polish~~ (done 2026-12-10: explorer grid + info panel, editor outline with
    scroll-spy and drag / Alt+arrows reorder).
-   **Next:** the pending M2 mails (daily digest, export_ready),
+   **Next:** the pending M2 mail (daily digest),
    then v0.2a.1 (pages + conditions, doc 10).
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
@@ -87,7 +87,9 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - `PATCH` on a form requires `If-Match` (412 `draft_conflict` / 428 when missing); `accepting_responses`
   only changes via `toggle-accepting/`.
 - Submissions are validated against the current version; a stale `version` → 409 `version_outdated`.
-- Exports are synchronous for now (async above 5 000 rows still to do).
+- Exports are synchronous up to `FORMS_EXPORT_ASYNC_THRESHOLD` (5 000) responses; above, a Celery task
+  writes the file to storage and mails the requester (`export_ready`); download is an authenticated
+  API stream, files expire after 24 h.
 - Drive will be developed against a **fake `DriveClient` mode** (writes the workbook to MinIO/local
   storage, returns a fake file id) so M2 doesn't wait for the upstream Drive PR.
 
@@ -137,7 +139,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       (verified_only); invitation; export_ready; drive_sync_failed; unsubscribe link.
       *(done 2026-12-07: models, `notifications/me/` API, `mail` queue, response notification +
       burst summary mails, signed unsubscribe API + List-Unsubscribe, respondent receipt
-      (+ opt-in checkbox), 🔔 popover, unsubscribe page; pending: digest, export_ready, drive_sync_failed, Helm worker `-Q celery,mail`)*
+      (+ opt-in checkbox), 🔔 popover, unsubscribe page; export_ready done 2026-12-10 (async exports); pending: digest, Helm worker `-Q celery,mail`)*
 - **Drive upstream PR**: `PUT items/{id}/content/` + external API action + tests + docs
   (**start in Milestone 0**, before M1 models — the review cycle is the critical path).
 - [ ] Menshen: configure the forms → drive rule + `action:forms-sync-responses`; add Menshen to

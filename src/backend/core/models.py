@@ -1158,6 +1158,7 @@ class EmailDeliveryKindChoices(models.TextChoices):
     RESPONSE_NOTIFICATION = "response_notification", _("Response notification")
     RESPONSE_SUMMARY = "response_summary", _("Responses summary")
     RESPONDENT_RECEIPT = "respondent_receipt", _("Respondent receipt")
+    EXPORT_READY = "export_ready", _("Export ready")
 
 
 class EmailDeliveryStatusChoices(models.TextChoices):
@@ -1177,6 +1178,10 @@ class EmailDelivery(BaseModel):
     response = models.ForeignKey(
         Response, on_delete=models.CASCADE, null=True, blank=True, related_name="email_deliveries"
     )
+    # Set for the mails about an export.
+    export = models.ForeignKey(
+        "Export", on_delete=models.CASCADE, null=True, blank=True, related_name="email_deliveries"
+    )
     recipient = models.CharField(max_length=255)
     status = models.CharField(
         max_length=20,
@@ -1193,6 +1198,9 @@ class EmailDelivery(BaseModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["kind", "response", "recipient"], name="unique_email_delivery"
+            ),
+            models.UniqueConstraint(
+                fields=["kind", "export", "recipient"], name="unique_email_delivery_export"
             ),
         ]
 
@@ -1211,6 +1219,39 @@ class EmailDelivery(BaseModel):
         self.status = EmailDeliveryStatusChoices.FAILED
         self.error = str(error)[:1000]
         self.save(update_fields=["status", "error", "updated_at"])
+
+
+class ExportStatusChoices(models.TextChoices):
+    """Where an asynchronous export stands."""
+
+    PENDING = "pending", _("Pending")
+    DONE = "done", _("Done")
+    FAILED = "failed", _("Failed")
+
+
+class Export(BaseModel):
+    """A large export of the responses, prepared by a worker and kept until it expires."""
+
+    form = models.ForeignKey(Form, on_delete=models.CASCADE, related_name="exports")
+    requested_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="exports")
+    format = models.CharField(max_length=10)
+    status = models.CharField(
+        max_length=20,
+        choices=ExportStatusChoices.choices,
+        default=ExportStatusChoices.PENDING,
+    )
+    # Key of the file in the default storage, empty until the export is done (or once deleted).
+    file_key = models.CharField(max_length=255, blank=True)
+    response_count = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "forms_export"
+        verbose_name = _("export")
+        verbose_name_plural = _("exports")
+
+    def __str__(self):
+        return f"Export {self.format:s} of {self.form_id!s}: {self.status:s}"
 
 
 class DriveConnectionStatusChoices(models.TextChoices):

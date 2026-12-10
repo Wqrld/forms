@@ -441,3 +441,65 @@ def send_drive_sync_failed(user_id, form_id, code, count=1):
             html_message=render_to_string("mail/html/template.html", context),
             fail_silently=False,
         )
+
+
+@shared_task(
+    autoretry_for=(smtplib.SMTPException, ConnectionError),
+    max_retries=5,
+    retry_backoff=True,
+    ignore_result=True,
+)
+def send_export_ready(export_id):
+    """Tell the requester of an export that its file can be downloaded, at most once."""
+    if not settings.EMAIL_HOST:
+        logger.debug("EMAIL_HOST host is not set, skipping email sending")
+        return
+
+    export = (
+        models.Export.objects.select_related("form", "requested_by")
+        .filter(
+            pk=export_id,
+            status=models.ExportStatusChoices.DONE,
+            form__hard_deleted_at__isnull=True,
+            requested_by__is_active=True,
+        )
+        .first()
+    )
+    if export is None or not export.requested_by.email:
+        return
+    user, form = export.requested_by, export.form
+
+    delivery, _ = models.EmailDelivery.objects.get_or_create(
+        kind=models.EmailDeliveryKindChoices.EXPORT_READY,
+        export=export,
+        recipient=user.email,
+        defaults={"form": form},
+    )
+    if delivery.status == models.EmailDeliveryStatusChoices.SENT:
+        return
+
+    domain = settings.EMAIL_URL_APP or ""
+    with override(user.language or settings.LANGUAGE_CODE):
+        subject = gettext("Your export of “%(form)s” is ready") % {"form": form.title}
+        context = {
+            **_base_context(form),
+            "title": subject,
+            "intro": gettext("The export of the responses to “%(form)s” is ready.")
+            % {"form": form.title},
+            "meta": ngettext(
+                "%(count)d response · %(format)s file · available until %(expiry)s",
+                "%(count)d responses · %(format)s file · available until %(expiry)s",
+                export.response_count,
+            )
+            % {
+                "count": export.response_count,
+                "format": export.format.upper(),
+                "expiry": notifications.format_date(export.expires_at),
+            },
+            "button_label": gettext("Download"),
+            "link": f"{domain}/api/{settings.API_VERSION}/forms/{form.id}/exports/{export.id}/"
+            "download/",
+        }
+        error = _deliver(delivery, "export_ready", subject, user.email, context)
+    if error:
+        raise error

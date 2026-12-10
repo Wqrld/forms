@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- ✨(backend) export large response sets asynchronously with an export ready email
+- ✨(frontend) tell the user when an export is prepared by email
 - 🌐(backend) fill the dutch and french translations of the emails and api messages
 - 🌐(frontend) complete the dutch translations
 - ✨(frontend) add the outline to the editor

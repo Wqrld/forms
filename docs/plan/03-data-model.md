@@ -221,6 +221,13 @@ Audit & idempotency for outgoing mails: `kind` (`response_notification`, `respon
 retention), `status` (queued/sent/failed), `attempts`, `last_error`, `sent_at`. Unique
 `(kind, response, recipient)` prevents duplicate sends on Celery retries.
 
+### `Export` (`forms_export`)
+Asynchronous export of a large response set: `form`, `requested_by`, `format` (`csv`/`xlsx`/`ods`),
+`status` (`pending`/`done`/`failed`), `file_key` (default storage, `exports/<form>/<id>.<ext>`),
+`response_count`, `expires_at` (set at creation, reset when done; the hourly beat task deletes
+the file and the row after it). `EmailDelivery` gets a nullable `export` FK and the kind
+`export_ready` (unique `(kind, export, recipient)`).
+
 ### `DriveConnection` (`forms_drive_connection`) — one per user
 | Field | Type | Notes |
 |---|---|---|
