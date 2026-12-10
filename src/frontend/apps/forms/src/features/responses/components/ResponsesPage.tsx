@@ -15,6 +15,8 @@ import {
   useMutationToggleAccepting,
 } from "@/features/forms/api/hooks";
 import { ExportFormat, Form } from "@/features/forms/api/types";
+import { useConfig } from "@/features/config/ConfigProvider";
+import { DriveSheetCard } from "@/features/drive/components/DriveSheetCard";
 import { ResponsesSummaryView } from "./ResponsesSummaryView";
 import { ResponsesTableView } from "./ResponsesTableView";
 
@@ -124,6 +126,7 @@ const Toolbar = ({ form }: { form: Form }) => {
 /** The Responses tab: toolbar, Summary / Table switch and the selected view. */
 export const ResponsesPage = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
+  const { config } = useConfig();
   const [view, setView] = useState<View>("summary");
 
   if (!form.abilities.responses_list) {
@@ -176,6 +179,7 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
         </div>
         <Toolbar form={form} />
       </div>
+      {config?.DRIVE_INTEGRATION_ENABLED && <DriveSheetCard form={form} />}
       {view === "summary" ? (
         <ResponsesSummaryView form={form} />
       ) : (

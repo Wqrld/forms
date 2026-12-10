@@ -1,0 +1,112 @@
+@use "@/styles/tokens" as t;
+
+// The "Spreadsheet in Drive" card of the Responses tab (prototype: `.card.drive`).
+.forms__drive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid t.$border;
+  border-radius: 4px;
+  background: t.$bg;
+
+  &__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: t.$success-tint;
+    color: t.$success;
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    color: t.$fg;
+    font-size: 14px;
+
+    b {
+      font-weight: 600;
+    }
+
+    > span {
+      color: t.$fg2;
+      font-size: 13px;
+    }
+  }
+
+  &__meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    &--brand {
+      color: t.$brand-text;
+    }
+
+    &--success {
+      color: t.$success;
+    }
+
+    &--warning {
+      color: t.$warning;
+    }
+
+    &--error {
+      color: t.$error;
+    }
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.forms__drive-create {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: t.$fg;
+    font-size: 14px;
+  }
+
+  &__label {
+    margin-bottom: 4px;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  &__formats {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+}

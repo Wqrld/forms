@@ -553,6 +553,54 @@
         "unpublished": "The draft has unpublished changes. The link opens the published version: publish first so that it matches.",
         "hint": "Respondents can still change the pre-filled answers.",
         "more": "More actions"
+      },
+      "drive": {
+        "card": {
+          "title": "Send responses to a spreadsheet in Drive",
+          "description": "A file in your Drive, updated automatically with every new response.",
+          "connected": "Drive is connected. Create the file to start."
+        },
+        "connect": "Connect Drive",
+        "reconnect": "Reconnect",
+        "recreate": "Create a new spreadsheet",
+        "open": "Open in Drive",
+        "options": "Spreadsheet options",
+        "sync_now": "Sync now",
+        "cancel": "Cancel",
+        "file_name": "{{title}} (responses).{{format}}",
+        "default_folder": "My files › Forms",
+        "state": {
+          "syncing": "Syncing…",
+          "synced": "Synced {{ago}}",
+          "locked": "Waiting: the file is open in the editor. Retrying soon.",
+          "retrying": "Sync failed, retrying soon.",
+          "revoked": "Sync paused: Drive access was revoked.",
+          "paused": "Sync paused after repeated failures.",
+          "too_large": "Sync paused: the file is too large for Drive. Use Export instead.",
+          "owner_lost_access": "Sync paused: {{name}} no longer has access to this form.",
+          "broken": "The file was deleted from Drive, or access to it was lost."
+        },
+        "create": {
+          "title": "Create a spreadsheet in Drive",
+          "submit": "Create spreadsheet",
+          "file_name": "File name",
+          "destination": "Destination",
+          "format": "Format",
+          "formats": {
+            "xlsx": "Excel (.xlsx)",
+            "xlsx_hint": "Best preview in Drive",
+            "ods": "OpenDocument (.ods)",
+            "ods_hint": "Open standard"
+          },
+          "overwrite": "Forms rewrites the Responses sheet after each new response. Edits you make to that sheet will be overwritten.",
+          "success": "Spreadsheet created in Drive"
+        },
+        "unlink": {
+          "label": "Unlink spreadsheet",
+          "title": "Unlink the spreadsheet?",
+          "description": "New responses will no longer be written to it. The file stays in Drive.",
+          "success": "Spreadsheet unlinked"
+        }
       }
     }
   },
@@ -1110,6 +1158,54 @@
         "unpublished": "Le brouillon a des modifications non publiées. Le lien ouvre la version publiée : publiez d'abord pour qu'elle corresponde.",
         "hint": "Les répondants peuvent encore modifier les réponses pré-remplies.",
         "more": "Plus d’actions"
+      },
+      "drive": {
+        "card": {
+          "title": "Envoyer les réponses dans un tableur de Drive",
+          "description": "Un fichier dans votre Drive, mis à jour automatiquement à chaque nouvelle réponse.",
+          "connected": "Drive est connecté. Créez le fichier pour commencer."
+        },
+        "connect": "Connecter Drive",
+        "reconnect": "Reconnecter",
+        "recreate": "Créer un nouveau tableur",
+        "open": "Ouvrir dans Drive",
+        "options": "Options du tableur",
+        "sync_now": "Synchroniser maintenant",
+        "cancel": "Annuler",
+        "file_name": "{{title}} (réponses).{{format}}",
+        "default_folder": "Mes fichiers › Forms",
+        "state": {
+          "syncing": "Synchronisation…",
+          "synced": "Synchronisé {{ago}}",
+          "locked": "En attente : le fichier est ouvert dans l'éditeur. Nouvel essai bientôt.",
+          "retrying": "Échec de la synchronisation, nouvel essai bientôt.",
+          "revoked": "Synchronisation en pause : l'accès à Drive a été révoqué.",
+          "paused": "Synchronisation en pause après plusieurs échecs.",
+          "too_large": "Synchronisation en pause : le fichier est trop volumineux pour Drive. Utilisez l'export.",
+          "owner_lost_access": "Synchronisation en pause : {{name}} n'a plus accès à ce formulaire.",
+          "broken": "Le fichier a été supprimé de Drive, ou son accès a été perdu."
+        },
+        "create": {
+          "title": "Créer un tableur dans Drive",
+          "submit": "Créer le tableur",
+          "file_name": "Nom du fichier",
+          "destination": "Emplacement",
+          "format": "Format",
+          "formats": {
+            "xlsx": "Excel (.xlsx)",
+            "xlsx_hint": "Meilleur aperçu dans Drive",
+            "ods": "OpenDocument (.ods)",
+            "ods_hint": "Format ouvert"
+          },
+          "overwrite": "Forms réécrit la feuille Réponses après chaque nouvelle réponse. Vos modifications de cette feuille seront écrasées.",
+          "success": "Tableur créé dans Drive"
+        },
+        "unlink": {
+          "label": "Délier le tableur",
+          "title": "Délier le tableur ?",
+          "description": "Les nouvelles réponses n'y seront plus écrites. Le fichier reste dans Drive.",
+          "success": "Tableur délié"
+        }
       }
     }
   },
@@ -1336,6 +1432,54 @@
         "done": "Je ontvangt geen e-mails meer over nieuwe antwoorden op “{{title}}”.",
         "invalid_title": "Deze link werkt niet",
         "invalid": "Deze link is ongeldig of verlopen. Open het formulier om de meldingen te beheren."
+      },
+      "drive": {
+        "card": {
+          "title": "Antwoorden naar een spreadsheet in Drive sturen",
+          "description": "Een bestand in je Drive, automatisch bijgewerkt bij elk nieuw antwoord.",
+          "connected": "Drive is verbonden. Maak het bestand aan om te beginnen."
+        },
+        "connect": "Drive verbinden",
+        "reconnect": "Opnieuw verbinden",
+        "recreate": "Nieuwe spreadsheet maken",
+        "open": "Openen in Drive",
+        "options": "Spreadsheetopties",
+        "sync_now": "Nu synchroniseren",
+        "cancel": "Annuleren",
+        "file_name": "{{title}} (antwoorden).{{format}}",
+        "default_folder": "Mijn bestanden › Forms",
+        "state": {
+          "syncing": "Synchroniseren…",
+          "synced": "Gesynchroniseerd {{ago}}",
+          "locked": "Wachten: het bestand is geopend in de editor. Zo meteen opnieuw.",
+          "retrying": "Synchroniseren mislukt, zo meteen opnieuw.",
+          "revoked": "Synchronisatie gepauzeerd: de toegang tot Drive is ingetrokken.",
+          "paused": "Synchronisatie gepauzeerd na herhaalde fouten.",
+          "too_large": "Synchronisatie gepauzeerd: het bestand is te groot voor Drive. Gebruik Exporteren.",
+          "owner_lost_access": "Synchronisatie gepauzeerd: {{name}} heeft geen toegang meer tot dit formulier.",
+          "broken": "Het bestand is uit Drive verwijderd, of de toegang is verloren."
+        },
+        "create": {
+          "title": "Spreadsheet maken in Drive",
+          "submit": "Spreadsheet maken",
+          "file_name": "Bestandsnaam",
+          "destination": "Locatie",
+          "format": "Formaat",
+          "formats": {
+            "xlsx": "Excel (.xlsx)",
+            "xlsx_hint": "Beste voorbeeld in Drive",
+            "ods": "OpenDocument (.ods)",
+            "ods_hint": "Open standaard"
+          },
+          "overwrite": "Forms herschrijft het blad Antwoorden na elk nieuw antwoord. Je wijzigingen in dat blad worden overschreven.",
+          "success": "Spreadsheet gemaakt in Drive"
+        },
+        "unlink": {
+          "label": "Spreadsheet ontkoppelen",
+          "title": "Spreadsheet ontkoppelen?",
+          "description": "Nieuwe antwoorden worden er niet meer in geschreven. Het bestand blijft in Drive.",
+          "success": "Spreadsheet ontkoppeld"
+        }
       }
     }
   }

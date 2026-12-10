@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(frontend) add the drive spreadsheet card to the responses tab
 - ✨(backend) sync the responses to a spreadsheet in drive, with a fake drive for development
 - ✨(frontend) add pre-filled links and hidden fields
 - 🔒️(backend) harden the respond api: proxies, size limits, response cap, form blocking

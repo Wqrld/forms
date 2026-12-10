@@ -69,10 +69,13 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → ~~editor **preview**~~ (done: `/forms/<id>/preview`, no API submit) → ~~**pre-filled
    links + hidden fields**~~ (done: question `key`, "Get pre-filled link" from the ⋯ menu, hidden fields in
    Settings, columns in table/detail/exports) → Drive
-   sheet with the fake `DriveClient` (*backend done 2026-12-10*: models, `core/drive/`, API,
-   tasks, beat safety net, failure mail, `DRIVE_AUTH_MODE=fake` in dev; **next: the status card in
-   the Responses tab** (create / connect / Open in Drive / Sync now / Unlink, polling while
-   `syncing`), then the `direct` client + offline consent flow) → then the remaining M1 polish (grid, right panel, outline,
+   sheet with the fake `DriveClient` (*done 2026-12-10*: models, `core/drive/`, API, tasks, beat
+   safety net, failure mail, `DRIVE_AUTH_MODE=fake` in dev, and the status card in the Responses
+   tab, `src/features/drive/` (connect / create modal / Open in Drive / Sync now / Unlink, polls
+   while syncing); checked in the browser with the worker. **Next for Drive:** the `direct`
+   client (HTTP to Drive's external API, token refresh under a lock) + the OIDC `offline_access`
+   consent flow behind `/drive/connect/`, a Playwright spec for the card, "Choose a folder…"
+   (SDK picker, v0.2a), hidden-field columns are already in the sheet) → then the remaining M1 polish (grid, right panel, outline,
    preview).
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
