@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- 💚(ci) pin the trivy action to v0.36.0, as the 0.33.1 tag is gone
 - ♻️(project) replace minio with garage in compose, ci and the dev cluster
 - 💚(ci) run the e2e tests on ubuntu 24.04, which playwright supports
 - ✨(backend) schedule the opening and closing of a form and limit its
