@@ -13,6 +13,48 @@
     padding: 32px 16px 96px 56px;
   }
 
+  // Left outline column (Docs table of contents): the panel inside sticks to the top.
+  &__outline {
+    align-self: stretch;
+    flex: none;
+    width: 248px;
+    border-right: 1px solid t.$border;
+  }
+
+  // Reopens a hidden outline; takes no room so the document does not shift.
+  &__outline-open {
+    position: sticky;
+    top: 8px;
+    z-index: 2;
+    flex: none;
+    align-self: flex-start;
+    width: 32px;
+    height: 32px;
+    margin: 8px -40px 0 8px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    border-radius: t.$radius;
+    background: none;
+    color: t.$fg2;
+    cursor: pointer;
+
+    &:hover {
+      background-color: t.$hover;
+      color: t.$fg;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.$border-focus;
+      outline-offset: 1px;
+    }
+
+    .material-icons {
+      font-size: 20px;
+    }
+  }
+
   // Full-height column carrying the divider; the panel inside sticks to the top.
   &__side {
     align-self: stretch;
@@ -89,6 +131,11 @@
     flex-direction: column;
     align-items: stretch;
 
+    &__outline,
+    &__outline-open {
+      display: none;
+    }
+
     &__side {
       width: auto;
       border-left: none;
@@ -103,6 +150,8 @@
 
 .forms__block {
   position: relative;
+  // Keeps a block scrolled into view clear of the sticky top bar.
+  scroll-margin-top: 120px;
   padding: 12px 16px;
   border: 1px solid transparent;
   border-radius: t.$radius;
@@ -386,14 +435,14 @@
 
 .forms__panel {
   position: sticky;
-  top: 0;
+  top: t.$topbar-height;
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 16px;
   align-self: flex-start;
   width: 100%;
-  max-height: 100vh;
+  max-height: calc(100vh - #{t.$topbar-height} - 48px);
   padding: 16px;
   overflow-y: auto;
   background-color: t.$bg;
@@ -452,5 +501,164 @@
     position: static;
     width: auto;
     max-height: none;
+  }
+}
+
+.forms__outline {
+  position: sticky;
+  top: t.$topbar-height;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100vh - #{t.$topbar-height} - 48px);
+  padding: 12px 8px 24px;
+  overflow-y: auto;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 0 8px;
+  }
+
+  &__heading {
+    margin: 0;
+    color: t.$fg3;
+    font-size: t.$font-small;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: t.$radius;
+    background: none;
+    color: t.$fg2;
+    cursor: pointer;
+
+    &:hover {
+      background-color: t.$hover;
+      color: t.$fg;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.$border-focus;
+      outline-offset: 1px;
+    }
+
+    .material-icons {
+      font-size: 18px;
+    }
+  }
+
+  &__form {
+    margin: 0 8px 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid t.$border;
+    color: t.$fg;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    margin: 4px 8px;
+    color: t.$fg3;
+    font-size: 13px;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    &--dragging {
+      opacity: 0.5;
+    }
+
+    &--drop {
+      box-shadow: inset 0 2px 0 t.$brand;
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    padding: 6px;
+    border: none;
+    border-radius: t.$radius;
+    background: none;
+    color: t.$fg2;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background-color: t.$hover;
+      color: t.$fg;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.$border-focus;
+      outline-offset: -2px;
+    }
+
+    // Neutral grey selection, like the active block.
+    &--active,
+    &--active:hover {
+      background-color: t.$surface3;
+      color: t.$fg;
+      font-weight: 500;
+    }
+
+    &--text {
+      font-style: italic;
+    }
+  }
+
+  &__grip {
+    flex: none;
+    align-self: center;
+    margin: 0 -2px 0 -4px;
+    color: t.$fg3;
+    font-size: 16px;
+    cursor: grab;
+  }
+
+  &__num {
+    flex: none;
+    width: 18px;
+    color: t.$fg3;
+    font-size: t.$font-small;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  &__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--placeholder {
+      color: t.$fg3;
+    }
   }
 }

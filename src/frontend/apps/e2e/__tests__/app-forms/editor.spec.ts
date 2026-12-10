@@ -137,4 +137,53 @@ test.describe("editor", () => {
     await page.reload();
     expect(await blockTitles(page)).toEqual(["New title"]);
   });
+
+  test("outline lists the questions, scrolls to and selects a block on click, and follows the scroll", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await login(page);
+    const form = await apiCreateForm(page, {
+      questions: Array.from({ length: 12 }, (_, i) => ({
+        title: `Question ${i + 1}`,
+        type: "long_text",
+      })),
+    });
+    await page.goto(`/forms/${form.id}/edit`);
+    await expect(blocks(page)).toHaveCount(12);
+
+    const outline = page.getByRole("navigation", { name: "Form outline" });
+    await expect(outline).toBeVisible();
+    const links = outline.getByRole("button");
+    await expect(outline.locator(".forms__outline__link")).toHaveCount(12);
+    await expect(links.filter({ hasText: "Question 12" })).toBeVisible();
+    await expect(outline.locator('[aria-current="location"]')).toContainText(
+      "Question 1",
+    );
+
+    await outline
+      .locator(".forms__outline__link", { hasText: "Question 12" })
+      .click();
+    await expect(blocks(page).nth(11)).toHaveClass(/forms__block--active/);
+    await expect(blocks(page).nth(11)).toBeInViewport();
+    await expect(outline.locator('[aria-current="location"]')).toContainText(
+      "Question 12",
+    );
+
+    // Deselect, then scroll back to the top: the highlight follows the scroll.
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, -5000);
+    await expect(outline.locator('[aria-current="location"]')).toContainText(
+      "Question 1",
+    );
+
+    // Hide / show, persisted.
+    await outline.getByRole("button", { name: "Hide the outline" }).click();
+    await expect(outline).toBeHidden();
+    await page.reload();
+    await expect(blocks(page)).toHaveCount(12);
+    await expect(outline).toBeHidden();
+    await page.getByRole("button", { name: "Show the outline" }).click();
+    await expect(outline).toBeVisible();
+  });
 });

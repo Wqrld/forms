@@ -76,8 +76,10 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    `offline_access` consent flow (`/drive/connect/` → `/drive/callback/`, `?drive_error=` toasts),
    e2e spec `drive-spreadsheet.spec.ts`. **Still open for Drive:** the upstream Drive PR
    (`PUT items/{id}/content/`), `make run-with-drive`, `docs/drive-integration.md`, "Choose a folder…"
-   (SDK picker, v0.2a), hidden-field columns are already in the sheet) → then the remaining M1 polish (outline,
-   preview).
+   (SDK picker, v0.2a), hidden-field columns are already in the sheet) → ~~remaining M1 polish~~ (done 2026-12-10: explorer grid + info panel, editor outline with
+   scroll-spy and drag / Alt+arrows reorder).
+   **Next:** Dutch translations (item 5), then the pending M2 mails (daily digest, export_ready),
+   then v0.2a.1 (pages + conditions, doc 10).
 
 **Decisions taken during implementation** (already reflected in the docs below or in code):
 - Responses are visible/exportable only through an **explicit** access (user/team), never through
@@ -118,12 +120,12 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [x] Authoring API (forms CRUD, trash, duplicate, questions CRUD/reorder, publish/discard,
       `If-Match` concurrency), accesses/invitations (copied from Drive), users search.
 - [x] Public API (`/public/forms/{slug}/` read & submit) with throttles, honeypot, reach checks.
-- [ ] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,
+- [x] Frontend: explorer (lists, grid, context menu, right panel, trash, search), editor (cards,
       outline, SortableList, type selector, autosave, publish), preview, respond page, confirmation,
       Share modal, Send modal (link + embed). *(MVP done: list + scopes + row menu, editor with
       gutter/drag/properties/autosave/publish, respond page + confirmation, Share & Send modals;
       trash view (`/forms?scope=trash`, 30-day retention hard-coded in the frontend) and title search;
-      pending: outline; explorer grid view and right info panel done)*
+      outline with scroll-spy and reorder; explorer grid view and right info panel done)*
 - [x] Responses: summary (charts), table, individual, delete, CSV/XLSX/ODS export. *(charts: bars,
       histogram, date list; delete-all, "see all answers" modal, table search + period filter)*
 - [ ] Settings tab (P1 settings). *(MVP done for the existing `FormSettings` fields; open/close dates, max responses, anonymous mode, notifications pending)*

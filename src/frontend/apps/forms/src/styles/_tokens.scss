@@ -64,6 +64,9 @@ $shadow:
 $radius: 4px;
 $radius-modal: 8px;
 
+// Height of the sticky form top bar (breadcrumb row + tabs): sticky side panels sit below it.
+$topbar-height: 97px;
+
 // Type scale. Editor previews use the respondent scale (questions 16px, answers 14px).
 $font-question: 16px;
 $font-answer: 14px;

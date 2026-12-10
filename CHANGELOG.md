@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(frontend) add the outline to the editor
 - ✨(frontend) add the grid view and the info panel to the explorer
 - ✨(frontend) show drive connection errors and add the drive e2e spec
 - ✨(backend) add the drive offline-access consent flow

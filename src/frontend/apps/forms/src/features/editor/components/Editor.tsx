@@ -8,6 +8,9 @@ import {
   useMutationReorderQuestions,
 } from "@/features/forms/api/hooks";
 import { Form, Question, QuestionType } from "@/features/forms/api/types";
+import { usePersistedState } from "@/features/forms-explorer/hooks/usePersistedState";
+import { useActiveQuestion } from "../hooks/useActiveQuestion";
+import { buildOutline } from "../utils/outline";
 import {
   useDraftConflictHandler,
   useQuestionDrafts,
@@ -18,10 +21,18 @@ import {
   moveItem,
   questionNumbers,
 } from "../utils/questions";
+import { OutlinePanel } from "./OutlinePanel";
 import { FormHeaderBlock } from "./FormHeaderBlock";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { QuestionBlock } from "./QuestionBlock";
 import { TypePicker } from "./TypePicker";
+
+const OUTLINE_KEY = "forms:editor-outline";
+/** Below this width the outline is closed unless the author opened it. */
+const OUTLINE_MIN_WIDTH = 1100;
+
+const parseOutlineOpen = (raw: string | null) =>
+  raw === null ? window.innerWidth >= OUTLINE_MIN_WIDTH : raw === "1";
 
 /** Docs-like editor: form header, one block per question, properties panel on the right. */
 export const Editor = ({ form }: { form: Form }) => {
@@ -36,6 +47,12 @@ export const Editor = ({ form }: { form: Form }) => {
   const remove = useMutationDeleteQuestion();
   const duplicate = useMutationDuplicateQuestion();
   const reorder = useMutationReorderQuestions();
+  const [outlineOpen, setOutlineOpen] = usePersistedState<boolean>(
+    OUTLINE_KEY,
+    false,
+    parseOutlineOpen,
+    (open) => (open ? "1" : "0"),
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -46,6 +63,18 @@ export const Editor = ({ form }: { form: Form }) => {
     [form.questions, merge],
   );
   const numbers = useMemo(() => questionNumbers(questions), [questions]);
+  const outline = useMemo(
+    () =>
+      buildOutline(questions, numbers, {
+        untitled: t("editor.untitled_question"),
+        typeLabel: (type) => t(`editor.types.${type}`),
+      }),
+    [questions, numbers, t],
+  );
+  const activeId = useActiveQuestion(
+    questions.map((q) => q.id),
+    selectedId,
+  );
   const selected = questions.find((q) => q.id === selectedId) ?? null;
 
   const addQuestion = (type: QuestionType, position: number) =>
@@ -65,6 +94,20 @@ export const Editor = ({ form }: { form: Form }) => {
     const next = moveItem(ids, ids.indexOf(id), to);
     if (next !== ids) {
       reorder.mutate({ formId: form.id, order: next }, { onError: onConflict });
+    }
+  };
+
+  const goTo = (id: string) => {
+    setSelectedId(id);
+    const block = document.querySelector(`[data-question-id="${id}"]`);
+    if (block) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      block.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
     }
   };
 
@@ -157,6 +200,30 @@ export const Editor = ({ form }: { form: Form }) => {
 
   return (
     <div className="forms__editor">
+      {outlineOpen ? (
+        <div className="forms__editor__outline">
+          <OutlinePanel
+            formTitle={form.title}
+            items={outline}
+            activeId={activeId}
+            onMove={readOnly ? undefined : moveTo}
+            onSelect={goTo}
+            onHide={() => setOutlineOpen(false)}
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="forms__editor__outline-open"
+          aria-label={t("editor.outline.show")}
+          title={t("editor.outline.show")}
+          onClick={() => setOutlineOpen(true)}
+        >
+          <span className="material-icons" aria-hidden="true">
+            format_list_bulleted
+          </span>
+        </button>
+      )}
       <div
         className="forms__editor__canvas"
         onClick={() => setSelectedId(null)}

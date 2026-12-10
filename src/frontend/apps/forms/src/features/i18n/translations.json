@@ -223,6 +223,13 @@
         "add_question": "Add question",
         "add_below": "Add a question below",
         "drag": "Drag to reorder",
+        "outline": {
+          "label": "Form outline",
+          "title": "Outline",
+          "show": "Show the outline",
+          "hide": "Hide the outline",
+          "empty": "No questions yet."
+        },
         "questions_count_one": "{{count}} question",
         "questions_count_other": "{{count}} questions",
         "title_placeholder": "Title",
@@ -867,6 +874,13 @@
         "add_question": "Ajouter une question",
         "add_below": "Ajouter une question en dessous",
         "drag": "Glisser pour réordonner",
+        "outline": {
+          "label": "Plan du formulaire",
+          "title": "Plan",
+          "show": "Afficher le plan",
+          "hide": "Masquer le plan",
+          "empty": "Aucune question pour le moment."
+        },
         "questions_count_one": "{{count}} question",
         "questions_count_other": "{{count}} questions",
         "title_placeholder": "Titre",
@@ -1296,6 +1310,15 @@
       "api": {
         "error": {
           "unexpected": "Er is een onverwachte fout opgetreden."
+        }
+      },
+      "editor": {
+        "outline": {
+          "label": "Overzicht van het formulier",
+          "title": "Overzicht",
+          "show": "Overzicht tonen",
+          "hide": "Overzicht verbergen",
+          "empty": "Nog geen vragen."
         }
       },
       "home": {
