@@ -1,0 +1,6 @@
+apiVersion: v2
+type: application
+name: forms
+description: Forms, a form builder built for La Suite (backend, celery workers and beat, frontend)
+version: 0.1.0
+appVersion: latest

@@ -1,0 +1,52 @@
+{{- /*
+ServiceMonitor for a Prometheus Operator: scrapes the metrics endpoint of every
+backend web pod through the backend Service.
+*/ -}}
+{{- if .Values.serviceMonitor.enabled -}}
+{{- $monitor := .Values.serviceMonitor -}}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "forms.backend.fullname" . }}
+  namespace: {{ $monitor.namespace | default .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.common.labels" (list . "backend") | nindent 4 }}
+    {{- with $monitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $monitor.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  jobLabel: app.kubernetes.io/component
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace | quote }}
+  selector:
+    matchLabels:
+      {{- include "forms.common.selectorLabels" (list . "backend") | nindent 6 }}
+  endpoints:
+    - port: http
+      path: {{ $monitor.path }}
+      {{- with $monitor.interval }}
+      interval: {{ . }}
+      {{- end }}
+      {{- with $monitor.scrapeTimeout }}
+      scrapeTimeout: {{ . }}
+      {{- end }}
+      {{- with $monitor.bearerTokenSecret }}
+      authorization:
+        type: Bearer
+        credentials:
+          {{- toYaml . | nindent 10 }}
+      {{- end }}
+      {{- with $monitor.relabelings }}
+      relabelings:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $monitor.metricRelabelings }}
+      metricRelabelings:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

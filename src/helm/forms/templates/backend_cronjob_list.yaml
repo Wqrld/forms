@@ -1,0 +1,21 @@
+{{- $fullName := include "forms.backend.fullname" . -}}
+{{- $component := "backend-cronjob" -}}
+{{- range .Values.backend.cronjobs }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $fullName }}-{{ .name }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "forms.common.labels" (list $ $component) | nindent 4 }}
+spec:
+  schedule: {{ .schedule | quote }}
+  concurrencyPolicy: {{ .concurrencyPolicy | default "Forbid" }}
+  successfulJobsHistoryLimit: {{ .successfulJobsHistoryLimit | default 3 }}
+  failedJobsHistoryLimit: {{ .failedJobsHistoryLimit | default 1 }}
+  jobTemplate:
+    spec:
+      template:
+        {{- include "forms.backend.jobPodTemplate" (dict "top" $ "component" $component "command" .command "restartPolicy" (.restartPolicy | default "Never")) | nindent 8 }}
+{{- end }}

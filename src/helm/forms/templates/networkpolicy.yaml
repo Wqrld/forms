@@ -1,0 +1,72 @@
+{{- /*
+Optional NetworkPolicies. Frontend and backend web pods only accept traffic
+from the ingress controller (plus extraIngress). The backend policy covers
+every backend pod (web, celery workers and beat, jobs): their egress is only
+restricted when networkPolicy.backend.egress lists rules, DNS being allowed on
+top of them.
+*/ -}}
+{{- if .Values.networkPolicy.enabled -}}
+{{- $np := .Values.networkPolicy -}}
+{{- $fromIngressController := dict "namespaceSelector" $np.ingressController.namespaceSelector "podSelector" $np.ingressController.podSelector -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "forms.frontend.fullname" . }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.common.labels" (list . "frontend") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "forms.common.selectorLabels" (list . "frontend") | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - {{- toYaml $fromIngressController | nindent 10 }}
+      ports:
+        - port: {{ .Values.frontend.service.targetPort }}
+          protocol: TCP
+    {{- with $np.frontend.extraIngress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "forms.backend.fullname" . }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.common.labels" (list . "backend") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "forms.selectorLabels" . | nindent 6 }}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: NotIn
+        values: ["frontend"]
+  policyTypes:
+    - Ingress
+    {{- if $np.backend.egress }}
+    - Egress
+    {{- end }}
+  ingress:
+    - from:
+        - {{- toYaml $fromIngressController | nindent 10 }}
+      ports:
+        - port: {{ .Values.backend.service.targetPort }}
+          protocol: TCP
+    {{- with $np.backend.extraIngress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $np.backend.egress }}
+  egress:
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}

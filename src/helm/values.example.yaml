@@ -1,0 +1,90 @@
+# Example production values for the forms chart (all hosts use example.org).
+#   helm install forms ./forms -n forms -f values.example.yaml
+# Create the secrets first, see docs/installation/kubernetes.md.
+image:
+  repository: ghcr.io/wqrld/forms-backend
+  tag: "v0.1.0"
+  # credentials:
+  #   name: ghcr-pull-secret   # only while the GHCR packages are private
+
+ingress:
+  enabled: true
+  className: nginx
+  host: forms.example.org
+  tls:
+    enabled: true
+    secretName: forms-example-org-tls
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+
+ingressAdmin:
+  enabled: true
+  className: nginx
+  host: forms.example.org
+  tls:
+    secretName: forms-example-org-tls
+  annotations:
+    nginx.ingress.kubernetes.io/whitelist-source-range: "203.0.113.0/24"
+
+ingressRespond:
+  enabled: true
+  annotations:
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+
+frontend:
+  image:
+    repository: ghcr.io/wqrld/forms-frontend
+    tag: "v0.1.0"
+
+backend:
+  replicas: 3
+  createsuperuser:
+    enabled: false
+  envVars:
+    DJANGO_SECRET_KEY:
+      secretKeyRef: { name: forms-backend, key: DJANGO_SECRET_KEY }
+    DJANGO_ALLOWED_HOSTS: forms.example.org
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://forms.example.org
+    DJANGO_NUM_PROXIES: "1"
+    DB_HOST: postgres.example.org
+    DB_NAME: forms
+    DB_USER: forms
+    DB_PASSWORD:
+      secretKeyRef: { name: forms-backend, key: DB_PASSWORD }
+    REDIS_URL: redis://redis.example.org:6379/1
+    DJANGO_CELERY_BROKER_URL: redis://redis.example.org:6379/0
+    AWS_S3_ENDPOINT_URL: https://s3.example.org
+    AWS_S3_REGION_NAME: eu-west-1
+    AWS_STORAGE_BUCKET_NAME: forms-media-storage
+    AWS_S3_ACCESS_KEY_ID:
+      secretKeyRef: { name: forms-backend, key: AWS_S3_ACCESS_KEY_ID }
+    AWS_S3_SECRET_ACCESS_KEY:
+      secretKeyRef: { name: forms-backend, key: AWS_S3_SECRET_ACCESS_KEY }
+    OIDC_OP_JWKS_ENDPOINT: https://idp.example.org/realms/forms/protocol/openid-connect/certs
+    OIDC_OP_AUTHORIZATION_ENDPOINT: https://idp.example.org/realms/forms/protocol/openid-connect/auth
+    OIDC_OP_TOKEN_ENDPOINT: https://idp.example.org/realms/forms/protocol/openid-connect/token
+    OIDC_OP_USER_ENDPOINT: https://idp.example.org/realms/forms/protocol/openid-connect/userinfo
+    OIDC_OP_LOGOUT_ENDPOINT: https://idp.example.org/realms/forms/protocol/openid-connect/logout
+    OIDC_RP_CLIENT_ID: forms
+    OIDC_RP_CLIENT_SECRET:
+      secretKeyRef: { name: forms-backend, key: OIDC_RP_CLIENT_SECRET }
+    OIDC_RP_SCOPES: "openid email"
+    OIDC_REDIRECT_ALLOWED_HOSTS: forms.example.org
+    LOGIN_REDIRECT_URL: https://forms.example.org
+    LOGIN_REDIRECT_URL_FAILURE: https://forms.example.org
+    LOGOUT_REDIRECT_URL: https://forms.example.org
+    DJANGO_EMAIL_HOST: smtp.example.org
+    DJANGO_EMAIL_PORT: "587"
+    DJANGO_EMAIL_USE_TLS: "True"
+    DJANGO_EMAIL_HOST_USER: forms@example.org
+    DJANGO_EMAIL_HOST_PASSWORD:
+      secretKeyRef: { name: forms-backend, key: DJANGO_EMAIL_HOST_PASSWORD }
+    DJANGO_EMAIL_FROM: forms@example.org
+    DJANGO_EMAIL_URL_APP: https://forms.example.org
+    # Drive integration (optional, see docs/installation/kubernetes.md)
+    # DRIVE_INTEGRATION_ENABLED: "True"
+    # DRIVE_AUTH_MODE: direct
+    # DRIVE_API_URL: https://drive.example.org/api/v1.0
+    # DRIVE_APP_URL: https://drive.example.org
+    # DRIVE_TOKEN_ENCRYPTION_KEY:
+    #   secretKeyRef: { name: forms-backend, key: DRIVE_TOKEN_ENCRYPTION_KEY }

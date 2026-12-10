@@ -1,0 +1,42 @@
+# Renders every optional template (used by CI: helm lint + template + kubeconform).
+ingress:
+  enabled: true
+  className: nginx
+  host: forms.example.org
+  hosts: [forms2.example.org]
+  annotations: {nginx.ingress.kubernetes.io/proxy-body-size: 10m}
+ingressRespond:
+  enabled: true
+  host: f.example.org
+  annotations: {nginx.ingress.kubernetes.io/limit-rps: "20"}
+ingressAdmin:
+  enabled: true
+  host: forms.example.org
+  annotations: {nginx.ingress.kubernetes.io/whitelist-source-range: "203.0.113.0/24"}
+image:
+  credentials: {name: ghcr-pull-secret}
+backend:
+  createsuperuser: {enabled: true}
+  autoscaling: {enabled: true}
+  themeCustomization: {enabled: true, file_content: '{"footer": {}}'}
+  celeryWorkers:
+    - {name: default, queues: [celery, mail], replicas: 2}
+    - {name: drive, queues: [drive], replicas: 1}
+  cronjobs:
+    - {name: extra, schedule: "0 3 * * *", command: ["python", "manage.py", "check"]}
+  job: {name: once, command: ["python", "manage.py", "check"]}
+  persistence:
+    scratch: {type: emptyDir, size: 1Gi, mountPath: /scratch}
+  envVars:
+    DJANGO_SECRET_KEY: {secretKeyRef: {name: forms-backend, key: DJANGO_SECRET_KEY}}
+frontend:
+  autoscaling: {enabled: true}
+networkPolicy:
+  enabled: true
+  backend:
+    egress:
+      - to: [{ipBlock: {cidr: 10.0.0.0/8}}]
+        ports: [{port: 5432}, {port: 6379}]
+serviceMonitor:
+  enabled: true
+  labels: {release: kube-prometheus-stack}

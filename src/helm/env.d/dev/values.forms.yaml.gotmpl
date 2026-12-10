@@ -1,0 +1,130 @@
+# Development values for the local kind cluster (bin/start-kind.sh + bin/Tiltfile).
+# Everything here is a dev-only secret or URL: never reuse it in a real deployment.
+djangoSecretKey: &djangoSecretKey "ThisIsAnExampleKeyForDevPurposeOnly"
+
+image:
+  repository: localhost:5001/forms-backend
+  pullPolicy: Always
+  tag: "latest"
+
+backend:
+  replicas: 1
+  # Tilt syncs the sources into the running container: keep the filesystem writable
+  securityContext: null
+  pdb:
+    enabled: false
+  envVars:
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://forms.127.0.0.1.nip.io
+    DJANGO_CONFIGURATION: Feature
+    DJANGO_ALLOWED_HOSTS: forms.127.0.0.1.nip.io
+    DJANGO_SECRET_KEY: *djangoSecretKey
+    DJANGO_SETTINGS_MODULE: forms_project.settings
+    DJANGO_SUPERUSER_PASSWORD: admin
+    DJANGO_EMAIL_BRAND_NAME: "Forms"
+    DJANGO_EMAIL_HOST: "mailcatcher"
+    DJANGO_EMAIL_PORT: 1025
+    DJANGO_EMAIL_URL_APP: https://forms.127.0.0.1.nip.io
+    DJANGO_EMAIL_FROM: forms@example.org
+    DJANGO_EMAIL_USE_SSL: False
+    LOGGING_LEVEL_LOGGERS_ROOT: INFO
+    LOGGING_LEVEL_LOGGERS_APP: INFO
+    OIDC_OP_JWKS_ENDPOINT: https://forms-keycloak.127.0.0.1.nip.io/realms/forms/protocol/openid-connect/certs
+    OIDC_OP_AUTHORIZATION_ENDPOINT: https://forms-keycloak.127.0.0.1.nip.io/realms/forms/protocol/openid-connect/auth
+    OIDC_OP_TOKEN_ENDPOINT: https://forms-keycloak.127.0.0.1.nip.io/realms/forms/protocol/openid-connect/token
+    OIDC_OP_USER_ENDPOINT: https://forms-keycloak.127.0.0.1.nip.io/realms/forms/protocol/openid-connect/userinfo
+    OIDC_OP_LOGOUT_ENDPOINT: https://forms-keycloak.127.0.0.1.nip.io/realms/forms/protocol/openid-connect/logout
+    OIDC_RP_CLIENT_ID: forms
+    OIDC_RP_CLIENT_SECRET: ThisIsAnExampleKeyForDevPurposeOnly
+    OIDC_RP_SIGN_ALGO: RS256
+    OIDC_RP_SCOPES: "openid email"
+    OIDC_REDIRECT_ALLOWED_HOSTS: "forms.127.0.0.1.nip.io"
+    LOGIN_REDIRECT_URL: https://forms.127.0.0.1.nip.io
+    LOGIN_REDIRECT_URL_FAILURE: https://forms.127.0.0.1.nip.io
+    LOGOUT_REDIRECT_URL: https://forms.127.0.0.1.nip.io
+    DB_HOST: dev-backend-postgres
+    DB_NAME:
+      secretKeyRef:
+        name: dev-backend-postgres
+        key: database
+    DB_USER:
+      secretKeyRef:
+        name: dev-backend-postgres
+        key: username
+    DB_PASSWORD:
+      secretKeyRef:
+        name: dev-backend-postgres
+        key: password
+    DB_PORT: 5432
+    REDIS_URL: redis://user:pass@dev-backend-redis:6379/1
+    DJANGO_CELERY_BROKER_URL: redis://user:pass@dev-backend-redis:6379/0
+    AWS_S3_ENDPOINT_URL: https://forms-minio.127.0.0.1.nip.io
+    AWS_S3_ACCESS_KEY_ID: forms
+    AWS_S3_SECRET_ACCESS_KEY: password
+    AWS_S3_SIGNATURE_VERSION: s3v4
+    AWS_S3_REGION_NAME: eu-east-1
+    AWS_STORAGE_BUCKET_NAME: forms-media-storage
+    DJANGO_STORAGES_STATICFILES_BACKEND: django.contrib.staticfiles.storage.StaticFilesStorage
+    # The fake Drive keeps the spreadsheets in the media bucket (dev only, refused in Production)
+    DRIVE_INTEGRATION_ENABLED: "True"
+    DRIVE_AUTH_MODE: fake
+    DRIVE_APP_URL: https://forms.127.0.0.1.nip.io
+
+  command:
+    - "gunicorn"
+    - "-c"
+    - "/usr/local/etc/gunicorn/forms.py"
+    - "forms_project.wsgi:application"
+    - "--reload"
+
+  createsuperuser:
+    enabled: true
+    command:
+      - "/bin/sh"
+      - "-c"
+      - |
+        python manage.py createsuperuser --email admin@example.org --password admin
+    restartPolicy: Never
+
+  # Trust the local mkcert CA (configmap "certifi" created by bin/start-kind.sh)
+  extraVolumeMounts:
+    - name: certs
+      mountPath: /app/.venv/lib/python3.13/site-packages/certifi/cacert.pem
+      subPath: cacert.pem
+  extraVolumes:
+    - name: certs
+      configMap:
+        name: certifi
+        items:
+        - key: cacert.pem
+          path: cacert.pem
+
+frontend:
+  envVars:
+    PORT: 8080
+    NEXT_PUBLIC_API_ORIGIN: https://forms.127.0.0.1.nip.io
+  replicas: 1
+  securityContext: null
+  pdb:
+    enabled: false
+  # next dev compiles on demand: no probes
+  probes:
+    liveness: null
+    readiness: null
+    startup: null
+  command:
+    - yarn
+    - dev
+  image:
+    repository: localhost:5001/forms-frontend
+    pullPolicy: Always
+    tag: "latest"
+
+ingress:
+  enabled: true
+  host: forms.127.0.0.1.nip.io
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+
+ingressAdmin:
+  enabled: true
+  host: forms.127.0.0.1.nip.io

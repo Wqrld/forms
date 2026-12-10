@@ -1,0 +1,19 @@
+{{- $fullName := include "forms.backend.fullname" . -}}
+{{- $component := "backend-job-migrate" -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullName }}-migrate
+  namespace: {{ .Release.Namespace | quote }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true,Force=true
+    {{- with .Values.backend.migrateJobAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  labels:
+    {{- include "forms.common.labels" (list . $component) | nindent 4 }}
+spec:
+  ttlSecondsAfterFinished: {{ .Values.backend.jobs.ttlSecondsAfterFinished }}
+  backoffLimit: {{ .Values.backend.jobs.backoffLimit }}
+  template:
+    {{- include "forms.backend.jobPodTemplate" (dict "top" . "component" $component "command" .Values.backend.migrate.command "restartPolicy" .Values.backend.migrate.restartPolicy) | nindent 4 }}

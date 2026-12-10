@@ -24,8 +24,9 @@ bin/
 └── Tiltfile                        # builds images, live-sync, runs helmfile template, migrate/superuser buttons
 ```
 Makefile targets (Drive names): `build-k8s-cluster`, `start-tilt`, plus `helm-lint` and
-`helm-readme`. Images: `lasuite/forms-backend`, `lasuite/forms-frontend` (Docker Hub, same
-`docker-hub.yml` workflow as Drive).
+`helm-readme`. Images: `ghcr.io/wqrld/forms-backend`, `ghcr.io/wqrld/forms-frontend` (GHCR, built by
+`.github/workflows/images.yml`; the owner prefix follows the repository owner). Extra files: `src/helm/values.example.yaml`
+(production example) and `forms/ci/all-enabled-values.yaml` (renders every optional template, for CI).
 
 ## 2. Chart contents
 
@@ -38,35 +39,35 @@ Starting point: copy `drive/src/helm/drive`, rename, then adjust. Templates:
 | `backend_job_migrate.yaml` | `python manage.py migrate` (Helm hook `pre-install,pre-upgrade`, or plain Job as Drive) | Drive |
 | `backend_job_createsuperuser.yaml` | optional admin bootstrap | Drive |
 | `backend_job.yml`, `backend_cronjob_list.yaml` | ad-hoc jobs / extra cronjobs | Drive |
-| `backend_celery_worker.yaml` | **two worker Deployments** by default: `default`+`mail` queue and `drive` queue (Drive sync must not delay emails) | Drive (extended) |
+| `backend_celery_worker.yaml` | one worker Deployment per `backend.celeryWorkers` entry; default is a single pool consuming `celery,mail`. A separate `drive` pool is possible once tasks are routed to a `drive` queue (not the case yet) | Drive (extended) |
 | `backend_celery_beat.yaml` | **enabled by default**, `replicas: 1`, `strategy: Recreate` (singleton): digests, purge, retention, drive-sync safety net, quota/waitlist housekeeping | Drive |
 | `frontend_deployment.yaml`, `frontend_svc.yaml` | nginx serving the static Next.js export | Drive |
 | `ingress.yaml` | `/` → frontend, `/api` + `/external_api` → backend | Drive |
-| `ingress_respond.yaml` | **new**: `/f/` → frontend with relaxed framing (`frame-ancestors` from `respond.frameAncestors`) and optional separate host (e.g. `forms.example.org/f/…` vs `f.example.org`) | new |
+| `ingress_respond.yaml` | **new, disabled by default**: `/f` → frontend with its own annotations (controller rate limits) and/or a separate host (`f.example.org`). It never touches headers: framing (`/f/` embeddable, DENY elsewhere) is set by the frontend nginx | new |
 | `ingress_admin.yaml` | `/admin` (often restricted by IP allow-list annotation) | Drive |
-| `ingress_media.yaml`, `media_svc.yaml` | uploaded answer files via `auth_request` → `/api/v1.0/…/media-auth/` (P2 file uploads; template present, `enabled: false` until then) | Drive |
-| `ingress_posthog*.yaml`, `posthog*_svc.yaml` | optional PostHog reverse proxy | Drive |
 | `theme_customization_file_cm.yaml` | theme/footer/gaufre JSON ConfigMap | Drive |
 | `hpa_backend.yaml`, `hpa_frontend.yaml` | **new**: optional HorizontalPodAutoscalers | new |
 | `pdb.yaml` | PodDisruptionBudgets per component | Drive (`pdb` values) |
 | `networkpolicy.yaml` | **new, optional**: backend ↔ postgres/redis/s3, egress to SMTP, IdP, Drive, Menshen | new |
 | `servicemonitor.yaml` | **new, optional**: Prometheus scraping (django-prometheus / celery exporter) | new |
 
-Not carried over from Drive: `backend_job_configure_wopi.yaml`, `ingress_media_preview.yaml`.
+Not carried over from Drive: `backend_job_configure_wopi.yaml`, `ingress_media_preview.yaml`, and (for now)
+`ingress_media.yaml`/`media_svc.yaml` (Forms serves no user uploads; add them back with file upload questions)
+and the PostHog proxy ingresses/services (the Forms frontend does not use PostHog). Security contexts run
+non-root with a read-only root filesystem (emptyDir on `/tmp`); `ServiceMonitor` stays off until the backend exposes `/metrics`.
 
 ### `values.yaml` shape (excerpt)
 ```yaml
 image:
-  repository: lasuite/forms-backend
+  repository: ghcr.io/wqrld/forms-backend
   tag: "latest"
   pullPolicy: IfNotPresent
 
 commonEnvVars: &commonEnvVars {}     # shared by backend, workers, beat, jobs
 
-ingress:        { enabled: false, className: null, host: forms.example.com, path: /, tls: { enabled: true, ... } }
-ingressRespond: { enabled: true,  host: null,      path: /f, frameAncestors: "*" }   # null host = same as ingress
+ingress:        { enabled: false, className: null, host: forms.example.org, path: /, tls: { enabled: true, ... } }
+ingressRespond: { enabled: false, host: null,      path: /f }   # null host = same as ingress; annotations for rate limits
 ingressAdmin:   { enabled: false, path: /admin, annotations: {} }
-ingressMedia:   { enabled: false, path: /media/(.*) }
 
 backend:
   replicas: 3
@@ -79,22 +80,17 @@ backend:
   pdb:             { enabled: true, minAvailable: 1 }
   celeryWorkers:
     - name: default
-      queues: [default, mail]
+      queues: [celery, mail]      # mails are routed to "mail" (CELERY_TASK_ROUTES), the rest to "celery"
       replicas: 1
-      args: ["celery", "-A", "forms_project.celery_app", "worker", "-Q", "default,mail", "-l", "INFO", "-n", "forms-default@%h"]
-    - name: drive
-      queues: [drive]
-      replicas: 1
-      args: ["celery", "-A", "forms_project.celery_app", "worker", "-Q", "drive", "-l", "INFO", "-n", "forms-drive@%h"]
+      # args default: celery -A forms_project.celery_app worker -Q celery,mail -l INFO -n forms-default@%h
   celeryBeat:  { enabled: true }
   themeCustomization: { enabled: false, file: "" }
 
 frontend:
-  image: { repository: lasuite/forms-frontend, tag: latest }
+  image: { repository: ghcr.io/wqrld/forms-frontend, tag: latest }
   replicas: 3
   autoscaling: { enabled: false }
 
-posthog: { ingress: { enabled: false } }
 ```
 
 ### Configuration & secrets

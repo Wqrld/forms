@@ -1,0 +1,22 @@
+{{- range $component := list "backend" "frontend" }}
+{{- $values := index $.Values $component }}
+{{- if $values.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "forms.fullname" $ }}-{{ $component }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "forms.common.labels" (list $ $component) | nindent 4 }}
+spec:
+  {{- if hasKey $values.pdb "maxUnavailable" }}
+  maxUnavailable: {{ $values.pdb.maxUnavailable }}
+  {{- else }}
+  minAvailable: {{ $values.pdb.minAvailable | default 1 }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "forms.common.selectorLabels" (list $ $component) | nindent 6 }}
+{{- end }}
+{{- end }}

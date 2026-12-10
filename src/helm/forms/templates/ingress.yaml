@@ -1,0 +1,32 @@
+{{- if .Values.ingress.enabled -}}
+{{- $fullName := include "forms.fullname" . -}}
+{{- $frontend := dict "service" (include "forms.frontend.fullname" .) "port" .Values.frontend.service.port -}}
+{{- $backend := dict "service" (include "forms.backend.fullname" .) "port" .Values.backend.service.port -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- include "forms.ingress.tls" (dict "ingress" .Values.ingress "host" .Values.ingress.host "defaultSecretName" (printf "%s-tls" $fullName)) | nindent 2 }}
+  rules:
+    {{- range $host := compact (prepend .Values.ingress.hosts .Values.ingress.host) }}
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          {{- include "forms.ingress.path" (merge (dict "path" $.Values.ingress.path) $frontend) | nindent 10 }}
+          {{- include "forms.ingress.path" (merge (dict "path" "/api") $backend) | nindent 10 }}
+          {{- with $.Values.ingress.customBackends }}
+          {{- toYaml . | nindent 10 }}
+          {{- end }}
+    {{- end }}
+{{- end }}

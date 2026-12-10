@@ -1,0 +1,72 @@
+name: Helm chart
+run-name: Helm chart
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/helm/**"
+      - ".github/workflows/helm.yml"
+  pull_request:
+    paths:
+      - "src/helm/**"
+      - ".github/workflows/helm.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        env:
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Helm lint
+        run: |
+          set -e
+          helm lint src/helm/forms
+          helm lint src/helm/forms -f src/helm/values.example.yaml
+          helm lint src/helm/forms -f src/helm/forms/ci/all-enabled-values.yaml
+
+      - name: Helm template and kubeconform
+        run: |
+          set -e
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          for values in "" "-f src/helm/values.example.yaml" "-f src/helm/forms/ci/all-enabled-values.yaml"; do
+            echo "################### helm template ${values:-defaults} ###################"
+            # shellcheck disable=SC2086
+            helm template forms src/helm/forms $values | ./kubeconform -strict -summary -ignore-missing-schemas
+          done
+
+      - name: Chart README is up to date
+        run: |
+          set -e
+          cp src/helm/forms/README.md /tmp/README.committed.md
+          (cd src/helm/forms && ./generate-readme.sh)
+          diff -u /tmp/README.committed.md src/helm/forms/README.md
+
+  helmfile-lint:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/helmfile/helmfile:v0.171.0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Helmfile lint
+        shell: bash
+        run: |
+          set -e
+          HELMFILE=src/helm/helmfile.yaml.gotmpl
+          environments=$(awk 'BEGIN {in_env=0} /^environments:/ {in_env=1; next} /^---/ {in_env=0} in_env && /^  [^ ]/ {gsub(/^  /,""); gsub(/:.*$/,""); print}' "$HELMFILE")
+          for env in $environments; do
+            echo "################### $env lint ###################"
+            helmfile -e "$env" lint -f "$HELMFILE" || exit 1
+          done

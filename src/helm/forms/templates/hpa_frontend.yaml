@@ -1,0 +1,3 @@
+{{- if .Values.frontend.autoscaling.enabled -}}
+{{- include "forms.hpa" (list . "frontend" (include "forms.frontend.fullname" .) .Values.frontend.autoscaling) }}
+{{- end }}

@@ -1,0 +1,100 @@
+{{- /*
+One Deployment per celery worker pool (backend.celeryWorkers): by default
+"default" (default + mail queues) and "drive" (Drive spreadsheet syncs), so that
+slow Drive calls never delay emails.
+*/ -}}
+{{- $envVars := include "forms.common.env" (list . .Values.backend) -}}
+{{- $fullName := include "forms.backend.fullname" . -}}
+{{- range $worker := .Values.backend.celeryWorkers }}
+{{- $component := printf "backend-celery-worker-%s" $worker.name }}
+{{- $node := printf "%s-%s" (include "forms.name" $) $worker.name }}
+{{- $probes := $worker.probes | default dict }}
+{{- $pingProbe := include "forms.celery.pingProbe" (dict "app" $.Values.backend.celeryApp "node" $node) | fromYaml }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullName }}-celery-{{ $worker.name }}
+  namespace: {{ $.Release.Namespace | quote }}
+  annotations:
+    {{- with $.Values.backend.dpAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  labels:
+    {{- include "forms.common.labels" (list $ $component) | nindent 4 }}
+spec:
+  replicas: {{ $worker.replicas }}
+  selector:
+    matchLabels:
+      {{- include "forms.common.selectorLabels" (list $ $component) | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with $.Values.backend.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "forms.common.selectorLabels" (list $ $component) | nindent 8 }}
+    spec:
+      {{- include "forms.imagePullSecrets" $ | nindent 6 }}
+      shareProcessNamespace: {{ $.Values.backend.shareProcessNamespace }}
+      containers:
+        {{- with $.Values.backend.sidecars }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        - name: {{ $.Chart.Name }}
+          {{- include "forms.image" (list $ $.Values.backend) | nindent 10 }}
+          {{- with $worker.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          args:
+            {{- if $worker.args }}
+            {{- toYaml $worker.args | nindent 12 }}
+            {{- else }}
+            - celery
+            - -A
+            - {{ $.Values.backend.celeryApp }}
+            - worker
+            {{- with $worker.queues }}
+            - -Q
+            - {{ join "," . }}
+            {{- end }}
+            - -l
+            - INFO
+            - -n
+            - {{ $node }}@%h
+            {{- end }}
+          env:
+            {{- if $envVars}}
+            {{- $envVars | indent 12 }}
+            {{- end }}
+          {{- with $.Values.backend.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          livenessProbe:
+            {{- include "forms.probes.abstract" ($probes.liveness | default $pingProbe) | nindent 12 }}
+          readinessProbe:
+            {{- include "forms.probes.abstract" ($probes.readiness | default (merge (dict "initialDelaySeconds" 20 "periodSeconds" 30) $pingProbe)) | nindent 12 }}
+          {{- with ($worker.resources | default $.Values.backend.resources) }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            {{- include "forms.volumeMounts" (dict "values" $.Values.backend) | nindent 12 }}
+      {{- with $.Values.backend.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.backend.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.backend.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        {{- include "forms.volumes" (dict "top" $ "values" $.Values.backend "fullName" $fullName) | nindent 8 }}
+{{- end }}

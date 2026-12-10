@@ -1,0 +1,90 @@
+{{- /*
+Celery beat schedules the periodic tasks (digests, purge, retention, Drive sync
+safety net, quota and waitlist housekeeping). It must never run twice: one
+replica, replaced with the Recreate strategy, never autoscaled.
+*/ -}}
+{{- if .Values.backend.celeryBeat.enabled -}}
+{{- $envVars := include "forms.common.env" (list . .Values.backend) -}}
+{{- $fullName := include "forms.backend.fullname" . -}}
+{{- $component := "backend-celery-beat" -}}
+{{- $probes := .Values.backend.celeryBeat.probes | default dict -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullName }}-celery-beat
+  namespace: {{ .Release.Namespace | quote }}
+  annotations:
+    {{- with .Values.backend.dpAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  labels:
+    {{- include "forms.common.labels" (list . $component) | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "forms.common.selectorLabels" (list . $component) | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.backend.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "forms.common.selectorLabels" (list . $component) | nindent 8 }}
+    spec:
+      {{- include "forms.imagePullSecrets" . | nindent 6 }}
+      shareProcessNamespace: {{ .Values.backend.shareProcessNamespace }}
+      containers:
+        {{- with .Values.backend.sidecars }}
+          {{- toYaml . | nindent 8 }}
+        {{- end }}
+        - name: {{ .Chart.Name }}
+          {{- include "forms.image" (list . .Values.backend) | nindent 10 }}
+          {{- with .Values.backend.celeryBeat.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.backend.celeryBeat.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            {{- if $envVars}}
+            {{- $envVars | indent 12 }}
+            {{- end }}
+          {{- with .Values.backend.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $probes.liveness }}
+          livenessProbe:
+            {{- include "forms.probes.abstract" . | nindent 12 }}
+          {{- end }}
+          {{- with $probes.readiness }}
+          readinessProbe:
+            {{- include "forms.probes.abstract" . | nindent 12 }}
+          {{- end }}
+          {{- with (.Values.backend.celeryBeat.resources | default .Values.backend.resources) }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            {{- include "forms.volumeMounts" (dict "values" .Values.backend) | nindent 12 }}
+      {{- with .Values.backend.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.backend.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.backend.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        {{- include "forms.volumes" (dict "top" . "values" .Values.backend "fullName" $fullName) | nindent 8 }}
+{{- end }}

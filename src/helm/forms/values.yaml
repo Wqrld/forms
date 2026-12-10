@@ -1,0 +1,598 @@
+# Default values for forms.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+## @section General configuration
+
+## @param image.repository Repository to use to pull forms's backend container image
+## @param image.tag forms's backend container tag
+## @param image.pullPolicy Container image pull policy
+## @extra image.credentials.name Name of an existing docker-registry Secret, used as imagePullSecrets by every pod
+image:
+  repository: ghcr.io/wqrld/forms-backend
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+## @param nameOverride Override the chart name
+## @param fullnameOverride Override the full application name
+nameOverride: ""
+fullnameOverride: ""
+
+## @skip commonEnvVars
+## Environment variables shared by backend, celery workers, beat, jobs and frontend
+commonEnvVars: &commonEnvVars
+  <<: []
+
+## @param ingress.enabled whether to enable the Ingress or not
+## @param ingress.className IngressClass to use for the Ingress
+## @param ingress.host Host for the Ingress
+## @param ingress.path Path to use for the Ingress
+ingress:
+  enabled: false
+  className: null
+  host: forms.example.org
+  path: /
+  ## @param ingress.hosts Additional host to configure for the Ingress
+  hosts: []
+  #  - chart-example.local
+  ## @param ingress.tls.enabled Whether to enable TLS for the Ingress
+  ## @param ingress.tls.secretName Secret name for TLS config
+  ## @skip ingress.tls.additional
+  ## @extra ingress.tls.additional[].secretName Secret name for additional TLS config
+  ## @extra ingress.tls.additional[].hosts[] Hosts for additional TLS config
+  tls:
+    enabled: true
+    secretName: null
+    additional: []
+
+  ## @param ingress.customBackends Add custom backends to ingress
+  customBackends: []
+
+  ## @param ingress.annotations Annotations to add to the Ingress
+  annotations: {}
+
+## Optional Ingress of the respond pages (/f/<slug>), for controller level rate
+## limits (annotations) and/or a host of their own (e.g. f.example.org). It does
+## NOT touch headers: framing rules (embeddable /f/, DENY elsewhere) come from the
+## frontend nginx and must not be overridden by the ingress controller.
+## @param ingressRespond.enabled whether to enable the respond Ingress or not. Also requires ingress.enabled, and is only useful with annotations or a host of its own
+## @param ingressRespond.className IngressClass to use for the Ingress, ingress.className when null
+## @param ingressRespond.host Host for the respond pages, ingress.host when null. A host of its own also routes / to the frontend and /api to the backend
+## @param ingressRespond.path Path of the respond pages
+ingressRespond:
+  enabled: false
+  className: null
+  host: null
+  path: /f
+  ## @param ingressRespond.hosts Additional host to configure for the Ingress
+  hosts: []
+  ## @param ingressRespond.tls.enabled Whether to enable TLS for the Ingress
+  ## @param ingressRespond.tls.secretName Secret name for TLS config, the one of the main Ingress when null
+  ## @skip ingressRespond.tls.additional
+  ## @extra ingressRespond.tls.additional[].secretName Secret name for additional TLS config
+  ## @extra ingressRespond.tls.additional[].hosts[] Hosts for additional TLS config
+  tls:
+    enabled: true
+    secretName: null
+    additional: []
+
+  ## @param ingressRespond.annotations Annotations to add to the Ingress, e.g. nginx.ingress.kubernetes.io/limit-rps
+  annotations: {}
+
+## @param ingressAdmin.enabled whether to enable the Ingress or not
+## @param ingressAdmin.className IngressClass to use for the Ingress
+## @param ingressAdmin.host Host for the Ingress
+## @param ingressAdmin.path Path to use for the Ingress
+ingressAdmin:
+  enabled: false
+  className: null
+  host: forms.example.org
+  path: /admin
+  ## @param ingressAdmin.hosts Additional host to configure for the Ingress
+  hosts: []
+  #  - chart-example.local
+  ## @param ingressAdmin.tls.enabled Whether to enable TLS for the Ingress
+  ## @param ingressAdmin.tls.secretName Secret name for TLS config
+  ## @skip ingressAdmin.tls.additional
+  ## @extra ingressAdmin.tls.additional[].secretName Secret name for additional TLS config
+  ## @extra ingressAdmin.tls.additional[].hosts[] Hosts for additional TLS config
+  tls:
+    enabled: true
+    secretName: null
+    additional: []
+
+  ## @param ingressAdmin.annotations Annotations to add to the Ingress, e.g. nginx.ingress.kubernetes.io/whitelist-source-range
+  annotations: {}
+
+## @section backend
+
+backend:
+  ## @param backend.command Override the backend container command
+  command: []
+
+  ## @param backend.args Override the backend container args
+  args: []
+
+  ## @param backend.replicas Amount of backend replicas, ignored when backend.autoscaling.enabled
+  replicas: 3
+
+  ## @param backend.shareProcessNamespace Enable share process namespace between containers
+  shareProcessNamespace: false
+
+  ## @param backend.sidecars Add sidecars containers to backend deployment
+  sidecars: []
+
+  ## The migrate Job runs as a Helm hook before each install/upgrade, so that the
+  ## new pods never start on an old schema. Set to {} when deploying without Helm
+  ## hooks (Argo CD, helmfile template...): the plain Job is then replaced on sync.
+  ## @param backend.migrateJobAnnotations Annotations of the migrate Job (Helm hook by default)
+  ## @skip backend.migrateJobAnnotations
+  migrateJobAnnotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-1"
+    helm.sh/hook-delete-policy: before-hook-creation
+
+  ## @param backend.createsuperuserJobAnnotations Annotations of the createsuperuser Job (Helm hook by default)
+  ## @skip backend.createsuperuserJobAnnotations
+  createsuperuserJobAnnotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+
+  ## @param backend.jobs.ttlSecondsAfterFinished Period to wait before remove jobs
+  ## @param backend.jobs.backoffLimit Numbers of jobs retries
+  jobs:
+    ttlSecondsAfterFinished: 30
+    backoffLimit: 2
+
+  ## Container security context of every backend pod (web, workers, beat, jobs). The image
+  ## runs as 1001:127 and works with a read-only root filesystem: the chart mounts an
+  ## emptyDir on /tmp (gunicorn, celery beat schedule).
+  ## @skip backend.securityContext Configure backend container security context
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 127
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: RuntimeDefault
+
+  ## @param backend.envVars Configure backend container environment variables (also used by celery workers, beat, jobs and cronjobs)
+  ## @extra backend.envVars.BY_VALUE Example environment variable by setting value directly
+  ## @extra backend.envVars.FROM_CONFIGMAP.configMapKeyRef.name Name of a ConfigMap when configuring env vars from a ConfigMap
+  ## @extra backend.envVars.FROM_CONFIGMAP.configMapKeyRef.key Key within a ConfigMap when configuring env vars from a ConfigMap
+  ## @extra backend.envVars.FROM_SECRET.secretKeyRef.name Name of a Secret when configuring env vars from a Secret
+  ## @extra backend.envVars.FROM_SECRET.secretKeyRef.key Key within a Secret when configuring env vars from a Secret
+  ## @skip backend.envVars
+  envVars:
+    <<: *commonEnvVars
+    DJANGO_SETTINGS_MODULE: forms_project.settings
+    DJANGO_CONFIGURATION: Production
+    # Number of reverse proxies in front of Django (the ingress controller): the
+    # per-IP throttles of the public respond endpoint trust that many X-Forwarded-For
+    # entries. Add one per extra proxy/CDN. Required for correct client IPs.
+    DJANGO_NUM_PROXIES: "1"
+    # The image's HOME is not writable: keep libraries away from "/".
+    HOME: /tmp
+    #
+    # --- Settings a deployer must provide (see docs/installation/kubernetes.md) ---
+    # Every value can be a plain string or a secretKeyRef / configMapKeyRef map.
+    # DJANGO_SECRET_KEY:  { secretKeyRef: { name: forms-backend, key: DJANGO_SECRET_KEY } }
+    # DJANGO_ALLOWED_HOSTS: forms.example.org
+    # DJANGO_CSRF_TRUSTED_ORIGINS: https://forms.example.org
+    # DB_HOST / DB_NAME / DB_USER / DB_PORT / DB_PASSWORD (secret)
+    # REDIS_URL: redis://redis:6379/1            (cache, sessions, throttles)
+    # DJANGO_CELERY_BROKER_URL: redis://redis:6379/0
+    # AWS_S3_ENDPOINT_URL / AWS_S3_REGION_NAME / AWS_STORAGE_BUCKET_NAME / AWS_S3_ACCESS_KEY_ID / AWS_S3_SECRET_ACCESS_KEY (secret)
+    # OIDC_OP_* endpoints, OIDC_RP_CLIENT_ID, OIDC_RP_CLIENT_SECRET (secret), OIDC_RP_SCOPES: "openid email"
+    # OIDC_REDIRECT_ALLOWED_HOSTS, LOGIN_REDIRECT_URL, LOGIN_REDIRECT_URL_FAILURE, LOGOUT_REDIRECT_URL
+    # DJANGO_EMAIL_HOST / DJANGO_EMAIL_PORT / DJANGO_EMAIL_HOST_USER / DJANGO_EMAIL_HOST_PASSWORD (secret)
+    # DJANGO_EMAIL_FROM: forms@example.org, DJANGO_EMAIL_URL_APP: https://forms.example.org, DJANGO_EMAIL_USE_TLS
+    # Drive integration (off by default): DRIVE_INTEGRATION_ENABLED, DRIVE_AUTH_MODE: direct (never fake),
+    #   DRIVE_API_URL: https://drive.example.org/api/v1.0, DRIVE_APP_URL, DRIVE_TOKEN_ENCRYPTION_KEY (secret, Fernet key),
+    #   OIDC_STORE_REFRESH_TOKEN_KEY (secret), DRIVE_OIDC_EXTRA_SCOPES, DRIVE_SYNC_DEBOUNCE_SECONDS
+    # Notifications and limits: NOTIFY_BURST_THRESHOLD, NOTIFY_BURST_WINDOW, NOTIFICATION_DIGEST_HOUR,
+    #   FORMS_RESPONDENT_RECEIPT_MODE, FORMS_EXPORT_ASYNC_THRESHOLD, FORMS_EXPORT_RETENTION_HOURS,
+    #   FORMS_MAX_QUESTIONS, FORMS_MAX_RESPONSES_PER_FORM, THROTTLE_RESPONSE_SUBMIT, THROTTLE_RESPONSE_SUBMIT_FORM
+    # Frontend: FRONTEND_THEME, FRONTEND_HIDE_GAUFRE, FRONTEND_CSS_URL, FRONTEND_JS_URL, THEME_CUSTOMIZATION_FILE_PATH
+    # Misc: SENTRY_DSN, POSTHOG_KEY, POSTHOG_HOST, DJANGO_LANGUAGE_CODE, DJANGO_SECURE_HSTS_SECONDS
+
+  ## @param backend.podAnnotations Annotations to add to the backend Pod
+  podAnnotations: {}
+
+  ## @param backend.dpAnnotations Annotations to add to the backend Deployment
+  dpAnnotations: {}
+
+  ## @param backend.service.type backend Service type
+  ## @param backend.service.port backend Service listening port
+  ## @param backend.service.targetPort backend container listening port
+  ## @param backend.service.annotations Annotations to add to the backend Service
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8000
+    annotations: {}
+
+  ## @param backend.migrate.command backend migrate command
+  ## @param backend.migrate.restartPolicy backend migrate job restart policy
+  migrate:
+    command:
+      - "python"
+      - "manage.py"
+      - "migrate"
+      - "--no-input"
+    restartPolicy: Never
+
+  ## @param backend.createsuperuser.enabled Create the Django admin superuser with a job (from DJANGO_SUPERUSER_EMAIL / DJANGO_SUPERUSER_PASSWORD)
+  ## @param backend.createsuperuser.command backend createsuperuser command
+  ## @param backend.createsuperuser.restartPolicy backend createsuperuser job restart policy
+  createsuperuser:
+    enabled: false
+    command:
+      - "/bin/sh"
+      - "-c"
+      - |
+        python manage.py createsuperuser --email $DJANGO_SUPERUSER_EMAIL --password $DJANGO_SUPERUSER_PASSWORD
+    restartPolicy: Never
+
+  ## @extra backend.job job dedicated to run a random management command, for example after a deployment
+  ## @param backend.job.name The name to use to describe this job
+  ## @param backend.job.command The management command to execute
+  ## @param backend.job.restartPolicy The restart policy for the job.
+  ## @extra backend.job.annotations Annotations to add to the job [default: argocd.argoproj.io/hook: PostSync]
+  ## @skip backend.job.annotations.argocd.argoproj.io/hook
+  job:
+    name: ""
+    command: []
+    restartPolicy: Never
+    annotations:
+      argocd.argoproj.io/hook: PostSync
+
+  # List of cronjob to add. Periodic tasks of Forms (digests, purge, retention,
+  # Drive sync safety net) run in celery beat; cronjobs are for extra commands.
+  # cronjobs:
+  #   - name: reset-database
+  #     schedule: "0 */2 * * *"
+  #     command:
+  #       - "/bin/sh"
+  #       - "-c"
+  #       - python manage.py flush --no-input
+  ## @param backend.cronjobs Cronjob name, schedule, command
+  cronjobs: []
+
+  ## @param backend.themeCustomization.enabled Enable theme customization
+  ## @param backend.themeCustomization.file_content Content of the theme customization file. Must be a json object.
+  ## @param backend.themeCustomization.mount_path Path where the customization file will be mounted in the backend deployment.
+  themeCustomization:
+    enabled: false
+    file_content: ""
+    mount_path: /app/forms_project/configuration/theme
+
+  ## @param backend.celeryApp Celery application used by workers, beat and their probes
+  celeryApp: forms_project.celery_app
+
+  ## @skip backend.celeryWorkers List of celery worker Deployments, one per pool
+  ## Each entry supports: name, queues, replicas, command, args, resources, probes.
+  ## args defaults to `celery -A <celeryApp> worker -Q <queues> -l INFO -n forms-<name>@%h`
+  ## and probes to a `celery inspect ping` of that node. Mails are routed to the `mail`
+  ## queue (CELERY_TASK_ROUTES), everything else to the default `celery` queue: a worker
+  ## must consume both. Add a pool (e.g. a "drive" one) only once tasks are routed to its queue.
+  celeryWorkers:
+    - name: default
+      queues: [celery, mail]
+      replicas: 1
+      command: []
+      args: []
+      resources: {}
+      probes: {}
+
+  ## Celery beat schedules the periodic tasks (Drive sync safety net every 15 min, hourly daily-digest
+  ## run, hourly purge of expired exports). It is a strict singleton: one
+  ## replica, replaced with the Recreate strategy, never autoscaled.
+  ## @param backend.celeryBeat.enabled Enable or disable the celery beat deployment
+  ## @param backend.celeryBeat.command Override the celery beat container command
+  ## @param backend.celeryBeat.args Override the celery beat container args
+  ## @param backend.celeryBeat.resources Resource requirements for the celery beat container
+  ## @param backend.celeryBeat.probes Probes of the celery beat container
+  celeryBeat:
+    enabled: true
+    command: []
+    args:
+      [
+        "celery",
+        "-A",
+        "forms_project.celery_app",
+        "beat",
+        "-l",
+        "INFO",
+        "--schedule=/tmp/celerybeat-schedule",
+      ]
+    resources: {}
+    probes: {}
+
+  ## @param backend.probes.liveness.path [nullable] Configure path for backend HTTP liveness probe
+  ## @param backend.probes.liveness.initialDelaySeconds [nullable] Configure initial delay for backend liveness probe
+  ## @param backend.probes.liveness.timeoutSeconds [nullable] Configure timeout for backend liveness probe
+  ## @param backend.probes.liveness.periodSeconds [nullable] Configure period for backend liveness probe
+  ## @param backend.probes.liveness.failureThreshold [nullable] Configure failure threshold for backend liveness probe
+  ## @param backend.probes.readiness.path [nullable] Configure path for backend HTTP readiness probe
+  ## @param backend.probes.readiness.initialDelaySeconds [nullable] Configure initial delay for backend readiness probe
+  ## @param backend.probes.readiness.timeoutSeconds [nullable] Configure timeout for backend readiness probe
+  ## @param backend.probes.readiness.periodSeconds [nullable] Configure period for backend readiness probe
+  ## @param backend.probes.readiness.failureThreshold [nullable] Configure failure threshold for backend readiness probe
+  ## @param backend.probes.startup.path [nullable] Configure path for backend HTTP startup probe
+  ## @param backend.probes.startup.initialDelaySeconds [nullable] Configure initial delay for backend startup probe
+  ## @param backend.probes.startup.timeoutSeconds [nullable] Configure timeout for backend startup probe
+  ## @param backend.probes.startup.periodSeconds [nullable] Configure period for backend startup probe
+  ## @param backend.probes.startup.failureThreshold [nullable] Configure failure threshold for backend startup probe
+  probes:
+    liveness:
+      path: /__lbheartbeat__
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      failureThreshold: 3
+      timeoutSeconds: 2
+    readiness:
+      path: /__heartbeat__
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      failureThreshold: 3
+      timeoutSeconds: 5
+    startup:
+      path: /__lbheartbeat__
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      failureThreshold: 30
+      timeoutSeconds: 2
+
+  ## @param backend.resources.requests.cpu CPU request of the backend containers (web, workers, beat, jobs)
+  ## @param backend.resources.requests.memory Memory request of the backend containers
+  ## @param backend.resources.limits.memory Memory limit of the backend containers
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+  ## @param backend.nodeSelector Node selector for the backend Pod
+  nodeSelector: {}
+
+  ## @param backend.tolerations Tolerations for the backend Pod
+  tolerations: []
+
+  ## @param backend.affinity Affinity for the backend Pod
+  affinity: {}
+
+  ## @param backend.persistence Additional volumes to create and mount on the backend. Used for debugging purposes
+  ## @extra backend.persistence.volume-name.size Size of the additional volume
+  ## @extra backend.persistence.volume-name.type Type of the additional volume, persistentVolumeClaim or emptyDir
+  ## @extra backend.persistence.volume-name.mountPath Path where the volume should be mounted to
+  persistence: {}
+
+  ## @param backend.extraVolumeMounts Additional volumes to mount on the backend.
+  extraVolumeMounts: []
+
+  ## @param backend.extraVolumes Additional volumes to mount on the backend.
+  extraVolumes: []
+
+  ## Submissions spike when a public form link is shared widely.
+  ## @param backend.autoscaling.enabled Enable a HorizontalPodAutoscaler for the backend web pods
+  ## @param backend.autoscaling.minReplicas Minimum amount of backend replicas
+  ## @param backend.autoscaling.maxReplicas Maximum amount of backend replicas
+  ## @param backend.autoscaling.targetCPUUtilizationPercentage Target average CPU utilization (requires backend.resources.requests.cpu)
+  ## @param backend.autoscaling.targetMemoryUtilizationPercentage [nullable] Target average memory utilization
+  autoscaling:
+    enabled: false
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: null
+
+  ## @param backend.pdb.enabled Enable pdb on backend
+  ## @param backend.pdb.minAvailable Minimum amount of backend pods available during a voluntary disruption
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+## @section frontend
+
+frontend:
+  ## @param frontend.image.repository Repository to use to pull forms's frontend container image
+  ## @param frontend.image.tag forms's frontend container tag
+  ## @param frontend.image.pullPolicy frontend container image pull policy
+  image:
+    repository: ghcr.io/wqrld/forms-frontend
+    pullPolicy: IfNotPresent
+    tag: "latest"
+
+  ## @param frontend.command Override the frontend container command
+  command: []
+
+  ## @param frontend.args Override the frontend container args
+  args: []
+
+  ## @param frontend.replicas Amount of frontend replicas, ignored when frontend.autoscaling.enabled
+  replicas: 3
+
+  ## @param frontend.shareProcessNamespace Enable share process namespace between containers
+  shareProcessNamespace: false
+
+  ## @param frontend.sidecars Add sidecars containers to frontend deployment
+  sidecars: []
+
+  ## nginx-unprivileged on port 8080, as 1001:127; the chart mounts an emptyDir on /tmp.
+  ## @skip frontend.securityContext Configure frontend container security context
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 127
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: RuntimeDefault
+
+  ## @param frontend.envVars Configure frontend container environment variables
+  ## @extra frontend.envVars.BY_VALUE Example environment variable by setting value directly
+  ## @extra frontend.envVars.FROM_CONFIGMAP.configMapKeyRef.name Name of a ConfigMap when configuring env vars from a ConfigMap
+  ## @extra frontend.envVars.FROM_CONFIGMAP.configMapKeyRef.key Key within a ConfigMap when configuring env vars from a ConfigMap
+  ## @extra frontend.envVars.FROM_SECRET.secretKeyRef.name Name of a Secret when configuring env vars from a Secret
+  ## @extra frontend.envVars.FROM_SECRET.secretKeyRef.key Key within a Secret when configuring env vars from a Secret
+  ## @skip frontend.envVars
+  envVars:
+    <<: *commonEnvVars
+
+  ## @param frontend.podAnnotations Annotations to add to the frontend Pod
+  podAnnotations: {}
+
+  ## @param frontend.dpAnnotations Annotations to add to the frontend Deployment
+  dpAnnotations: {}
+
+  ## @param frontend.service.type frontend Service type
+  ## @param frontend.service.port frontend Service listening port
+  ## @param frontend.service.targetPort frontend container listening port
+  ## @param frontend.service.annotations Annotations to add to the frontend Service
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+    annotations: {}
+
+  ## @skip frontend.probes Configure probe for frontend
+  ## @extra frontend.probes.liveness.path Configure path for frontend HTTP liveness probe
+  ## @extra frontend.probes.liveness.initialDelaySeconds Configure initial delay for frontend liveness probe
+  ## @extra frontend.probes.startup.path Configure path for frontend HTTP startup probe
+  ## @extra frontend.probes.startup.initialDelaySeconds Configure initial delay for frontend startup probe
+  ## @extra frontend.probes.readiness.path Configure path for frontend HTTP readiness probe
+  ## @extra frontend.probes.readiness.initialDelaySeconds Configure initial delay for frontend readiness probe
+  probes:
+    liveness:
+      path: /
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      failureThreshold: 3
+      timeoutSeconds: 2
+    readiness:
+      path: /
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      failureThreshold: 3
+      timeoutSeconds: 2
+    startup:
+      path: /
+      initialDelaySeconds: 2
+      periodSeconds: 3
+      failureThreshold: 20
+      timeoutSeconds: 2
+
+  ## @param frontend.resources.requests.cpu CPU request of the frontend container
+  ## @param frontend.resources.requests.memory Memory request of the frontend container
+  ## @param frontend.resources.limits.memory Memory limit of the frontend container
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+  ## @param frontend.nodeSelector Node selector for the frontend Pod
+  nodeSelector: {}
+
+  ## @param frontend.tolerations Tolerations for the frontend Pod
+  tolerations: []
+
+  ## @param frontend.affinity Affinity for the frontend Pod
+  affinity: {}
+
+  ## @param frontend.persistence Additional volumes to create and mount on the frontend. Used for debugging purposes
+  ## @extra frontend.persistence.volume-name.size Size of the additional volume
+  ## @extra frontend.persistence.volume-name.type Type of the additional volume, persistentVolumeClaim or emptyDir
+  ## @extra frontend.persistence.volume-name.mountPath Path where the volume should be mounted to
+  persistence: {}
+
+  ## @param frontend.extraVolumeMounts Additional volumes to mount on the frontend.
+  extraVolumeMounts: []
+
+  ## @param frontend.extraVolumes Additional volumes to mount on the frontend.
+  extraVolumes: []
+
+  ## @param frontend.autoscaling.enabled Enable a HorizontalPodAutoscaler for the frontend
+  ## @param frontend.autoscaling.minReplicas Minimum amount of frontend replicas
+  ## @param frontend.autoscaling.maxReplicas Maximum amount of frontend replicas
+  ## @param frontend.autoscaling.targetCPUUtilizationPercentage Target average CPU utilization (requires frontend.resources.requests.cpu)
+  ## @param frontend.autoscaling.targetMemoryUtilizationPercentage [nullable] Target average memory utilization
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: null
+
+  ## @param frontend.pdb.enabled Enable pdb on frontend
+  ## @param frontend.pdb.minAvailable Minimum amount of frontend pods available during a voluntary disruption
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+## @section Network policies
+
+## Restrict the traffic of the pods. The frontend and the backend web pods only
+## accept connections from the ingress controller (plus extraIngress). Egress
+## of the backend pods (web, workers, beat, jobs) is only restricted when
+## networkPolicy.backend.egress lists rules (Postgres, Redis, S3, SMTP, IdP,
+## Drive, Menshen...): DNS is then allowed on top of them.
+## @param networkPolicy.enabled Create NetworkPolicies for the frontend and backend pods
+## @skip networkPolicy.ingressController.namespaceSelector Namespace selector of the ingress controller pods
+## @param networkPolicy.ingressController.podSelector Pod selector of the ingress controller pods
+## @param networkPolicy.backend.extraIngress Additional ingress rules of the backend pods (e.g. from Prometheus)
+## @param networkPolicy.backend.egress Egress rules of the backend pods. Egress is not restricted when empty
+## @param networkPolicy.frontend.extraIngress Additional ingress rules of the frontend pods
+networkPolicy:
+  enabled: false
+  ingressController:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress-nginx
+    podSelector: {}
+  backend:
+    extraIngress: []
+    egress: []
+    # - to:
+    #     - ipBlock:
+    #         cidr: 10.0.0.0/8
+    #   ports:
+    #     - port: 5432
+    #     - port: 6379
+  frontend:
+    extraIngress: []
+
+## @section Monitoring
+
+## ServiceMonitor for a Prometheus Operator, scraping the metrics endpoint of
+## the backend web pods. NOTE: the backend does not expose /metrics yet (no
+## django-prometheus), keep this disabled until it does.
+## @param serviceMonitor.enabled Create a ServiceMonitor for the backend
+## @param serviceMonitor.namespace Namespace the ServiceMonitor is created in, the release one when empty
+## @param serviceMonitor.labels Labels of the ServiceMonitor, which the Prometheus Operator selects it by (e.g. release: kube-prometheus-stack)
+## @param serviceMonitor.annotations Annotations of the ServiceMonitor
+## @param serviceMonitor.path Path of the metrics endpoint
+## @param serviceMonitor.interval Scrape interval, the Prometheus default when empty
+## @param serviceMonitor.scrapeTimeout Scrape timeout, the Prometheus default when empty
+## @param serviceMonitor.bearerTokenSecret [object] Secret key selector (name, key) of a bearer token the scrape presents, none when empty
+## @param serviceMonitor.relabelings Relabelings of the targets, before the scrape
+## @param serviceMonitor.metricRelabelings Relabelings of the samples, after the scrape
+serviceMonitor:
+  enabled: false
+  namespace: ""
+  labels: {}
+  annotations: {}
+  path: /metrics
+  interval: ""
+  scrapeTimeout: ""
+  bearerTokenSecret: {}
+  relabelings: []
+  metricRelabelings: []

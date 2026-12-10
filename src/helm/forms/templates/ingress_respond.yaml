@@ -1,0 +1,54 @@
+{{- /*
+Respond pages (/f/<slug>): served by the frontend like the rest of the app, but
+behind an Ingress of their own so that they can be embedded in other sites
+(CSP frame-ancestors from ingressRespond.frameAncestors) and get controller
+level rate limits (ingressRespond.annotations). On a host of their own
+(ingressRespond.host), the frontend and the API are routed there too.
+*/ -}}
+{{- if and .Values.ingress.enabled .Values.ingressRespond.enabled -}}
+{{- $fullName := include "forms.fullname" . -}}
+{{- $respond := .Values.ingressRespond -}}
+{{- $host := $respond.host | default .Values.ingress.host -}}
+{{- $ownHost := and $respond.host (ne $respond.host .Values.ingress.host) -}}
+{{- $frontend := dict "service" (include "forms.frontend.fullname" .) "port" .Values.frontend.service.port -}}
+{{- $backend := dict "service" (include "forms.backend.fullname" .) "port" .Values.backend.service.port -}}
+{{- $annotations := dict -}}
+{{- with $respond.frameAncestors }}
+{{- $_ := set $annotations "nginx.ingress.kubernetes.io/configuration-snippet" (printf "more_clear_headers \"X-Frame-Options\";\nmore_set_headers \"Content-Security-Policy: frame-ancestors %s\";\n" .) }}
+{{- end }}
+{{- $annotations = merge (deepCopy ($respond.annotations | default dict)) $annotations }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullName }}-respond
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.labels" . | nindent 4 }}
+  {{- with $annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with ($respond.className | default .Values.ingress.className) }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- $tls := deepCopy $respond.tls }}
+  {{- if not $tls.secretName }}
+  {{- $_ := set $tls "secretName" (.Values.ingress.tls.secretName | default (printf "%s-tls" $fullName)) }}
+  {{- if $ownHost }}
+  {{- $_ := set $tls "secretName" (printf "%s-respond-tls" $fullName) }}
+  {{- end }}
+  {{- end }}
+  {{- include "forms.ingress.tls" (dict "ingress" (dict "tls" $tls) "host" $host) | nindent 2 }}
+  rules:
+    {{- range $h := compact (prepend $respond.hosts $host) }}
+    - host: {{ $h | quote }}
+      http:
+        paths:
+          {{- include "forms.ingress.path" (merge (dict "path" $respond.path) $frontend) | nindent 10 }}
+          {{- if $ownHost }}
+          {{- include "forms.ingress.path" (merge (dict "path" "/") $frontend) | nindent 10 }}
+          {{- include "forms.ingress.path" (merge (dict "path" "/api") $backend) | nindent 10 }}
+          {{- end }}
+    {{- end }}
+{{- end }}

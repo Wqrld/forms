@@ -1,0 +1,28 @@
+{{- if .Values.ingressAdmin.enabled -}}
+{{- $fullName := include "forms.fullname" . -}}
+{{- $backend := dict "service" (include "forms.backend.fullname" .) "port" .Values.backend.service.port -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullName }}-admin
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.labels" . | nindent 4 }}
+  {{- with .Values.ingressAdmin.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingressAdmin.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- include "forms.ingress.tls" (dict "ingress" .Values.ingressAdmin "host" .Values.ingressAdmin.host "defaultSecretName" (printf "%s-tls" $fullName)) | nindent 2 }}
+  rules:
+    {{- range $host := compact (prepend .Values.ingressAdmin.hosts .Values.ingressAdmin.host) }}
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          {{- include "forms.ingress.path" (merge (dict "path" $.Values.ingressAdmin.path) $backend) | nindent 10 }}
+          {{- include "forms.ingress.path" (merge (dict "path" "/static") $backend) | nindent 10 }}
+    {{- end }}
+{{- end }}

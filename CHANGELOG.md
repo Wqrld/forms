@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- ✨(helm) add the forms helm chart, helmfile and local kind/tilt tooling
+- 👷(ci) add the helm lint workflow
 - 👷(ci) add lint, test, e2e and image build workflows
 - 🐳(docker) default the production images to an un-privileged user and disable gunicorn's control socket
 - ✨(backend) send a daily digest of new responses

@@ -1,0 +1,12 @@
+{{- if .Values.backend.themeCustomization.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "forms.fullname" . }}-theme-customization
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "forms.common.labels" (list . "backend") | nindent 4 }}
+data:
+  default.json: |
+    {{ .Values.backend.themeCustomization.file_content | toJson | indent 4 }}
+{{- end }}

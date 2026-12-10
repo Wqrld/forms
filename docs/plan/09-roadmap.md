@@ -39,9 +39,12 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    `next.config.ts`, untested); ~~responses delete-all + `summary/{qid}/texts/`~~ (done: backend,
    plus the Responses "⋮" menu → "Delete all responses" and a "See all N answers" modal with
    search on text summary cards, `QuestionTextsModal`).
-4. **Unfinished M0 leftovers:** Helm/CI (`src/helm/forms` chart is partially written and
-   **uncommitted**, never linted; helmfile, `env.d`, `bin/start-kind.sh`, `bin/Tiltfile`, all
-   `.github/workflows`, `docs/installation/kubernetes.md` still to do); logo design.
+4. **Unfinished M0 leftovers:** Helm chart `src/helm/forms`, `helmfile`, `env.d/dev`,
+   `bin/start-kind.sh`, `bin/Tiltfile`, `.github/workflows/helm.yml` and
+   `docs/installation/kubernetes.md` are written and statically validated (helm lint, template,
+   kubeconform, helmfile lint, actionlint) but **never installed on a cluster** (no kind here):
+   still to do are the kind install smoke test in CI, the chart release workflow (GitHub Pages) and
+   the Menshen/Drive env in the chart. Logo design remains.
    *Deferred to a later version by the user (2026-12-04).*
 4b. **Security review** (done read-only 2026-12-07; no critical issue, no authz bypass). Fixes
    **done 2026-12-08** (`core/tests/security/`, `test_api_public_forms_{abuse,limits,limit_one}.py`):
@@ -109,10 +112,16 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 - [ ] Logo/favicons (design task). *(neutral placeholder SVG in place)*
 - [x] CI: lint, tests, build, e2e login spec (`.github/workflows/`: `forms.yml`, `forms-frontend.yml`;
   `images.yml` publishes `ghcr.io/<owner>/forms-backend` and `forms-frontend` to GHCR on main/tags).
-- [ ] **Kubernetes from day 1** ([11](11-kubernetes-helm.md)): `src/helm/forms` chart (copied from
-      Drive, WOPI removed, respond ingress, two celery worker pools, beat singleton), helmfile with
-      `dev-backend`, `bin/start-kind.sh` + `bin/Tiltfile`, CI: helmfile lint, kind install + smoke
-      test, chart release to GitHub Pages, Docker Hub images; `docs/installation/kubernetes.md`.
+- [ ] **Kubernetes from day 1** ([11](11-kubernetes-helm.md)):
+  - [x] `src/helm/forms` chart (copied from Drive; WOPI, media and PostHog templates removed, optional
+        respond ingress, one celery worker pool `-Q celery,mail`, beat singleton, migrate Helm hook,
+        read-only root filesystem), README generated
+  - [x] helmfile with `dev-backend`, `env.d/dev`, `bin/start-kind.sh` + `bin/Tiltfile` (written from
+        Drive's, helmfile lint + template + kubeconform pass; kind/Tilt not run)
+  - [x] CI `helm.yml`: helm lint, template + kubeconform, helmfile lint, README check
+  - [x] `docs/installation/kubernetes.md`
+  - [ ] CI kind install + smoke test; chart release to GitHub Pages (`release-helm-chart.yaml`);
+        run the dev loop on a real kind cluster
 
 ## Milestone 1 — Author & respond (≈4 w) → internal alpha
 - [x] Models: Form, Question, FormVersion, Response, FormAccess, Invitation, LinkTrace, Favorite.
@@ -139,7 +148,7 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
       (verified_only); invitation; export_ready; drive_sync_failed; daily digest; unsubscribe link.
       *(done 2026-12-07: models, `notifications/me/` API, `mail` queue, response notification +
       burst summary mails, signed unsubscribe API + List-Unsubscribe, respondent receipt
-      (+ opt-in checkbox), 🔔 popover, unsubscribe page; export_ready done 2026-12-10 (async exports); daily digest done 2026-12-10; pending: Helm worker `-Q celery,mail`)*
+      (+ opt-in checkbox), 🔔 popover, unsubscribe page; export_ready done 2026-12-10 (async exports); daily digest done 2026-12-10)*
 - **Drive upstream PR**: `PUT items/{id}/content/` + external API action + tests + docs
   (**start in Milestone 0**, before M1 models — the review cycle is the critical path).
 - [ ] Menshen: configure the forms → drive rule + `action:forms-sync-responses`; add Menshen to
