@@ -105,7 +105,8 @@ jobs:
           if-no-files-found: error
 
   test-e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 cannot install its browsers on ubuntu-26.04
+    runs-on: ubuntu-24.04
     needs: [install-front, build-mails, build-frontend-e2e]
     strategy:
       fail-fast: false
