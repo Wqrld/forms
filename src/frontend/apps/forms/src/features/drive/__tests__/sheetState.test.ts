@@ -1,6 +1,6 @@
 import { isSyncPending } from "../api/hooks";
 import { DriveSpreadsheet } from "../api/types";
-import { getSheetState } from "../utils";
+import { getDriveErrorKey, getSheetState } from "../utils";
 
 const sheet = (overrides: Partial<DriveSpreadsheet>): DriveSpreadsheet => ({
   status: "active",
@@ -72,5 +72,22 @@ describe("isSyncPending", () => {
         sheet({ status: "paused", dirty_since: "2026-12-10T10:01:00Z" }),
       ),
     ).toBe(false);
+  });
+});
+
+describe("getDriveErrorKey", () => {
+  it("maps the known codes", () => {
+    expect(getDriveErrorKey("drive_wrong_account")).toBe(
+      "drive.errors.drive_wrong_account",
+    );
+    expect(getDriveErrorKey("access_denied")).toBe(
+      "drive.errors.access_denied",
+    );
+  });
+
+  it("falls back to the connect failed message", () => {
+    expect(getDriveErrorKey("whatever")).toBe(
+      "drive.errors.drive_connect_failed",
+    );
   });
 });

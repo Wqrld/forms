@@ -44,3 +44,18 @@ export const SHEET_STATE_TONE: Record<SheetState, string> = {
   owner_lost_access: "error",
   broken: "error",
 };
+
+const DRIVE_ERROR_CODES = [
+  "access_denied",
+  "drive_connect_failed",
+  "drive_no_offline_access",
+  "drive_wrong_account",
+] as const;
+
+/** Translation key of the message for a `?drive_error=` code (unknown codes: connect failed). */
+export const getDriveErrorKey = (code: string) =>
+  `drive.errors.${
+    (DRIVE_ERROR_CODES as readonly string[]).includes(code)
+      ? code
+      : "drive_connect_failed"
+  }`;

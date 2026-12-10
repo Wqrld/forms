@@ -72,9 +72,10 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
    sheet with the fake `DriveClient` (*done 2026-12-10*: models, `core/drive/`, API, tasks, beat
    safety net, failure mail, `DRIVE_AUTH_MODE=fake` in dev, and the status card in the Responses
    tab, `src/features/drive/` (connect / create modal / Open in Drive / Sync now / Unlink, polls
-   while syncing); checked in the browser with the worker. **Next for Drive:** the `direct`
-   client (HTTP to Drive's external API, token refresh under a lock) + the OIDC `offline_access`
-   consent flow behind `/drive/connect/`, a Playwright spec for the card, "Choose a folder…"
+   while syncing); checked in the browser with the worker; `direct` client with token refresh, OIDC
+   `offline_access` consent flow (`/drive/connect/` → `/drive/callback/`, `?drive_error=` toasts),
+   e2e spec `drive-spreadsheet.spec.ts`. **Still open for Drive:** the upstream Drive PR
+   (`PUT items/{id}/content/`), `make run-with-drive`, `docs/drive-integration.md`, "Choose a folder…"
    (SDK picker, v0.2a), hidden-field columns are already in the sheet) → then the remaining M1 polish (grid, right panel, outline,
    preview).
 

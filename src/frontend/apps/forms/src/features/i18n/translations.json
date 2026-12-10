@@ -600,6 +600,12 @@
           "title": "Unlink the spreadsheet?",
           "description": "New responses will no longer be written to it. The file stays in Drive.",
           "success": "Spreadsheet unlinked"
+        },
+        "errors": {
+          "access_denied": "You did not allow Forms to access your Drive.",
+          "drive_connect_failed": "Connecting Drive failed. Please try again.",
+          "drive_no_offline_access": "Drive did not grant Forms permission to keep writing in the background. Please try again and accept all permissions.",
+          "drive_wrong_account": "You signed in to Drive with a different account than the one used for Forms. Use the same account."
         }
       }
     }
@@ -1205,6 +1211,12 @@
           "title": "Délier le tableur ?",
           "description": "Les nouvelles réponses n'y seront plus écrites. Le fichier reste dans Drive.",
           "success": "Tableur délié"
+        },
+        "errors": {
+          "access_denied": "Vous n'avez pas autorisé Forms à accéder à votre Drive.",
+          "drive_connect_failed": "La connexion à Drive a échoué. Veuillez réessayer.",
+          "drive_no_offline_access": "Drive n'a pas accordé à Forms l'autorisation d'écrire en arrière-plan. Veuillez réessayer en acceptant toutes les autorisations.",
+          "drive_wrong_account": "Vous vous êtes connecté à Drive avec un autre compte que celui utilisé pour Forms. Utilisez le même compte."
         }
       }
     }
@@ -1479,6 +1491,12 @@
           "title": "Spreadsheet ontkoppelen?",
           "description": "Nieuwe antwoorden worden er niet meer in geschreven. Het bestand blijft in Drive.",
           "success": "Spreadsheet ontkoppeld"
+        },
+        "errors": {
+          "access_denied": "Je hebt Forms geen toegang tot je Drive gegeven.",
+          "drive_connect_failed": "Drive verbinden is mislukt. Probeer het opnieuw.",
+          "drive_no_offline_access": "Drive heeft Forms geen toestemming gegeven om op de achtergrond te blijven schrijven. Probeer het opnieuw en accepteer alle machtigingen.",
+          "drive_wrong_account": "Je hebt bij Drive een ander account gebruikt dan voor Forms. Gebruik hetzelfde account."
         }
       }
     }

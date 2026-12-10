@@ -20,6 +20,7 @@ import {
   useMutationUnlinkDriveSpreadsheet,
 } from "../api/hooks";
 import { DriveSpreadsheet } from "../api/types";
+import { useDriveErrorToast } from "../hooks/useDriveErrorToast";
 import { getSheetState, SHEET_STATE_TONE } from "../utils";
 import { CreateSheetModal } from "./CreateSheetModal";
 
@@ -67,6 +68,7 @@ export const DriveSheetCard = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const modals = useModals();
   const { toast } = useToastProvider();
+  useDriveErrorToast();
   const [creating, setCreating] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const canManage = form.abilities.drive_link_manage;

@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✨(frontend) show drive connection errors and add the drive e2e spec
 - ✨(backend) add the drive offline-access consent flow
 - ✨(backend) add the direct drive client with token refresh
 - ✨(frontend) add the drive spreadsheet card to the responses tab
