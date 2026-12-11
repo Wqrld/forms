@@ -135,6 +135,7 @@ test.describe("editor", () => {
     await patched;
 
     await page.reload();
+    await expect(blocks(page)).toHaveCount(1);
     expect(await blockTitles(page)).toEqual(["New title"]);
   });
 

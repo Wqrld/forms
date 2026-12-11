@@ -10,6 +10,7 @@ and this project adheres to
 
 ### Added
 
+- ✅(e2e) wait for the editor to render after a reload before reading titles
 - ⬆️(backend) upgrade django, djangorestframework and brotli, which had
   security fixes
 - 🔒️(docker) remove pip from the production backend image
