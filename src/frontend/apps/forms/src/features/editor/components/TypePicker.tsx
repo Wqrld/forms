@@ -10,7 +10,7 @@ export const TypePicker = ({
   children,
 }: {
   onPick: (type: QuestionType) => void;
-  children: (props: { toggle: () => void }) => ReactNode;
+  children: (props: { toggle: () => void; isOpen: boolean }) => ReactNode;
 }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -28,7 +28,7 @@ export const TypePicker = ({
         callback: () => onPick(type),
       }))}
     >
-      {children({ toggle: () => setIsOpen((open) => !open) })}
+      {children({ toggle: () => setIsOpen((open) => !open), isOpen })}
     </DropdownMenu>
   );
 };

@@ -139,6 +139,35 @@ test.describe("editor", () => {
     expect(await blockTitles(page)).toEqual(["New title"]);
   });
 
+  test("inserts a question between two blocks and with Alt+Enter, cursor in its title", async ({
+    page,
+  }) => {
+    await login(page);
+    const form = await apiCreateForm(page, { questions: threeQuestions });
+    await page.goto(`/forms/${form.id}/edit`);
+    await expect(blocks(page)).toHaveCount(3);
+
+    // The second insert point sits between Alpha and Bravo.
+    await page
+      .getByRole("button", { name: "Insert a question here" })
+      .nth(1)
+      .click();
+    await page.getByRole("menuitem", { name: "Paragraph" }).click();
+    await expect(blocks(page)).toHaveCount(4);
+    await expect(page.getByLabel("Question title")).toBeFocused();
+    await page.keyboard.type("Inserted");
+
+    await page.keyboard.press("Alt+Enter");
+    await expect(blocks(page)).toHaveCount(5);
+    await expect(page.getByLabel("Question title")).toHaveValue("");
+    await expect(page.getByLabel("Question title")).toBeFocused();
+    await page.keyboard.type("Next");
+
+    await expect
+      .poll(() => blockTitles(page))
+      .toEqual(["Alpha", "Inserted", "Next", "Bravo", "Charlie"]);
+  });
+
   test("outline lists the questions, scrolls to and selects a block on click, and follows the scroll", async ({
     page,
   }) => {

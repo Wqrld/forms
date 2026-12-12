@@ -72,7 +72,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 12px;
     padding-bottom: 24px;
     border-bottom: 1px solid t.$border;
   }
@@ -112,7 +112,12 @@
   &__blocks {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+
+    // The trigger wrapper of the insert points spans the column.
+    > .c__dropdown-menu-trigger {
+      align-items: stretch;
+      flex-direction: column;
+    }
   }
 
   &__add {
@@ -145,6 +150,67 @@
     &__canvas {
       padding-left: 16px;
     }
+  }
+}
+
+// A 12px gap between blocks; the line and the "+" only show on hover, focus or open menu.
+.forms__insert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  // Above the neighbouring blocks, so the enlarged hit area below wins over them.
+  z-index: 1;
+
+  // Invisible hit area reaching into the blocks above and below the 12px gap.
+  &::after {
+    position: absolute;
+    inset: -14px 0;
+    content: "";
+  }
+
+  &::before {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background-color: t.$brand;
+    content: "";
+  }
+
+  &__plus.material-icons {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid t.$brand;
+    border-radius: 50%;
+    background-color: t.$bg;
+    color: t.$brand;
+    font-size: 16px;
+  }
+
+  &::before,
+  &__plus.material-icons {
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  &:hover::before,
+  &:focus-visible::before,
+  &--open::before,
+  &:hover &__plus,
+  &:focus-visible &__plus,
+  &--open &__plus {
+    opacity: 1;
   }
 }
 
@@ -601,6 +667,36 @@
 
     &--drop {
       box-shadow: inset 0 2px 0 t.$brand;
+    }
+  }
+
+  &__add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px;
+    border: none;
+    border-radius: t.$radius;
+    background: none;
+    color: t.$brand;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background-color: t.$hover;
+    }
+
+    &:focus-visible {
+      outline: 2px solid t.$border-focus;
+      outline-offset: -2px;
+    }
+
+    .material-icons {
+      font-size: 18px;
     }
   }
 

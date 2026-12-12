@@ -49,7 +49,16 @@ export const FormCard = ({
       className={clsx("forms__card", { "forms__card--selected": selected })}
       tabIndex={0}
       aria-current={selected ? "true" : undefined}
-      onClick={onSelect}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest("a")) {
+          return;
+        }
+        if (openOnClick && href) {
+          router.push(href);
+        } else {
+          onSelect();
+        }
+      }}
       onDoubleClick={() => href && router.push(href)}
       onKeyDown={onKeyDown}
     >

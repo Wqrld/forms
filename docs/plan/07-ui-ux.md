@@ -148,9 +148,11 @@ Question blocks
   with an undo toast instead of a confirm).
 - Choice options: inline inputs; `Enter` adds next option; paste multi-line text → one option per
   line; drag handle per option; "Add 'Other'".
-- Adding: the gutter **+** opens a type `DropdownMenu` and inserts below that block; an
-  **Add question** button sits under the last block and in the outline. Image and section (P2) are
-  in the same menu.
+- Adding: hovering (or focusing) the gap above a block shows a line with a **+** that inserts
+  there; the gutter **+** inserts below its block; an **Add question** button sits under the last
+  block and in the outline. All open the same compact type `DropdownMenu`, and the cursor lands in
+  the new question's title. `Alt+Enter` adds a question of the same type below the selected one.
+  Image and section (P2) are in the same menu.
 - Reorder: `@dnd-kit/sortable` for both blocks and options; keyboard: focus the handle, `Space` to
   lift, arrows to move, `Space` to drop (dnd-kit's accessible announcements, translated).
 - Validation hints inline (e.g. "Add at least one option") and a pre-publish checklist modal if

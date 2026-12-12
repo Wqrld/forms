@@ -21,7 +21,7 @@ export const NewFormButton = ({ fullWidth }: { fullWidth?: boolean }) => {
       }
       onClick={() =>
         create.mutate(undefined, {
-          onSuccess: (form) => router.push(`/forms/${form.id}/edit`),
+          onSuccess: (form) => router.push(`/forms/${form.id}/edit?new=1`),
         })
       }
     >

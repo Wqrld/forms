@@ -10,6 +10,13 @@ and this project adheres to
 
 ### Added
 
+- ✨(frontend) add an Individual view to the responses tab to read one response
+  at a time, with newer/older navigation (arrow keys) and delete; a table row
+  opens it instead of the side panel
+- 🔧(project) run the compose services as root in rootless docker, and make the
+  keycloak postgresql healthcheck use the configured user
+- ✨(frontend) insert a question between two blocks, from the outline or with
+  alt+enter, with the cursor in its title
 - ✅(e2e) wait for the editor to render after a reload before reading titles
 - ⬆️(backend) upgrade django, djangorestframework and brotli, which had
   security fixes

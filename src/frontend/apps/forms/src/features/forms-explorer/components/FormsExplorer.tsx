@@ -153,7 +153,16 @@ const FormRow = ({ form, selected, onSelect, openOnClick }: ItemProps) => {
       className="forms__explorer-grid__row"
       aria-selected={selected}
       tabIndex={0}
-      onClick={onSelect}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest("a")) {
+          return;
+        }
+        if (openOnClick) {
+          router.push(href);
+        } else {
+          onSelect();
+        }
+      }}
       onDoubleClick={() => router.push(href)}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) {

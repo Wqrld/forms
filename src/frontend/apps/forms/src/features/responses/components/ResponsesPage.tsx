@@ -20,9 +20,11 @@ import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatus
 import { useConfig } from "@/features/config/ConfigProvider";
 import { DriveSheetCard } from "@/features/drive/components/DriveSheetCard";
 import { ResponsesSummaryView } from "./ResponsesSummaryView";
+import { ResponsesIndividualView } from "./ResponsesIndividualView";
 import { ResponsesTableView } from "./ResponsesTableView";
 
-type View = "summary" | "table";
+type View = "summary" | "table" | "individual";
+const VIEWS: View[] = ["summary", "table", "individual"];
 
 const Icon = ({ name }: { name: string }) => (
   <span className="material-icons" aria-hidden="true">
@@ -143,6 +145,8 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const { config } = useConfig();
   const [view, setView] = useState<View>("summary");
+  // Response the Individual view opens on (set by a click in the table).
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   if (!form.abilities.responses_list) {
     return (
@@ -176,7 +180,7 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
             role="tablist"
             aria-label={t("responses.view")}
           >
-            {(["summary", "table"] as const).map((key) => (
+            {VIEWS.map((key) => (
               <button
                 key={key}
                 type="button"
@@ -185,7 +189,10 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
                 className={clsx("forms__responses__switch-item", {
                   "forms__responses__switch-item--active": view === key,
                 })}
-                onClick={() => setView(key)}
+                onClick={() => {
+                  setFocusId(null);
+                  setView(key);
+                }}
               >
                 {t(`responses.views.${key}`)}
               </button>
@@ -195,10 +202,18 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
         <Toolbar form={form} />
       </div>
       {config?.DRIVE_INTEGRATION_ENABLED && <DriveSheetCard form={form} />}
-      {view === "summary" ? (
-        <ResponsesSummaryView form={form} />
-      ) : (
-        <ResponsesTableView form={form} />
+      {view === "summary" && <ResponsesSummaryView form={form} />}
+      {view === "table" && (
+        <ResponsesTableView
+          form={form}
+          onOpen={(id) => {
+            setFocusId(id);
+            setView("individual");
+          }}
+        />
+      )}
+      {view === "individual" && (
+        <ResponsesIndividualView form={form} initialId={focusId} />
       )}
     </div>
   );

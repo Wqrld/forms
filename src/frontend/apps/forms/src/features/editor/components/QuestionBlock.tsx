@@ -1,8 +1,13 @@
 import { Button } from "@gouvfr-lasuite/ui-components";
 import clsx from "clsx";
-import { DragEvent } from "react";
+import { DragEvent, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Question, QuestionConfig, QuestionInput, QuestionType } from "@/features/forms/api/types";
+import {
+  Question,
+  QuestionConfig,
+  QuestionInput,
+  QuestionType,
+} from "@/features/forms/api/types";
 import { AutoTextarea } from "./AutoTextarea";
 import { BlockActions, BlockMenu } from "./BlockMenu";
 import { ChoiceEditor } from "./ChoiceEditor";
@@ -22,6 +27,9 @@ type Props = {
   question: Question;
   number?: number;
   active: boolean;
+  /** Put the cursor in the title (the question was just added). */
+  focusTitle: boolean;
+  onTitleFocused: () => void;
   readOnly: boolean;
   actions: BlockActions;
   drag: DragProps;
@@ -76,6 +84,8 @@ export const QuestionBlock = ({
   question,
   number,
   active,
+  focusTitle,
+  onTitleFocused,
   readOnly,
   saveError,
   actions,
@@ -90,8 +100,22 @@ export const QuestionBlock = ({
 
   const setConfig = (config: QuestionConfig) => onEdit({ config });
 
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focusTitle || !editing) {
+      return;
+    }
+    const title = ref.current?.querySelector<HTMLTextAreaElement>(
+      "textarea.forms__block__title",
+    );
+    title?.focus({ preventScroll: true });
+    ref.current?.scrollIntoView({ block: "nearest" });
+    onTitleFocused();
+  }, [focusTitle, editing, onTitleFocused]);
+
   return (
     <div
+      ref={ref}
       className={clsx("forms__block", {
         "forms__block--active": active,
         "forms__block--drag-over": drag.isDragOver,
@@ -133,21 +157,36 @@ export const QuestionBlock = ({
       )}
 
       <div className="forms__block__body">
-        <div className={clsx("forms__block__head", { "forms__block__head--heading": isBlock })}>
-          {number !== undefined && <span className="forms__block__num">{number}.</span>}
+        <div
+          className={clsx("forms__block__head", {
+            "forms__block__head--heading": isBlock,
+          })}
+        >
+          {number !== undefined && (
+            <span className="forms__block__num">{number}.</span>
+          )}
           {editing ? (
             <AutoTextarea
               className="forms__block__title forms__block__title--input"
               value={question.title}
-              placeholder={isBlock ? t("editor.title_placeholder") : t("editor.question_placeholder")}
+              placeholder={
+                isBlock
+                  ? t("editor.title_placeholder")
+                  : t("editor.question_placeholder")
+              }
               aria-label={t("editor.question_title")}
               maxLength={5000}
               onChange={(event) => onEdit({ title: event.target.value })}
             />
           ) : (
             <span className="forms__block__title">
-              {question.title || (isBlock ? t("editor.title_placeholder") : t("editor.untitled_question"))}
-              {question.required && <span className="forms__block__req">*</span>}
+              {question.title ||
+                (isBlock
+                  ? t("editor.title_placeholder")
+                  : t("editor.untitled_question"))}
+              {question.required && (
+                <span className="forms__block__req">*</span>
+              )}
             </span>
           )}
         </div>
@@ -161,7 +200,9 @@ export const QuestionBlock = ({
             onChange={(event) => onEdit({ description: event.target.value })}
           />
         ) : (
-          question.description && <div className="forms__block__desc">{question.description}</div>
+          question.description && (
+            <div className="forms__block__desc">{question.description}</div>
+          )
         )}
 
         {!isBlock && (

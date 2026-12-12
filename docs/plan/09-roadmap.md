@@ -20,7 +20,8 @@ export; `src/features/responses/`). API errors are drf-standardized-errors bodie
 (backend registry + migration 0012, editor, respond page, summary with sum/mean/min/max, exports,
 demo data, e2e `everyday-types.spec.ts`). Schedule open/close + max responses are done (live
 settings, computed `response_state`, Settings fields, status badges, respond states, e2e
-`schedule-and-limit.spec.ts`). Next: pages & conditions (doc 10).
+`schedule-and-limit.spec.ts`). Responses tab **Individual view** done (Summary │ Table │ Individual, "3 of 132" newer/older
+navigation, table row click opens it; print/PDF still P2). Next: pages & conditions (doc 10).
 
 **Next up (in order):**
 1. **End-to-end check of the MVP in a browser** (build → publish → respond → see answers).

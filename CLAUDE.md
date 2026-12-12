@@ -65,8 +65,8 @@ update that section (and the checklists) when you finish.
   time** with a tight scope — not parallel Opus agents (the usage limit is shared).
 - After each chunk: run backend tests + ruff + pylint (and frontend lint/tsc/test/build), then
   commit it as one gitlint commit with a CHANGELOG entry.
-- Docker is rootless on the main dev machine: prefix `DOCKER_USER=0:0` (and `USER_ID=0` for
-  `bin/*`). Stop the stack (`make stop`) when done.
+- Docker is rootless on the main dev machine: the Makefile detects it and uses `DOCKER_USER=0:0`
+  automatically (still prefix `USER_ID=0` for `bin/*`, and `DOCKER_USER=0:0` for raw `docker compose`). Stop the stack (`make stop`) when done.
 
 ## Keeping the design in sync
 - If implementation forces a design change, update the relevant `docs/plan/*.md` in the same PR.

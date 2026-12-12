@@ -14,7 +14,6 @@ import {
 } from "../utils/filters";
 import { hiddenColumns } from "../utils/hiddenColumns";
 import { formatAnswer } from "../utils/formatAnswer";
-import { ResponseDetailPanel } from "./ResponseDetailPanel";
 import { ResponsesEmpty } from "./ResponsesEmpty";
 
 export const AnswerCell = ({
@@ -46,9 +45,15 @@ export const AnswerCell = ({
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-export const ResponsesTableView = ({ form }: { form: Form }) => {
+export const ResponsesTableView = ({
+  form,
+  onOpen,
+}: {
+  form: Form;
+  /** Open a response in the Individual view. */
+  onOpen: (responseId: string) => void;
+}) => {
   const { t, i18n } = useTranslation();
-  const [openId, setOpenId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const [period, setPeriod] = useState<SubmittedPeriod>("all");
@@ -141,10 +146,10 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
                   key={row.id}
                   className="forms__responses__row"
                   tabIndex={0}
-                  onClick={() => setOpenId(row.id)}
+                  onClick={() => onOpen(row.id)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
-                      setOpenId(row.id);
+                      onOpen(row.id);
                     }
                   }}
                 >
@@ -185,11 +190,6 @@ export const ResponsesTableView = ({ form }: { form: Form }) => {
             </Button>
           )}
         </div>
-        <ResponseDetailPanel
-          form={form}
-          responseId={openId}
-          onClose={() => setOpenId(null)}
-        />
       </>
     );
   }

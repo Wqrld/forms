@@ -1,7 +1,9 @@
 import clsx from "clsx";
 import { DragEvent, KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { QuestionType } from "@/features/forms/api/types";
 import { OutlineItem } from "../utils/outline";
+import { TypePicker } from "./TypePicker";
 
 type Props = {
   formTitle: string;
@@ -10,6 +12,8 @@ type Props = {
   /** Reordering by drag is offered only when set (editors, not viewers). */
   onMove?: (id: string, toIndex: number) => void;
   onSelect: (id: string) => void;
+  /** Appends a question; not offered to viewers. */
+  onAdd?: (type: QuestionType) => void;
   onHide: () => void;
 };
 
@@ -20,6 +24,7 @@ export const OutlinePanel = ({
   activeId,
   onMove,
   onSelect,
+  onAdd,
   onHide,
 }: Props) => {
   const { t } = useTranslation();
@@ -139,6 +144,22 @@ export const OutlinePanel = ({
             </li>
           ))}
         </ol>
+      )}
+      {onAdd && (
+        <TypePicker onPick={onAdd}>
+          {({ toggle }) => (
+            <button
+              type="button"
+              className="forms__outline__add"
+              onClick={toggle}
+            >
+              <span className="material-icons" aria-hidden="true">
+                add
+              </span>
+              {t("editor.add_question")}
+            </button>
+          )}
+        </TypePicker>
       )}
     </nav>
   );

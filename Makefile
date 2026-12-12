@@ -37,7 +37,10 @@ DB_PORT                 = 5432
 # Get the current user ID to use for docker run and docker exec commands
 DOCKER_UID              = $(shell id -u)
 DOCKER_GID              = $(shell id -g)
-DOCKER_USER            ?= $(DOCKER_UID):$(DOCKER_GID)
+# Rootless docker maps the container's root to the host user, so files owned by the host user
+# (e.g. .next) are only writable as 0:0 there. DOCKER_USER=... on the command line still wins.
+DOCKER_ROOTLESS         = $(shell docker info -f '{{.SecurityOptions}}' 2>/dev/null | grep -c rootless)
+DOCKER_USER            ?= $(if $(filter 1,$(DOCKER_ROOTLESS)),0:0,$(DOCKER_UID):$(DOCKER_GID))
 COMPOSE                 = DOCKER_USER=$(DOCKER_USER) docker compose
 COMPOSE_EXEC            = $(COMPOSE) exec
 COMPOSE_EXEC_APP        = $(COMPOSE_EXEC) app-dev

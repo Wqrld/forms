@@ -324,7 +324,8 @@
           "latest": "Latest"
         },
         "saving": "Saving…",
-        "saved": "Saved"
+        "saved": "Saved",
+        "insert_here": "Insert a question here"
       },
       "respond": {
         "choose": "Choose",
@@ -388,7 +389,8 @@
         "view": "View",
         "views": {
           "summary": "Summary",
-          "table": "Table"
+          "table": "Table",
+          "individual": "Individual"
         },
         "accepting": "Accepting responses",
         "other": "Other",
@@ -449,7 +451,15 @@
           "close": "Close",
           "version": "version {{version}}",
           "no_answer": "No answer",
-          "hidden": "Hidden fields"
+          "hidden": "Hidden fields",
+          "submitted": "Submitted",
+          "respondent": "Respondent",
+          "anonymous": "Not collected",
+          "form_version": "Form version",
+          "answered": "{{answered}} of {{total}} questions answered",
+          "only_answered": "Hide unanswered",
+          "required": "Required",
+          "print": "Print"
         },
         "delete": {
           "label": "Delete response",
@@ -472,6 +482,12 @@
           "count_other": "{{count}} answers",
           "empty": "No answers match your search.",
           "meta": "Response #{{number}} · {{date}}"
+        },
+        "individual": {
+          "navigation": "Response navigation",
+          "newer": "Newer response",
+          "older": "Older response",
+          "position": "{{position}} of {{count}}"
         }
       },
       "settings": {
@@ -1014,7 +1030,8 @@
           "latest": "Au plus tard"
         },
         "saving": "Enregistrement…",
-        "saved": "Enregistré"
+        "saved": "Enregistré",
+        "insert_here": "Insérer une question ici"
       },
       "respond": {
         "choose": "Choisir",
@@ -1078,7 +1095,8 @@
         "view": "Affichage",
         "views": {
           "summary": "Résumé",
-          "table": "Tableau"
+          "table": "Tableau",
+          "individual": "Individuel"
         },
         "accepting": "Accepte les réponses",
         "other": "Autre",
@@ -1139,7 +1157,15 @@
           "close": "Fermer",
           "version": "version {{version}}",
           "no_answer": "Pas de réponse",
-          "hidden": "Champs cachés"
+          "hidden": "Champs cachés",
+          "submitted": "Envoyée le",
+          "respondent": "Répondant",
+          "anonymous": "Non collecté",
+          "form_version": "Version du formulaire",
+          "answered": "{{answered}} questions sur {{total}} renseignées",
+          "only_answered": "Masquer les questions sans réponse",
+          "required": "Obligatoire",
+          "print": "Imprimer"
         },
         "delete": {
           "label": "Supprimer la réponse",
@@ -1162,6 +1188,12 @@
           "count_other": "{{count}} réponses",
           "empty": "Aucune réponse ne correspond à votre recherche.",
           "meta": "Réponse n°{{number}} · {{date}}"
+        },
+        "individual": {
+          "navigation": "Navigation entre les réponses",
+          "newer": "Réponse plus récente",
+          "older": "Réponse plus ancienne",
+          "position": "{{position}} sur {{count}}"
         }
       },
       "settings": {
@@ -1704,7 +1736,8 @@
           "latest": "Laatst"
         },
         "saving": "Opslaan…",
-        "saved": "Opgeslagen"
+        "saved": "Opgeslagen",
+        "insert_here": "Hier een vraag invoegen"
       },
       "respond": {
         "choose": "Kies",
@@ -1768,7 +1801,8 @@
         "view": "Weergave",
         "views": {
           "summary": "Samenvatting",
-          "table": "Tabel"
+          "table": "Tabel",
+          "individual": "Individueel"
         },
         "accepting": "Neemt antwoorden aan",
         "other": "Anders",
@@ -1829,7 +1863,15 @@
           "close": "Sluiten",
           "version": "versie {{version}}",
           "no_answer": "Geen antwoord",
-          "hidden": "Verborgen velden"
+          "hidden": "Verborgen velden",
+          "submitted": "Ingediend",
+          "respondent": "Respondent",
+          "anonymous": "Niet verzameld",
+          "form_version": "Formulierversie",
+          "answered": "{{answered}} van {{total}} vragen beantwoord",
+          "only_answered": "Onbeantwoord verbergen",
+          "required": "Verplicht",
+          "print": "Afdrukken"
         },
         "delete": {
           "label": "Antwoord verwijderen",
@@ -1852,6 +1894,12 @@
           "count_other": "{{count}} antwoorden",
           "empty": "Geen antwoorden gevonden.",
           "meta": "Antwoord #{{number}} · {{date}}"
+        },
+        "individual": {
+          "navigation": "Navigatie tussen antwoorden",
+          "newer": "Nieuwer antwoord",
+          "older": "Ouder antwoord",
+          "position": "{{position}} van {{count}}"
         }
       },
       "settings": {

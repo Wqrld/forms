@@ -235,7 +235,7 @@ export const createFormFromUi = async (page: Page) => {
   const form = (await (await created).json()) as ApiForm;
   await expect(page).toHaveURL(new RegExp(`/forms/${form.id}/edit`));
   await expect(
-    page.getByRole("button", { name: "Add question" }),
+    page.locator(".forms__editor__add").getByRole("button"),
   ).toBeVisible();
   return form;
 };
@@ -260,7 +260,7 @@ export const addQuestion = async (page: Page, typeLabel: string) => {
   const created = page.waitForResponse(
     isDraftWrite("POST", /\/forms\/[^/]+\/questions\/$/),
   );
-  await page.getByRole("button", { name: "Add question" }).click();
+  await page.locator(".forms__editor__add").getByRole("button").click();
   await page.getByRole("menuitem", { name: typeLabel, exact: true }).click();
   await created;
 };

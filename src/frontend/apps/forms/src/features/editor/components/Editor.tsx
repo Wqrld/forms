@@ -1,5 +1,12 @@
 import { Button, useModals } from "@gouvfr-lasuite/ui-components";
-import { DragEvent, useMemo, useState } from "react";
+import {
+  DragEvent,
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   useMutationCreateQuestion,
@@ -23,6 +30,7 @@ import {
 } from "../utils/questions";
 import { OutlinePanel } from "./OutlinePanel";
 import { FormHeaderBlock } from "./FormHeaderBlock";
+import { InsertPoint } from "./InsertPoint";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { QuestionBlock } from "./QuestionBlock";
 import { TypePicker } from "./TypePicker";
@@ -54,6 +62,8 @@ export const Editor = ({ form }: { form: Form }) => {
     (open) => (open ? "1" : "0"),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const clearFocus = useCallback(() => setFocusId(null), []);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
 
@@ -86,8 +96,41 @@ export const Editor = ({ form }: { form: Form }) => {
         title: "",
         config: defaultConfig(type, t("editor.option_n", { n: 1 })),
       },
-      { onSuccess: (q) => setSelectedId(q.id), onError: onConflict },
+      {
+        onSuccess: (q) => {
+          setSelectedId(q.id);
+          setFocusId(q.id);
+        },
+        onError: onConflict,
+      },
     );
+
+  // Alt+Enter adds a question of the same type below the selected one, or at the end.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        readOnly ||
+        !event.altKey ||
+        event.key !== "Enter" ||
+        event.repeat ||
+        create.isPending ||
+        (event.target as Element).closest?.('[role="dialog"], [role="menu"]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      const type =
+        selected && selected.type !== "text_block"
+          ? selected.type
+          : "short_text";
+      addQuestion(
+        type,
+        selected ? questions.indexOf(selected) + 1 : questions.length,
+      );
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  });
 
   const moveTo = (id: string, to: number) => {
     const ids = questions.map((q) => q.id);
@@ -208,6 +251,11 @@ export const Editor = ({ form }: { form: Form }) => {
             activeId={activeId}
             onMove={readOnly ? undefined : moveTo}
             onSelect={goTo}
+            onAdd={
+              readOnly
+                ? undefined
+                : (type) => addQuestion(type, questions.length)
+            }
             onHide={() => setOutlineOpen(false)}
           />
         </div>
@@ -235,20 +283,31 @@ export const Editor = ({ form }: { form: Form }) => {
           <FormHeaderBlock form={form} readOnly={readOnly} />
           <div className="forms__editor__blocks">
             {questions.map((question, index) => (
-              <QuestionBlock
-                key={question.id}
-                question={question}
-                number={numbers[question.id]}
-                active={question.id === selectedId}
-                readOnly={readOnly}
-                saveError={errors[question.id]}
-                actions={actionsFor(question, index)}
-                drag={dragProps(question, index)}
-                onSelect={() => setSelectedId(question.id)}
-                onEdit={(patch) => edit(question.id, patch)}
-                onAddAfter={(type) => addQuestion(type, index + 1)}
-              />
+              <Fragment key={question.id}>
+                {!readOnly && (
+                  <InsertPoint onPick={(type) => addQuestion(type, index)} />
+                )}
+                <QuestionBlock
+                  question={question}
+                  number={numbers[question.id]}
+                  active={question.id === selectedId}
+                  focusTitle={question.id === focusId}
+                  onTitleFocused={clearFocus}
+                  readOnly={readOnly}
+                  saveError={errors[question.id]}
+                  actions={actionsFor(question, index)}
+                  drag={dragProps(question, index)}
+                  onSelect={() => setSelectedId(question.id)}
+                  onEdit={(patch) => edit(question.id, patch)}
+                  onAddAfter={(type) => addQuestion(type, index + 1)}
+                />
+              </Fragment>
             ))}
+            {!readOnly && questions.length > 0 && (
+              <InsertPoint
+                onPick={(type) => addQuestion(type, questions.length)}
+              />
+            )}
           </div>
           {!readOnly && (
             <div className="forms__editor__add">

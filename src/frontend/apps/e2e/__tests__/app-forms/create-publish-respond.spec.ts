@@ -112,6 +112,26 @@ test("author builds and publishes a form, a visitor responds, the author reads t
   await expect(page.getByRole("cell", { name: "Alice Example" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Blue" })).toBeVisible();
 
+  // Individual view: a row click opens that response, with the answers as the respondent gave them.
+  await page.getByRole("cell", { name: "Alice Example" }).click();
+  await expect(page.getByRole("tab", { name: "Individual" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Response #1" }),
+  ).toBeVisible();
+  await expect(page.getByText("1 of 1")).toBeVisible();
+  await expect(
+    page.locator(".forms__responses__card").filter({ hasText: "Your name" }),
+  ).toContainText("Alice Example");
+  await expect(
+    page.getByRole("button", { name: "Older response" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Newer response" }),
+  ).toBeDisabled();
+
   // CSV export triggers a download with the answers.
   await page.getByRole("button", { name: "Export" }).click();
   const [download] = await Promise.all([
