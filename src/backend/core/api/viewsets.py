@@ -406,6 +406,12 @@ class FormAccessViewSet(
             _send_invitation_email(self.request, access.form_id, access.user.email, access.role)
 
 
+class InvitationDailyThrottle(MonitoredScopedRateThrottle):
+    """Limit the invitations a user sends per day, next to the hourly limit."""
+
+    scope_attr = "daily_throttle_scope"
+
+
 class InvitationViewSet(
     FormChildMixin,
     drf.mixins.CreateModelMixin,
@@ -426,10 +432,15 @@ class InvitationViewSet(
     permission_classes = [permissions.FormAccessPermission]
     serializer_class = serializers.InvitationSerializer
     throttle_scope = "invitation"
+    daily_throttle_scope = "invitation_daily"
 
     def get_throttles(self):
-        """Only the creation (which sends an email) is throttled, per user."""
-        self.throttle_classes = [MonitoredScopedRateThrottle] if self.action == "create" else []
+        """Only the creation (which sends an email) is throttled, per user, per hour and day."""
+        self.throttle_classes = (
+            [MonitoredScopedRateThrottle, InvitationDailyThrottle]
+            if self.action == "create"
+            else []
+        )
         return super().get_throttles()
 
     def get_serializer_context(self):

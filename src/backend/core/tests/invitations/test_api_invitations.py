@@ -11,6 +11,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from core import factories, models
+from core.tasks.mail import clean_mail_title
 from core.tests.utils.actors import ACTORS, CAN_MANAGE, expected_status, get_client
 
 pytestmark = pytest.mark.django_db
@@ -233,6 +234,24 @@ def test_api_invitations_create_email_content():
 
 
 @pytest.mark.django_db(transaction=True)
+@override_settings(EMAIL_HOST="smtp.example.org", EMAIL_URL_APP="https://forms.example.org")
+def test_api_invitations_create_email_text_is_not_html_escaped():
+    """The plain text part shows the title as typed, only the HTML part is escaped."""
+    form = factories.FormFactory(title="Q&A <2026>")
+    client = owner_client(form)
+
+    response = client.post(
+        URL.format(form.id), {"email": "a@example.org", "role": "reader"}, format="json"
+    )
+
+    assert response.status_code == 201
+    message = mail.outbox[0]
+    assert "Q&A <2026>" in message.body
+    assert "&amp;" not in message.body
+    assert "Q&amp;A &lt;2026&gt;" in message.alternatives[0][0]
+
+
+@pytest.mark.django_db(transaction=True)
 @override_settings(EMAIL_HOST=None)
 def test_api_invitations_create_without_smtp_configured():
     """Without SMTP, the invitation is created and nothing is sent."""
@@ -330,3 +349,43 @@ def test_api_invitations_converted_to_access_on_signup():
     assert models.FormAccess.objects.get(user=user, form=form).role == "editor"
     assert not models.FormAccess.objects.filter(user=user, form=expired).exists()
     assert not models.Invitation.objects.filter(form=form).exists()
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Lunch", "Lunch"),
+        ("Verify at https://evil.example/login now", "Verify at now"),
+        ("Verify at HTTP://EVIL.example now", "Verify at now"),
+        ("Go to www.evil.example today", "Go to today"),
+        ("Go to evil.example/login today", "Go to today"),
+        ("Mail bob@example.org now", "Mail now"),
+        ("Q1 survey 2026.3", "Q1 survey 2026.3"),
+        ("two\nlines\tand   gaps", "two lines and gaps"),
+        ("https://evil.example", "Untitled form"),
+        ("", "Untitled form"),
+        ("x" * 60, "x" * 60),
+        ("x" * 61, "x" * 59 + "…"),
+    ],
+)
+def test_tasks_invitation_title_is_cleaned(title, expected):
+    """The title in an invitation has no link, one line, and at most 60 characters."""
+    assert clean_mail_title(title) == expected
+
+
+@pytest.mark.django_db(transaction=True)
+@override_settings(EMAIL_HOST="smtp.example.org", EMAIL_URL_APP="https://forms.example.org")
+def test_api_invitations_create_email_title_has_no_link():
+    """The subject and both bodies show the cleaned title."""
+    form = factories.FormFactory(title="Verify your account at https://evil.example/login " * 3)
+    client = owner_client(form)
+
+    response = client.post(
+        URL.format(form.id), {"email": "a@example.org", "role": "reader"}, format="json"
+    )
+
+    assert response.status_code == 201
+    message = mail.outbox[0]
+    for text in (message.subject, message.body, message.alternatives[0][0]):
+        assert "evil.example" not in text
+        assert "Verify your account at" in text

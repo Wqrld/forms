@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- 🔒️(backend) limit invitations to 250 per day and per sender, and show a
+  cleaned form title (no links, 60 characters) in invitation emails
 - ✨(frontend) add an Individual view to the responses tab to read one response
   at a time, with newer/older navigation (arrow keys) and delete; a table row
   opens it instead of the side panel
@@ -101,6 +103,8 @@ and this project adheres to
 
 ### Fixed
 
+- 🐛(backend) stop HTML-escaping the plain text part of the invitation and Drive
+  sync failure emails
 - 🐛(frontend) fix api contract and draft-saving issues found in review
 - 🐛(backend) rename the respond honeypot field so browsers do not autofill
   it

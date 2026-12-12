@@ -336,6 +336,11 @@ class Base(Configuration):
                 environ_name="THROTTLE_INVITATION",
                 environ_prefix=None,
             ),
+            "invitation_daily": values.Value(
+                default="250/day",
+                environ_name="THROTTLE_INVITATION_DAILY",
+                environ_prefix=None,
+            ),
         },
     }
 

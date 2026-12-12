@@ -2,12 +2,13 @@
 
 import hashlib
 import logging
+import re
 import smtplib
 from datetime import timedelta
 
 from django.conf import settings
 from django.core.cache import cache
-from django.core.mail import EmailMultiAlternatives, send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.db.models import Q
 from django.template import Context
 from django.template.loader import get_template, render_to_string
@@ -20,6 +21,26 @@ from lasuite.drf.models.choices import RoleChoices
 from core import models, notifications
 
 logger = logging.getLogger(__name__)
+
+
+MAIL_TITLE_MAX_LENGTH = 60
+# A scheme or `www.` link, or a bare `host.tld` (optionally with a path, or as an email address).
+_LINK_RE = re.compile(
+    r"(?:\b[a-z][a-z0-9+.-]*://|\bwww\.)\S*"
+    r"|(?:[\w.+-]+@)?\b[\w-]+(?:\.[\w-]+)*\.[^\W\d_]{2,}\b(?:/\S*)?",
+    re.IGNORECASE,
+)
+
+
+def clean_mail_title(title):
+    """
+    The title of a form as shown in an invitation: a stranger chooses it, so it has no link,
+    stays on one line and is at most `MAIL_TITLE_MAX_LENGTH` characters.
+    """
+    text = " ".join(_LINK_RE.sub(" ", title or "").split())
+    if len(text) > MAIL_TITLE_MAX_LENGTH:
+        text = text[: MAIL_TITLE_MAX_LENGTH - 1].rstrip() + "…"
+    return text or models.default_title()
 
 
 @shared_task(
@@ -40,6 +61,7 @@ def send_invitation_email(form_id, email, role, sender_id, language=None):
         return
 
     language = language or settings.LANGUAGE_CODE
+    form_title = clean_mail_title(form.title)
     sender_name = sender.full_name or sender.email
     sender_label = f"{sender.full_name} ({sender.email})" if sender.full_name else sender.email
 
@@ -50,7 +72,7 @@ def send_invitation_email(form_id, email, role, sender_id, language=None):
             "message": gettext(
                 '%(name)s invited you with the role "%(role)s" on the form: %(form)s'
             )
-            % {"name": sender_label, "role": role_label, "form": form.title},
+            % {"name": sender_label, "role": role_label, "form": form_title},
             "button_label": gettext("Open"),
             "brandname": settings.EMAIL_BRAND_NAME,
             "domain": settings.EMAIL_URL_APP or "",
@@ -59,16 +81,9 @@ def send_invitation_email(form_id, email, role, sender_id, language=None):
         }
         subject = gettext("%(name)s shared a form with you: %(form)s") % {
             "name": sender_name,
-            "form": form.title,
+            "form": form_title,
         }
-        send_mail(
-            clean_subject(subject),
-            render_to_string("mail/text/template.txt", context),
-            settings.EMAIL_FROM,
-            [email],
-            html_message=render_to_string("mail/html/template.html", context),
-            fail_silently=False,
-        )
+        _send_templated_mail("template", subject, email, context)
 
 
 def clean_subject(subject):
@@ -589,14 +604,7 @@ def send_drive_sync_failed(user_id, form_id, code, count=1):
         subject = gettext("%(form)s: the responses spreadsheet is no longer updated") % {
             "form": form.title
         }
-        send_mail(
-            clean_subject(subject),
-            render_to_string("mail/text/template.txt", context),
-            settings.EMAIL_FROM,
-            [user.email],
-            html_message=render_to_string("mail/html/template.html", context),
-            fail_silently=False,
-        )
+        _send_templated_mail("template", subject, user.email, context)
 
 
 @shared_task(

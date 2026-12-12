@@ -68,7 +68,8 @@ def test_tasks_mail_subjects_with_newline_in_title():
     assert len(mail.outbox) == 3
     for message in mail.outbox:
         assert "\n" not in message.subject
-        assert "Evil Bcc: x@example.org" in message.subject
+        # The invitation shows a cleaned title, without the address.
+        assert "Evil Bcc:" in message.subject
         assert not message.extra_headers.get("Bcc")
 
 
@@ -196,6 +197,26 @@ def test_api_invitations_create_throttled_per_user():
 
     assert [r.status_code for r in statuses] == [201, 201, 429]
     assert listing == [200, 200, 200]
+
+
+def test_api_invitations_create_throttled_per_day():
+    """The daily limit applies even when the hourly one is not reached."""
+    form = factories.FormFactory()
+    client = owner_client(form)
+    url = f"/api/v1.0/forms/{form.id}/invitations/"
+
+    with (
+        mock.patch.dict(
+            SimpleRateThrottle.THROTTLE_RATES, {"invitation": "10/hour", "invitation_daily": "2/day"}
+        ),
+        mock.patch("core.api.viewsets._send_invitation_email"),
+    ):
+        statuses = [
+            client.post(url, {"email": f"u{i}@example.org", "role": "reader"}, format="json")
+            for i in range(3)
+        ]
+
+    assert [r.status_code for r in statuses] == [201, 201, 429]
 
 
 @override_settings(DATA_UPLOAD_MAX_MEMORY_SIZE=100)
