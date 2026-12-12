@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- 🐛(frontend) hide the hard-coded "space / document" link description of the
+  share modal
 - 💄(frontend) make the form top bar, explorer and respond page responsive on
   laptop and phone widths, and shorten the share modal hints
 - 🔒️(backend) limit invitations to 250 per day and per sender, and show a
