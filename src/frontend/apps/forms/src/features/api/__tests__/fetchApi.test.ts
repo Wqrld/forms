@@ -1,5 +1,8 @@
 import { APIError, shouldToastError } from "../APIError";
-import { fetchAPI, SESSION_STORAGE_REDIRECT_AFTER_LOGIN_URL } from "../fetchApi";
+import {
+  fetchAPI,
+  SESSION_STORAGE_REDIRECT_AFTER_LOGIN_URL,
+} from "../fetchApi";
 
 // jsdom has no fetch/Response: stub the subset fetchAPI relies on.
 const mockFetch = (status: number, body = "") => {
@@ -27,7 +30,10 @@ describe("fetchAPI", () => {
   });
 
   afterAll(() => {
-    Object.defineProperty(window, "location", { configurable: true, value: location });
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: location,
+    });
   });
 
   it("calls the versioned API with credentials, params and the CSRF token", async () => {
@@ -40,7 +46,10 @@ describe("fetchAPI", () => {
     expect(init).toMatchObject({
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": "token123" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "token123",
+      },
     });
     expect(init).not.toHaveProperty("params");
   });
@@ -61,9 +70,9 @@ describe("fetchAPI", () => {
     await expect(fetchAPI("users/me/")).rejects.toMatchObject({ code: 401 });
 
     expect(window.location.href).toBe("/401");
-    expect(sessionStorage.getItem(SESSION_STORAGE_REDIRECT_AFTER_LOGIN_URL)).toBe(
-      "http://localhost/forms",
-    );
+    expect(
+      sessionStorage.getItem(SESSION_STORAGE_REDIRECT_AFTER_LOGIN_URL),
+    ).toBe("http://localhost/forms");
   });
 
   it("redirects to /403 without remembering the page", async () => {
@@ -72,7 +81,9 @@ describe("fetchAPI", () => {
     await expect(fetchAPI("forms/")).rejects.toMatchObject({ code: 403 });
 
     expect(window.location.href).toBe("/403");
-    expect(sessionStorage.getItem(SESSION_STORAGE_REDIRECT_AFTER_LOGIN_URL)).toBeNull();
+    expect(
+      sessionStorage.getItem(SESSION_STORAGE_REDIRECT_AFTER_LOGIN_URL),
+    ).toBeNull();
   });
 
   it("does not redirect when redirectOn40x is false", async () => {
@@ -94,7 +105,11 @@ describe("shouldToastError", () => {
 
   it("toasts other errors unless the query opts out", () => {
     expect(shouldToastError(new APIError(500))).toBe(true);
-    expect(shouldToastError(new APIError(403), { showErrorOn403: true })).toBe(true);
-    expect(shouldToastError(new Error("boom"), { noGlobalError: true })).toBe(false);
+    expect(shouldToastError(new APIError(403), { showErrorOn403: true })).toBe(
+      true,
+    );
+    expect(shouldToastError(new Error("boom"), { noGlobalError: true })).toBe(
+      false,
+    );
   });
 });

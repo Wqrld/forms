@@ -199,6 +199,10 @@ const FormRow = ({ form, selected, onSelect, openOnClick }: ItemProps) => {
               star
             </span>
           )}
+          {/* Phone: the status column is hidden, the badge moves next to the name. */}
+          <span className="forms__explorer-grid__name-status">
+            <FormStatusBadge form={form} />
+          </span>
         </div>
       </td>
       <td>

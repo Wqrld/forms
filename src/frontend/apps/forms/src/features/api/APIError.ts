@@ -47,7 +47,10 @@ export const errorToString = (error: unknown): string => {
  * 401/403 are handled by redirecting to the 401/403 pages, a toast just before
  * the redirect would feel buggy. Queries can opt out with `meta.noGlobalError`.
  */
-export const shouldToastError = (error: Error, meta?: Record<string, unknown>) => {
+export const shouldToastError = (
+  error: Error,
+  meta?: Record<string, unknown>,
+) => {
   if (meta?.noGlobalError) {
     return false;
   }

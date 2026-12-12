@@ -7,10 +7,7 @@ export default function NotFoundPage() {
   const { t } = useTranslation();
   return (
     <GenericDisclaimer message={t("404.title")} icon="search_off">
-      <Button
-        href="/"
-        icon={<span className="material-icons">home</span>}
-      >
+      <Button href="/" icon={<span className="material-icons">home</span>}>
         {t("404.button")}
       </Button>
     </GenericDisclaimer>

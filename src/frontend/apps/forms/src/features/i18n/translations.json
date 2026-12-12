@@ -10,7 +10,7 @@
         "search_placeholder": "Name or email address",
         "cannot_view": "You do not have access to the sharing of this form.",
         "only_owner": "You are the only owner of this form. Make someone else an owner before changing your role.",
-        "link_hint": "Collaborators link: it opens the editor for people who already have access. To collect responses, use Send or the Settings tab.",
+        "link_hint": "The collaborators link opens the editor for people who already have access.",
         "copy_link": {
           "success": "Collaborators link copied."
         },
@@ -33,7 +33,7 @@
             "reader": "Can see the questions, not the responses",
             "editor": "Can change the questions and settings, not see the responses"
           },
-          "hint": "This is about opening and editing the form, not about answering it. Who can respond is set in Send and in the Settings tab."
+          "hint": "Opening and editing only. Who can respond is set in Send and Settings."
         },
         "roles": {
           "reader": "Viewer",

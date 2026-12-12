@@ -123,9 +123,38 @@
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 640px) {
-    &__back-label {
+  // Laptop: the action buttons keep their icon, the label moves to the tooltip.
+  @media (max-width: 1180px) {
+    &__label {
       display: none;
+    }
+  }
+
+  // Phone: the actions get their own line under the title.
+  @media (max-width: 640px) {
+    &__back-label,
+    &__save {
+      display: none;
+    }
+
+    &__row {
+      flex-wrap: wrap;
+    }
+
+    &__left {
+      flex-basis: 100%;
+    }
+
+    &__title {
+      flex: 1 1 auto;
+    }
+
+    &__actions {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-left: 0;
+      gap: 2px 4px;
     }
   }
 }

@@ -58,7 +58,9 @@ export const FormLayout = ({ children }: { children: React.ReactNode }) => {
           children
         ) : isError ? (
           <div className="forms__responses__empty" role="alert">
-            <p className="forms__responses__empty-title">{t("respond.not_found")}</p>
+            <p className="forms__responses__empty-title">
+              {t("respond.not_found")}
+            </p>
           </div>
         ) : (
           <SpinnerPage />

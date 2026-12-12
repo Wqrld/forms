@@ -20,7 +20,11 @@ export const ChoiceEditor = ({
   const options = getOptions(question.config);
   const [focusId, setFocusId] = useState<string | null>(null);
   const markClass =
-    question.type === "multiple_choice" ? "check" : question.type === "dropdown" ? "none" : "radio";
+    question.type === "multiple_choice"
+      ? "check"
+      : question.type === "dropdown"
+        ? "none"
+        : "radio";
 
   const commit = (next: typeof options, extra: QuestionConfig = {}) =>
     onChange(
@@ -47,7 +51,9 @@ export const ChoiceEditor = ({
           {markClass === "none" ? (
             <span className="forms__choice-editor__n">{index + 1}.</span>
           ) : (
-            <span className={`forms__preview-mark forms__preview-mark--${markClass}`} />
+            <span
+              className={`forms__preview-mark forms__preview-mark--${markClass}`}
+            />
           )}
           <input
             className="forms__choice-editor__input"
@@ -92,30 +98,37 @@ export const ChoiceEditor = ({
       ))}
       <div className="forms__choice-editor__row">
         {markClass !== "none" && (
-          <span className={`forms__preview-mark forms__preview-mark--${markClass}`} />
+          <span
+            className={`forms__preview-mark forms__preview-mark--${markClass}`}
+          />
         )}
         <Button variant="tertiary" size="small" onClick={add}>
           {t("editor.add_option")}
         </Button>
-        {question.type !== "dropdown" && question.config.allow_other !== true && (
-          <>
-            <span className="forms__choice-editor__or">{t("editor.or")}</span>
-            <Button
-              variant="tertiary"
-              size="small"
-              onClick={() =>
-                onChange({ ...question.config, allow_other: true })
-              }
-            >
-              {t("editor.add_other")}
-            </Button>
-          </>
-        )}
+        {question.type !== "dropdown" &&
+          question.config.allow_other !== true && (
+            <>
+              <span className="forms__choice-editor__or">{t("editor.or")}</span>
+              <Button
+                variant="tertiary"
+                size="small"
+                onClick={() =>
+                  onChange({ ...question.config, allow_other: true })
+                }
+              >
+                {t("editor.add_other")}
+              </Button>
+            </>
+          )}
       </div>
       {question.config.allow_other === true && (
         <div className="forms__choice-editor__row forms__choice-editor__row--other">
-          <span className={`forms__preview-mark forms__preview-mark--${markClass}`} />
-          <span className="forms__choice-editor__other">{t("editor.other")}</span>
+          <span
+            className={`forms__preview-mark forms__preview-mark--${markClass}`}
+          />
+          <span className="forms__choice-editor__other">
+            {t("editor.other")}
+          </span>
           <Button
             variant="tertiary"
             color="neutral"

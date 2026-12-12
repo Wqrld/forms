@@ -26,10 +26,8 @@ export const upsertQuestion = (
   );
 };
 
-export const removeQuestion = (
-  questions: Question[],
-  id: string,
-): Question[] => normalizePositions(questions.filter((q) => q.id !== id));
+export const removeQuestion = (questions: Question[], id: string): Question[] =>
+  normalizePositions(questions.filter((q) => q.id !== id));
 
 /** Order questions by the ids of `order`; ids missing from it keep their relative order, last. */
 export const reorderQuestions = (

@@ -7,10 +7,7 @@ export default function ForbiddenPage() {
   const { t } = useTranslation();
   return (
     <GenericDisclaimer message={t("403.title")} icon="block">
-      <Button
-        href="/"
-        icon={<span className="material-icons">home</span>}
-      >
+      <Button href="/" icon={<span className="material-icons">home</span>}>
         {t("403.button")}
       </Button>
     </GenericDisclaimer>

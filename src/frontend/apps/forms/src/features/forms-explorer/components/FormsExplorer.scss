@@ -129,6 +129,10 @@
     }
   }
 
+  &__name-status {
+    display: none;
+  }
+
   &__title {
     color: t.$fg;
     font-weight: 500;
@@ -170,6 +174,22 @@
   }
 
   @media (max-width: 640px) {
+    &__name {
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    &__name a {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    &__name-status {
+      display: inline-flex;
+      flex: 1 0 100%;
+      padding-left: 44px;
+    }
+
     th:nth-child(2),
     td:nth-child(2),
     th:nth-child(3),

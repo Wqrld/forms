@@ -9,7 +9,9 @@ import {
 
 describe("settings rules", () => {
   it("fills missing settings with the defaults", () => {
-    expect(readSettings({ collect_email: "input" }).allow_submit_another).toBe(true);
+    expect(readSettings({ collect_email: "input" }).allow_submit_another).toBe(
+      true,
+    );
     expect(readSettings({})).toEqual(DEFAULT_SETTINGS);
   });
 
@@ -22,9 +24,13 @@ describe("settings rules", () => {
   it("knows when respondents have to sign in", () => {
     expect(requiresSignIn("public", { collect_email: "none" })).toBe(false);
     expect(requiresSignIn("public", { collect_email: "verified" })).toBe(true);
-    expect(requiresSignIn("authenticated", { collect_email: "none" })).toBe(true);
+    expect(requiresSignIn("authenticated", { collect_email: "none" })).toBe(
+      true,
+    );
     expect(limitIsBestEffort("public", { collect_email: "input" })).toBe(true);
-    expect(limitIsBestEffort("restricted", { collect_email: "none" })).toBe(false);
+    expect(limitIsBestEffort("restricted", { collect_email: "none" })).toBe(
+      false,
+    );
   });
 
   it("switches copies off when the emails stop being verified", () => {

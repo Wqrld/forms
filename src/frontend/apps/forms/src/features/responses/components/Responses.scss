@@ -11,12 +11,8 @@
   // Centered column, as the prototype's `.canvas > .col`: narrower for the summary.
   > * {
     width: 100%;
-    max-width: 960px;
+    max-width: 1120px;
     margin: 0 auto;
-  }
-
-  &--table > * {
-    max-width: 1280px;
   }
 
   &__toolbar {
@@ -199,13 +195,15 @@
 
   &__individual-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 8px 16px;
     padding: 12px 16px;
     border-bottom: 1px solid t.$border;
   }
 
   &__individual-nav {
+    order: 0;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -219,7 +217,8 @@
   }
 
   &__individual-title {
-    flex: 1;
+    flex: 1 1 auto;
+    order: -1;
     margin: 0;
     color: t.$fg;
     font-size: 16px;
@@ -227,7 +226,6 @@
   }
 
   &__individual-body {
-    max-width: 760px;
     padding: 16px;
   }
 

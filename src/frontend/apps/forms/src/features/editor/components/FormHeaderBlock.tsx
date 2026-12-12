@@ -8,7 +8,13 @@ import { useDraftConflictHandler } from "../hooks/useQuestionDrafts";
 import { AutoTextarea } from "./AutoTextarea";
 
 /** Title and description of the form, saved ~800ms after the last keystroke. */
-export const FormHeaderBlock = ({ form, readOnly }: { form: Form; readOnly: boolean }) => {
+export const FormHeaderBlock = ({
+  form,
+  readOnly,
+}: {
+  form: Form;
+  readOnly: boolean;
+}) => {
   const { t } = useTranslation();
   const router = useRouter();
   // `?new=1` comes from the "New form" button: select the default title to type over it.
@@ -33,7 +39,10 @@ export const FormHeaderBlock = ({ form, readOnly }: { form: Form; readOnly: bool
     update.mutateAsync({ id: form.id, [field]: value }).catch(onConflict);
   };
 
-  const [title, setTitle, , resetTitle] = useDebouncedField(form.title, saver("title"));
+  const [title, setTitle, , resetTitle] = useDebouncedField(
+    form.title,
+    saver("title"),
+  );
   const [description, setDescription] = useDebouncedField(
     form.description,
     saver("description"),

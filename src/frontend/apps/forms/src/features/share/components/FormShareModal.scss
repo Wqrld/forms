@@ -6,3 +6,9 @@
   font-size: 14px;
   color: t.$fg3;
 }
+
+// ui-components shows a hard-coded description of the link reach ("… of the space can access the
+// document") that is wrong for forms; the options already carry their own hint (`subText`).
+.c__share-modal__link-settings__content__description {
+  display: none;
+}

@@ -153,18 +153,24 @@ export const FormTopBar = ({ form }: { form: Form }) => {
             variant="tertiary"
             color="neutral"
             icon={<Icon name="visibility" />}
+            title={t("form.preview.label")}
             onClick={() => openPreview()}
           >
-            {t("form.preview.label")}
+            <span className="forms__form-topbar__label">
+              {t("form.preview.label")}
+            </span>
           </Button>
           {isPublished && (
             <Button
               variant="tertiary"
               color="neutral"
               icon={<Icon name="link" />}
+              title={t("form.copy_link.label")}
               onClick={copyLink}
             >
-              {t("form.copy_link.label")}
+              <span className="forms__form-topbar__label">
+                {t("form.copy_link.label")}
+              </span>
             </Button>
           )}
           {isPublished && (
@@ -172,9 +178,12 @@ export const FormTopBar = ({ form }: { form: Form }) => {
               variant="tertiary"
               color="neutral"
               icon={<Icon name="send" />}
+              title={t("send.button")}
               onClick={() => setSendOpen(true)}
             >
-              {t("send.button")}
+              <span className="forms__form-topbar__label">
+                {t("send.button")}
+              </span>
             </Button>
           )}
           {isPublished && (
@@ -206,9 +215,12 @@ export const FormTopBar = ({ form }: { form: Form }) => {
               variant="tertiary"
               color="neutral"
               icon={<Icon name="person_add" />}
+              title={t("share.button")}
               onClick={() => setShareOpen(true)}
             >
-              {t("share.button")}
+              <span className="forms__form-topbar__label">
+                {t("share.button")}
+              </span>
             </Button>
           )}
           {form.abilities.publish && (

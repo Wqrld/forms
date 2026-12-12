@@ -56,7 +56,9 @@ const AppInner = ({ Component, pageProps }: AppPropsWithLayout) => {
         theme={theme}
       >
         <QueryProvider>
-          <ConfigProvider>{getLayout(<Component {...pageProps} />)}</ConfigProvider>
+          <ConfigProvider>
+            {getLayout(<Component {...pageProps} />)}
+          </ConfigProvider>
         </QueryProvider>
       </CunninghamProvider>
     </>

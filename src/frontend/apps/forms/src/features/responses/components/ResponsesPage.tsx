@@ -165,11 +165,7 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
   }
 
   return (
-    <div
-      className={clsx("forms__responses", {
-        "forms__responses--table": view === "table",
-      })}
-    >
+    <div className={clsx("forms__responses", {})}>
       <div className="forms__responses__toolbar">
         <div className="forms__responses__heading">
           <h2 className="forms__responses__count">
@@ -201,7 +197,9 @@ export const ResponsesPage = ({ form }: { form: Form }) => {
         </div>
         <Toolbar form={form} />
       </div>
-      {config?.DRIVE_INTEGRATION_ENABLED && <DriveSheetCard form={form} />}
+      {config?.DRIVE_INTEGRATION_ENABLED && view === "summary" && (
+        <DriveSheetCard form={form} />
+      )}
       {view === "summary" && <ResponsesSummaryView form={form} />}
       {view === "table" && (
         <ResponsesTableView

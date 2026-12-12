@@ -91,9 +91,19 @@
     border: none;
     min-width: 0;
 
+    // The bar is drawn in the gutter (pseudo-element) so an error does not shift the field.
     &--error {
-      border-left: 3px solid t.$error-border;
-      padding-left: 16px;
+      position: relative;
+
+      &::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -12px;
+        width: 3px;
+        background: t.$error-border;
+        content: "";
+      }
     }
   }
 
@@ -228,6 +238,28 @@
       padding-bottom: 8px;
       font-size: 12px;
       color: t.$fg2;
+    }
+
+    // Narrow screens: steps share one row, the end labels get a line each above / below it.
+    @media (max-width: 640px) {
+      flex-wrap: wrap;
+      gap: 2px;
+
+      &-step {
+        flex: 1 1 0;
+        min-width: 24px;
+        padding: 4px 0;
+      }
+
+      &-end {
+        flex: 1 0 100%;
+        max-width: none;
+        padding: 0;
+      }
+
+      &-end:last-child {
+        text-align: right;
+      }
     }
   }
 

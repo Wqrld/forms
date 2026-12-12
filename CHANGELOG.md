@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- 💄(frontend) make the form top bar, explorer and respond page responsive on
+  laptop and phone widths, and shorten the share modal hints
 - 🔒️(backend) limit invitations to 250 per day and per sender, and show a
   cleaned form title (no links, 60 characters) in invitation emails
 - ✨(frontend) add an Individual view to the responses tab to read one response
