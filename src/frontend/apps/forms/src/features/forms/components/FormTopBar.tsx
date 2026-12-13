@@ -34,6 +34,12 @@ const FormTitleInput = ({ form }: { form: Form }) => {
   const onConflict = useDraftConflictHandler(form.id);
   const [value, setValue] = useState(form.title);
   const canEdit = form.abilities.update;
+  // Sized to the text (or the placeholder when empty) so the status sits right next to it;
+  // proportional glyphs vary, hence the margin.
+  const titleWidth = Math.min(
+    Math.max(value.length, t("form.untitled").length) * 1.1 + 3,
+    42,
+  );
 
   useEffect(() => setValue(form.title), [form.title]);
 
@@ -60,7 +66,7 @@ const FormTitleInput = ({ form }: { form: Form }) => {
   return (
     <input
       className="forms__form-topbar__title"
-      style={{ width: `${Math.min(Math.max(value.length, 8), 40) + 2}ch` }}
+      style={{ width: `${titleWidth}ch` }}
       value={value}
       readOnly={!canEdit}
       placeholder={t("form.untitled")}
