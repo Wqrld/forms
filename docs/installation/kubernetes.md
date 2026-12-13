@@ -62,13 +62,31 @@ Variables a deployment **must** set (see `src/helm/values.example.yaml` for a co
 | `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_TLS`, `DJANGO_EMAIL_FROM`, `DJANGO_EMAIL_URL_APP` | mail (links in mails use `EMAIL_URL_APP`) |
 
 Useful optional ones: `SENTRY_DSN`, `FRONTEND_THEME` (`default` unless you run a State service),
-`FRONTEND_HIDE_GAUFRE`, `NOTIFY_BURST_THRESHOLD`, `NOTIFICATION_DIGEST_HOUR`,
+`FRONTEND_HIDE_GAUFRE`, `THEME_CUSTOMIZATION_FILE_PATH`, `NOTIFY_BURST_THRESHOLD`, `NOTIFICATION_DIGEST_HOUR`,
 `FORMS_RESPONDENT_RECEIPT_MODE`, `FORMS_EXPORT_ASYNC_THRESHOLD`, `FORMS_MAX_RESPONSES_PER_FORM`,
 `THROTTLE_RESPONSE_SUBMIT`, `THROTTLE_RESPONSE_SUBMIT_FORM` (see `forms_project/settings.py`).
 Settings declared without an explicit name carry the `DJANGO_` prefix (`DJANGO_EMAIL_*`,
 `DJANGO_CELERY_BROKER_URL`, `DJANGO_LANGUAGE_CODE`); the others (`DB_*`, `OIDC_*`, `AWS_*`,
 `FORMS_*`, `DRIVE_*`...) are read as written. The Production configuration refuses
 `DRIVE_AUTH_MODE=fake`.
+
+## App switcher (La Gaufre)
+
+The Gaufre is hidden unless you configure it: nothing third-party is loaded by default. Enable
+`backend.themeCustomization` in the Helm values and put a `waffle` key in the JSON
+(`LaGaufreV2Props`, same as Docs): either a dynamic source,
+
+```json
+{ "waffle": { "apiUrl": "https://services.example.org/api/services", "widgetPath": "https://services.example.org/lagaufre.js" } }
+```
+
+or a static list:
+
+```json
+{ "waffle": { "data": { "services": [{ "name": "Docs", "url": "https://docs.example.org", "maturity": "stable" }] } } }
+```
+
+`FRONTEND_HIDE_GAUFRE=true` hides it regardless.
 
 ## Identity provider
 

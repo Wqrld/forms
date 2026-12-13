@@ -66,6 +66,10 @@
         "main_button": "Log in",
         "more": "Learn more"
       },
+      "gaufre": {
+        "label": "Digital La Suite services",
+        "new_window": "new window"
+      },
       "explorer": {
         "my_forms": "My forms",
         "view": {
@@ -780,6 +784,10 @@
         "main_button": "Se connecter",
         "more": "En savoir plus"
       },
+      "gaufre": {
+        "label": "Services numériques La Suite",
+        "new_window": "nouvelle fenêtre"
+      },
       "explorer": {
         "my_forms": "Mes formulaires",
         "view": {
@@ -1493,6 +1501,10 @@
         "subtitle": "Maak in een paar minuten een formulier, deel een link en volg de antwoorden zodra ze binnenkomen.",
         "main_button": "Inloggen",
         "more": "Meer informatie"
+      },
+      "gaufre": {
+        "label": "Digitale La Suite-diensten",
+        "new_window": "nieuw venster"
       },
       "explorer": {
         "my_forms": "Mijn formulieren",

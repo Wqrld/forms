@@ -74,8 +74,9 @@ navigation, table row click opens it; print/PDF still P2). Next: pages & conditi
          invitation throttle; consider HSTS > 60 s in Production.
 5. ~~**Dutch translations are partial**~~ (done 2026-12-10): `nl` frontend is complete (same keys as
    `en`/`fr`), and the backend `.po` files (emails, API errors, admin) are filled for `nl_NL` and `fr_FR`.
-5b. **Gaufre (deferred to a later version):** the app switcher loads Drive's `*.gouv.fr`
-   widget/service URLs — proposal: make them configurable and hide the Gaufre when unset.
+5b. ~~**Gaufre**~~ (done 2026-12-13): configured like Docs through the `waffle` key of the theme
+   customization JSON (`apiUrl`/`widgetPath` or static `data.services`); hidden when unset, no
+   `*.gouv.fr` URL in the code. `FRONTEND_HIDE_GAUFRE` still forces it off.
 6. **Milestone 2 (agreed order 2026-12-07):** emails (in progress, see checklist below) → pulled
    forward by the user: ~~**QR code** tab in Send (PNG/SVG)~~ (done) → ~~editor **preview**~~ (done: `/forms/<id>/preview`, no API submit) → ~~**pre-filled
    links + hidden fields**~~ (done: question `key`, "Get pre-filled link" from the ⋯ menu, hidden fields in
