@@ -11,19 +11,28 @@ and this project adheres to
 ### Changed
 
 - ✨(frontend) show a published modal with the respond link after publishing
-- ✨(frontend) configure the gaufre through the theme customization file and hide it by default
-- ✨(frontend) add an inline required switch and a "Required" label on question blocks
-- ✨(frontend) clarify Share vs Send: rename Share to Collaborate, move the response audience and pre-filled link into Send, cross-link both modals
-- 🎨(frontend) size the form title to its content so the status sits next to it
-- 🐛(backend) generate question keys from the first real title instead of leaving question_N
-- 🐛(frontend) make the gaps between questions drop targets when reordering by drag and drop
-- 🎨(frontend) hide the "accepting responses" badge in the top bar and fade out "Saved"
-- 🎨(frontend) remove the move up and down buttons from the question properties panel
-- 🐛(frontend) stop select menus from being cut off in the question properties panel
-- 🎨(frontend) move the question key into a collapsed "Advanced" section of the properties panel
+- ✨(frontend) configure the gaufre through the theme customization file and
+  hide it by default
+- ✨(frontend) add an inline required switch and a "Required" label on
+  question blocks
+- ✨(frontend) clarify Share vs Send: rename Share to Collaborate, move the
+  response audience and pre-filled link into Send, cross-link both modals
+- 🎨(frontend) size the form title to its content so the status sits next to
+  it
+- 🐛(backend) generate question keys from the first real title instead of
+  leaving question_N
+- 🐛(frontend) make the gaps between questions drop targets when reordering
+  by drag and drop
+- 🎨(frontend) hide the "accepting responses" badge in the top bar and fade
+  out "Saved"
+- 🎨(frontend) remove the move up and down buttons from the question
+  properties panel
+- 🐛(frontend) stop select menus from being cut off in the question
+  properties panel
+- 🎨(frontend) move the question key into a collapsed "Advanced" section of
+  the properties panel
 - 🔥(frontend) remove the information panel from the my forms page
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
-
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and
   CVE-2026-124827) and all other python dependencies to their latest versions
 - ⬆️(frontend) upgrade the frontend dependencies, move to the flat eslint
