@@ -18,11 +18,8 @@ import { FormListItem } from "@/features/forms/api/types";
 import { formatRelativeDate } from "@/features/forms/utils/date";
 import { useExplorerState } from "../hooks/useExplorerState";
 import { TRASHBIN_CUTOFF_DAYS, trashDaysLeft } from "../utils/trash";
-import { findSelected } from "../utils/view";
-import { ExplorerShell } from "./ExplorerShell";
 import { ExplorerToolbar } from "./ExplorerToolbar";
 import { FormCard } from "./FormCard";
-import { FormInfoPanel } from "./FormInfoPanel";
 
 const Icon = ({ name }: { name: string }) => (
   <span className="material-icons" aria-hidden="true">
@@ -97,20 +94,9 @@ export const TrashList = () => {
   const forms = flattenForms(query.data);
   const count = query.data?.pages[0]?.count ?? 0;
   const ui = useExplorerState();
-  const selected = findSelected(forms, ui.selectedId);
 
   return (
-    <ExplorerShell
-      panel={
-        ui.infoOpen && (
-          <FormInfoPanel
-            inTrash
-            form={selected}
-            onClose={() => ui.setInfoOpen(false)}
-          />
-        )
-      }
-    >
+    <>
       <div className="forms__explorer">
         <div className="forms__explorer__head">
           <h1 className="forms__explorer__title">
@@ -124,8 +110,6 @@ export const TrashList = () => {
           <ExplorerToolbar
             viewMode={ui.viewMode}
             onViewModeChange={ui.setViewMode}
-            infoOpen={ui.infoOpen}
-            onInfoToggle={() => ui.setInfoOpen(!ui.infoOpen)}
           />
         </div>
         <p className="forms__explorer__notice">
@@ -150,10 +134,7 @@ export const TrashList = () => {
                 <FormCard
                   key={form.id}
                   form={form}
-                  selected={selected?.id === form.id}
-                  onSelect={() => ui.setSelectedId(form.id)}
                   href={null}
-                  openOnClick={false}
                   badge={null}
                   meta={
                     form.deleted_at
@@ -183,22 +164,7 @@ export const TrashList = () => {
                 </thead>
                 <tbody>
                   {forms.map((form) => (
-                    <tr
-                      key={form.id}
-                      className="forms__explorer-grid__row"
-                      aria-selected={selected?.id === form.id}
-                      tabIndex={0}
-                      onClick={() => ui.setSelectedId(form.id)}
-                      onKeyDown={(event) => {
-                        if (
-                          event.key === " " &&
-                          event.target === event.currentTarget
-                        ) {
-                          event.preventDefault();
-                          ui.setSelectedId(form.id);
-                        }
-                      }}
-                    >
+                    <tr key={form.id} className="forms__explorer-grid__row">
                       <td>
                         <div className="forms__explorer-grid__name">
                           <span className="forms__explorer-grid__icon">
@@ -247,6 +213,6 @@ export const TrashList = () => {
           </div>
         )}
       </div>
-    </ExplorerShell>
+    </>
   );
 };

@@ -24,12 +24,9 @@ import { useExplorerScope } from "../hooks/useExplorerScope";
 import { FormsExplorerEmpty } from "./FormsExplorerEmpty";
 import { TrashList } from "./TrashList";
 import { FormStatusBadge } from "./FormStatusBadge";
-import { ExplorerShell } from "./ExplorerShell";
 import { ExplorerToolbar } from "./ExplorerToolbar";
 import { FormCard } from "./FormCard";
-import { FormInfoPanel } from "./FormInfoPanel";
 import { useExplorerState } from "../hooks/useExplorerState";
-import { findSelected } from "../utils/view";
 
 const Icon = ({ name }: { name: string }) => (
   <span className="material-icons" aria-hidden="true">
@@ -139,42 +136,21 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
   );
 };
 
-type ItemProps = {
-  form: FormListItem;
-  selected: boolean;
-  onSelect: () => void;
-  /** Panel closed: a click on the title opens the form, as before. */
-  openOnClick: boolean;
-};
-
-const FormRow = ({ form, selected, onSelect, openOnClick }: ItemProps) => {
+const FormRow = ({ form }: { form: FormListItem }) => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const href = `/forms/${form.id}/edit`;
   return (
     <tr
       className="forms__explorer-grid__row"
-      aria-selected={selected}
       tabIndex={0}
       onClick={(event) => {
-        if ((event.target as HTMLElement).closest("a")) {
-          return;
-        }
-        if (openOnClick) {
+        if (!(event.target as HTMLElement).closest("a")) {
           router.push(href);
-        } else {
-          onSelect();
         }
       }}
-      onDoubleClick={() => router.push(href)}
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) {
-          return;
-        }
-        if (event.key === " ") {
-          event.preventDefault();
-          onSelect();
-        } else if (event.key === "Enter") {
+        if (event.target === event.currentTarget && event.key === "Enter") {
           router.push(href);
         }
       }}
@@ -184,16 +160,7 @@ const FormRow = ({ form, selected, onSelect, openOnClick }: ItemProps) => {
           <span className="forms__explorer-grid__icon">
             <Icon name="list_alt" />
           </span>
-          <Link
-            href={href}
-            onClick={(event) => {
-              if (!openOnClick) {
-                event.preventDefault();
-              }
-            }}
-          >
-            {form.title || t("form.untitled")}
-          </Link>
+          <Link href={href}>{form.title || t("form.untitled")}</Link>
           {form.is_favorite && (
             <span
               className="material-icons forms__explorer-grid__fav"
@@ -253,23 +220,13 @@ export const FormsExplorer = () => {
   const forms = flattenForms(query.data);
   const count = query.data?.pages[0]?.count ?? 0;
   const ui = useExplorerState();
-  const selected = findSelected(forms, ui.selectedId);
 
   if (isTrash) {
     return <TrashList />;
   }
 
   return (
-    <ExplorerShell
-      panel={
-        ui.infoOpen && (
-          <FormInfoPanel
-            form={selected}
-            onClose={() => ui.setInfoOpen(false)}
-          />
-        )
-      }
-    >
+    <>
       <div className="forms__explorer">
         <div className="forms__explorer__head">
           <h1 className="forms__explorer__title">
@@ -283,8 +240,6 @@ export const FormsExplorer = () => {
           <ExplorerToolbar
             viewMode={ui.viewMode}
             onViewModeChange={ui.setViewMode}
-            infoOpen={ui.infoOpen}
-            onInfoToggle={() => ui.setInfoOpen(!ui.infoOpen)}
           />
         </div>
         <div className="forms__explorer__search">
@@ -317,10 +272,7 @@ export const FormsExplorer = () => {
                 <FormCard
                   key={form.id}
                   form={form}
-                  selected={selected?.id === form.id}
-                  onSelect={() => ui.setSelectedId(form.id)}
                   href={`/forms/${form.id}/edit`}
-                  openOnClick={!ui.infoOpen}
                   badge={<FormStatusBadge form={form} />}
                   meta={formatRelativeDate(form.updated_at, i18n.language)}
                   menu={<FormRowMenu form={form} />}
@@ -347,13 +299,7 @@ export const FormsExplorer = () => {
                 </thead>
                 <tbody>
                   {forms.map((form) => (
-                    <FormRow
-                      key={form.id}
-                      form={form}
-                      selected={selected?.id === form.id}
-                      onSelect={() => ui.setSelectedId(form.id)}
-                      openOnClick={!ui.infoOpen}
-                    />
+                    <FormRow key={form.id} form={form} />
                   ))}
                 </tbody>
               </table>
@@ -373,6 +319,6 @@ export const FormsExplorer = () => {
           </div>
         )}
       </div>
-    </ExplorerShell>
+    </>
   );
 };

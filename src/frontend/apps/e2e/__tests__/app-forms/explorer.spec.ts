@@ -121,7 +121,7 @@ test.describe("explorer", () => {
     await expect(row(page, title)).toHaveCount(0);
   });
 
-  test("switches to the grid view and shows the info panel", async ({
+  test("switches to the grid view and opens a form on click", async ({
     page,
   }) => {
     await login(page);
@@ -149,30 +149,14 @@ test.describe("explorer", () => {
     ).toBeVisible();
     await page.keyboard.press("Escape");
 
-    // Info panel: empty first, then the selected form.
-    await page
-      .getByRole("button", { name: "Show or hide information" })
-      .click();
-    const panel = page.getByRole("complementary", {
-      name: "Form information",
-    });
-    await expect(panel).toContainText("Select a form to see its details.");
+    // A click on a card opens the form.
     await card.click();
-    await expect(panel.getByRole("heading", { name: title })).toBeVisible();
-    await expect(panel).toContainText("Draft");
-    await expect(panel).toContainText("Owner");
-    await expect(page).toHaveURL(/\/forms$/);
-
-    // The selection survives the switch to the list; double-click opens the form.
-    await page.getByRole("button", { name: "List view" }).click();
-    await expect(row(page, title)).toHaveAttribute("aria-selected", "true");
-    await row(page, title).dblclick();
     await expect(page).toHaveURL(/\/forms\/[^/]+\/edit/);
 
-    // The panel stays closed once closed.
+    // The list opens it on click as well.
     await page.goto("/forms");
-    await expect(panel).toBeVisible();
-    await panel.getByRole("button", { name: "Close" }).click();
-    await expect(panel).toBeHidden();
+    await page.getByRole("button", { name: "List view" }).click();
+    await row(page, title).click();
+    await expect(page).toHaveURL(/\/forms\/[^/]+\/edit/);
   });
 });

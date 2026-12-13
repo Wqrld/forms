@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
@@ -6,60 +5,37 @@ import { FormListItem } from "@/features/forms/api/types";
 
 type Props = {
   form: FormListItem;
-  selected: boolean;
-  onSelect: () => void;
   /** Where a click on the title goes; null for forms that cannot be opened (trash). */
   href: string | null;
-  /** Direct navigation on click (panel closed) instead of selecting. */
-  openOnClick: boolean;
   badge: React.ReactNode;
   meta: React.ReactNode;
   menu: React.ReactNode;
 };
 
 /** Grid view item: a form thumbnail area, its title, status and last activity. */
-export const FormCard = ({
-  form,
-  selected,
-  onSelect,
-  href,
-  openOnClick,
-  badge,
-  meta,
-  menu,
-}: Props) => {
+export const FormCard = ({ form, href, badge, meta, menu }: Props) => {
   const { t } = useTranslation();
   const router = useRouter();
   const title = form.title || t("form.untitled");
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.target !== event.currentTarget) {
-      return;
-    }
-    if (event.key === " ") {
-      event.preventDefault();
-      onSelect();
-    } else if (event.key === "Enter" && href) {
+    if (event.target === event.currentTarget && event.key === "Enter" && href) {
       router.push(href);
     }
   };
 
   return (
     <li
-      className={clsx("forms__card", { "forms__card--selected": selected })}
+      className="forms__card"
       tabIndex={0}
-      aria-current={selected ? "true" : undefined}
       onClick={(event) => {
         if ((event.target as HTMLElement).closest("a")) {
           return;
         }
-        if (openOnClick && href) {
+        if (href) {
           router.push(href);
-        } else {
-          onSelect();
         }
       }}
-      onDoubleClick={() => href && router.push(href)}
       onKeyDown={onKeyDown}
     >
       <div className="forms__card__thumb" aria-hidden="true">
@@ -71,15 +47,7 @@ export const FormCard = ({
       <div className="forms__card__body">
         <div className="forms__card__head">
           {href ? (
-            <Link
-              href={href}
-              className="forms__card__title"
-              onClick={(event) => {
-                if (!openOnClick) {
-                  event.preventDefault();
-                }
-              }}
-            >
+            <Link href={href} className="forms__card__title">
               {title}
             </Link>
           ) : (

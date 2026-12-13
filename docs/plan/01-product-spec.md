@@ -21,7 +21,7 @@ Legend: **P1** = MVP (v0.1), **P2** = v0.2, **P3** = later (Milestone 4), **P4**
 | Lists: *My forms*, *Shared with me*, *Recent*, *Favorites*, *Trash* | P1 (favorites P2) |
 | Search forms by title | P1 |
 | Status badge per form: Draft / Accepting responses / Closed; response count | P1 |
-| Right info panel: owner, created/updated, responses, Drive sheet link | P1 |
+| ~~Right info panel~~ (dropped 2026-12-13: the list shows the essentials, details live in Collaborate, Send and Settings) | — |
 | Templates gallery (event registration, feedback, contact, quiz…) | P2 |
 | Folders / workspaces | P3 (probably never — use Drive for organisation) |
 
