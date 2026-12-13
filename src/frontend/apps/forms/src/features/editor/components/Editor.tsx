@@ -298,7 +298,9 @@ export const Editor = ({ form }: { form: Form }) => {
                   actions={actionsFor(question, index)}
                   drag={dragProps(question, index)}
                   onSelect={() => setSelectedId(question.id)}
-                  onEdit={(patch) => edit(question.id, patch)}
+                  onEdit={(patch, immediate) =>
+                    edit(question.id, patch, immediate)
+                  }
                   onAddAfter={(type) => addQuestion(type, index + 1)}
                 />
               </Fragment>

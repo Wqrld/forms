@@ -12,6 +12,7 @@ and this project adheres to
 
 - ✨(frontend) show a published modal with the respond link after publishing
 - ✨(frontend) configure the gaufre through the theme customization file and hide it by default
+- ✨(frontend) add an inline required switch and a "Required" label on question blocks
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
 
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and

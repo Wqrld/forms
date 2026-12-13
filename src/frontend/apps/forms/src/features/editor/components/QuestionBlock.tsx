@@ -1,4 +1,4 @@
-import { Button } from "@gouvfr-lasuite/ui-components";
+import { Button, Switch } from "@gouvfr-lasuite/ui-components";
 import clsx from "clsx";
 import { DragEvent, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,7 +34,7 @@ type Props = {
   actions: BlockActions;
   drag: DragProps;
   onSelect: () => void;
-  onEdit: (patch: QuestionInput) => void;
+  onEdit: (patch: QuestionInput, immediate?: boolean) => void;
   /** Why the last save of this question was refused (kept locally, retried on edit). */
   saveError?: string;
   onAddAfter: (type: QuestionType) => void;
@@ -185,7 +185,14 @@ export const QuestionBlock = ({
                   ? t("editor.title_placeholder")
                   : t("editor.untitled_question"))}
               {question.required && (
-                <span className="forms__block__req">*</span>
+                <>
+                  <span className="forms__block__req" aria-hidden="true">
+                    *
+                  </span>
+                  <span className="forms__block__req-label">
+                    {t("editor.panel.required")}
+                  </span>
+                </>
               )}
             </span>
           )}
@@ -225,6 +232,16 @@ export const QuestionBlock = ({
 
         {editing && (
           <div className="forms__block__footer">
+            {!isBlock && (
+              <Switch
+                className="forms__block__required"
+                label={t("editor.panel.required")}
+                checked={question.required}
+                onChange={(event) =>
+                  onEdit({ required: event.target.checked }, true)
+                }
+              />
+            )}
             <BlockMenu actions={actions} />
           </div>
         )}

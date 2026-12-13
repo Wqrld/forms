@@ -320,6 +320,13 @@
     color: t.$error;
   }
 
+  &__req-label {
+    margin-left: 8px;
+    color: t.$fg2;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
   &__desc {
     color: t.$fg2;
     font-size: t.$font-help;
@@ -354,7 +361,9 @@
 
   &__footer {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 16px;
   }
 }
 
