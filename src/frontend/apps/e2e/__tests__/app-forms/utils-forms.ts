@@ -252,7 +252,9 @@ export const waitForSaved = async (page: Page) => {
 
 /** The "Your form is published" modal that follows a publish from the UI: returns the link it shows. */
 export const closePublishedModal = async (page: Page, slug?: string) => {
-  const modal = page.getByRole("dialog", { name: "Form published" });
+  const modal = page.getByRole("dialog").filter({
+    hasText: "Your form is published",
+  });
   await expect(modal).toBeVisible();
   if (slug) {
     await expect(modal.getByRole("textbox")).toHaveValue(
