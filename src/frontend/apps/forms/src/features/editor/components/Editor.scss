@@ -536,6 +536,12 @@
   overflow-y: auto;
   background-color: t.$bg;
 
+  // Select menus are absolutely positioned inside this scrolling panel, so they were cut off
+  // below the last control: reserve room for the longest one while a menu is open.
+  &:has(.c__select__menu--opened) {
+    padding-bottom: 280px;
+  }
+
   &__head {
     display: flex;
     align-items: center;
