@@ -17,6 +17,7 @@ and this project adheres to
 - 🎨(frontend) size the form title to its content so the status sits next to it
 - 🐛(backend) generate question keys from the first real title instead of leaving question_N
 - 🐛(frontend) make the gaps between questions drop targets when reordering by drag and drop
+- 🎨(frontend) hide the "accepting responses" badge in the top bar and fade out "Saved"
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
 
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and

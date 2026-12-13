@@ -170,6 +170,16 @@
   color: t.$fg3;
   font-size: 12px;
   white-space: nowrap;
+  transition: opacity 0.4s ease;
+
+  // "Saved" fades out; the space stays reserved so nothing jumps.
+  &--hidden {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 // Cunningham modals have no z-index: keep them above the sticky top bar.

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { readState } from "@/features/forms/utils/responseState";
 import { FormStatusBadge } from "@/features/forms-explorer/components/FormStatusBadge";
 import { useMutationPublishForm, useMutationUpdateForm } from "../api/hooks";
 import { Form } from "../api/types";
@@ -83,12 +84,32 @@ const FormTitleInput = ({ form }: { form: Form }) => {
   );
 };
 
+/** "Saving…" while a save is in flight, then "Saved" for two seconds before it fades away. */
+const useSaveState = (saving: boolean) => {
+  const [phase, setPhase] = useState<"idle" | "saving" | "saved">("idle");
+  useEffect(() => {
+    if (saving) {
+      setPhase("saving");
+      return;
+    }
+    setPhase((current) => (current === "saving" ? "saved" : current));
+  }, [saving]);
+  useEffect(() => {
+    if (phase !== "saved") {
+      return;
+    }
+    const timer = setTimeout(() => setPhase("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  return phase;
+};
+
 /** Back link, title, status, publish / copy link, and the Questions / Responses / Settings tabs. */
 export const FormTopBar = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const { pathname } = useRouter();
   const publish = useMutationPublishForm();
-  const saving = useIsMutating() > 0;
+  const savePhase = useSaveState(useIsMutating() > 0);
   const [shareOpen, setShareOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
   const [publishedOpen, setPublishedOpen] = useState(false);
@@ -134,9 +155,15 @@ export const FormTopBar = ({ form }: { form: Form }) => {
             </span>
           </Link>
           <FormTitleInput form={form} />
-          <FormStatusBadge form={form} />
-          <span className="forms__form-topbar__save" role="status">
-            {saving ? t("editor.saving") : t("editor.saved")}
+          {/* "Accepting responses" is the normal state of a live form: only show exceptions. */}
+          {readState(form) !== "open" && <FormStatusBadge form={form} />}
+          <span
+            className={clsx("forms__form-topbar__save", {
+              "forms__form-topbar__save--hidden": savePhase === "idle",
+            })}
+            role="status"
+          >
+            {savePhase === "saving" ? t("editor.saving") : t("editor.saved")}
           </span>
           {form.status !== "draft" && form.has_unpublished_changes && (
             <Badge type="warning">{t("form.unpublished_changes")}</Badge>
