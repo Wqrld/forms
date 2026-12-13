@@ -65,7 +65,8 @@ export const Editor = ({ form }: { form: Form }) => {
   const [focusId, setFocusId] = useState<string | null>(null);
   const clearFocus = useCallback(() => setFocusId(null), []);
   const [dragId, setDragId] = useState<string | null>(null);
-  const [overId, setOverId] = useState<string | null>(null);
+  // Insertion slot under the pointer: 0 = before the first question, n = after the last.
+  const [overSlot, setOverSlot] = useState<number | null>(null);
 
   const questions = useMemo(
     () =>
@@ -209,9 +210,43 @@ export const Editor = ({ form }: { form: Form }) => {
     );
   };
 
+  // Dropping in slot `slot` puts the dragged question before the one now at that index.
+  const dropInSlot = (slot: number) => {
+    const from = questions.findIndex((q) => q.id === dragId);
+    if (from !== -1) {
+      moveTo(questions[from].id, slot > from ? slot - 1 : slot);
+    }
+    setDragId(null);
+    setOverSlot(null);
+  };
+
+  // A slot next to the dragged question would not move it: nothing to show.
+  const showSlot = (slot: number) => {
+    const from = questions.findIndex((q) => q.id === dragId);
+    return (
+      overSlot === slot && from !== -1 && slot !== from && slot !== from + 1
+    );
+  };
+
+  // The gaps between blocks (and after the last) are drop targets too: releasing there used to
+  // be ignored while the nearest block was still highlighted.
+  const slotProps = (slot: number) => ({
+    onDragOver: (event: DragEvent<HTMLElement>) => {
+      if (dragId) {
+        event.preventDefault();
+        setOverSlot(slot);
+      }
+    },
+    onDrop: (event: DragEvent<HTMLElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      dropInSlot(slot);
+    },
+  });
+
   const dragProps = (question: Question, index: number) => ({
-    isDragOver:
-      dragId !== null && overId === question.id && dragId !== question.id,
+    isDragOver: showSlot(index),
+    isDragOverEnd: index === questions.length - 1 && showSlot(questions.length),
     onDragStart: (event: DragEvent<HTMLElement>) => {
       setDragId(question.id);
       event.dataTransfer.effectAllowed = "move";
@@ -223,21 +258,22 @@ export const Editor = ({ form }: { form: Form }) => {
     },
     onDragEnd: () => {
       setDragId(null);
-      setOverId(null);
+      setOverSlot(null);
     },
+    // The upper half of a block means "before it", the lower half "after it".
     onDragOver: (event: DragEvent<HTMLElement>) => {
       if (dragId) {
         event.preventDefault();
-        setOverId(question.id);
+        const rect = event.currentTarget.getBoundingClientRect();
+        const after = event.clientY > rect.top + rect.height / 2;
+        setOverSlot(index + (after ? 1 : 0));
       }
     },
     onDrop: (event: DragEvent<HTMLElement>) => {
       event.preventDefault();
-      if (dragId && dragId !== question.id) {
-        moveTo(dragId, index);
-      }
-      setDragId(null);
-      setOverId(null);
+      const rect = event.currentTarget.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      dropInSlot(index + (after ? 1 : 0));
     },
   });
 
@@ -285,7 +321,9 @@ export const Editor = ({ form }: { form: Form }) => {
             {questions.map((question, index) => (
               <Fragment key={question.id}>
                 {!readOnly && (
-                  <InsertPoint onPick={(type) => addQuestion(type, index)} />
+                  <div {...slotProps(index)}>
+                    <InsertPoint onPick={(type) => addQuestion(type, index)} />
+                  </div>
                 )}
                 <QuestionBlock
                   question={question}
@@ -306,9 +344,11 @@ export const Editor = ({ form }: { form: Form }) => {
               </Fragment>
             ))}
             {!readOnly && questions.length > 0 && (
-              <InsertPoint
-                onPick={(type) => addQuestion(type, questions.length)}
-              />
+              <div {...slotProps(questions.length)}>
+                <InsertPoint
+                  onPick={(type) => addQuestion(type, questions.length)}
+                />
+              </div>
             )}
           </div>
           {!readOnly && (

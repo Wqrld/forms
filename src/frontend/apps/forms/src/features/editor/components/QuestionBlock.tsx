@@ -17,6 +17,8 @@ import { isChoiceType } from "../utils/questions";
 
 export type DragProps = {
   isDragOver: boolean;
+  /** The drop slot is just below this (last) block. */
+  isDragOverEnd: boolean;
   onDragStart: (event: DragEvent<HTMLElement>) => void;
   onDragEnd: () => void;
   onDragOver: (event: DragEvent<HTMLElement>) => void;
@@ -119,6 +121,7 @@ export const QuestionBlock = ({
       className={clsx("forms__block", {
         "forms__block--active": active,
         "forms__block--drag-over": drag.isDragOver,
+        "forms__block--drag-over-end": drag.isDragOverEnd,
       })}
       data-question-id={question.id}
       onClick={onSelect}
