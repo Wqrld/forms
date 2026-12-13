@@ -1,4 +1,4 @@
-import { Button, Switch } from "@gouvfr-lasuite/ui-components";
+import { Button } from "@gouvfr-lasuite/ui-components";
 import clsx from "clsx";
 import { DragEvent, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -114,6 +114,23 @@ export const QuestionBlock = ({
     ref.current?.scrollIntoView({ block: "nearest" });
     onTitleFocused();
   }, [focusTitle, editing, onTitleFocused]);
+
+  // Selecting an empty question puts the cursor in its title, so typing can start at once.
+  // A filled title is left alone: the click may have been aimed at an option or a label.
+  const titleRef = useRef(question.title);
+  titleRef.current = question.title;
+  useEffect(() => {
+    if (
+      !editing ||
+      titleRef.current !== "" ||
+      ref.current?.contains(document.activeElement)
+    ) {
+      return;
+    }
+    ref.current
+      ?.querySelector<HTMLTextAreaElement>("textarea.forms__block__title")
+      ?.focus({ preventScroll: true });
+  }, [editing]);
 
   return (
     <div
@@ -236,14 +253,16 @@ export const QuestionBlock = ({
         {editing && (
           <div className="forms__block__footer">
             {!isBlock && (
-              <Switch
-                className="forms__block__required"
-                label={t("editor.panel.required")}
-                checked={question.required}
-                onChange={(event) =>
-                  onEdit({ required: event.target.checked }, true)
-                }
-              />
+              <label className="forms__block__required">
+                <input
+                  type="checkbox"
+                  checked={question.required}
+                  onChange={(event) =>
+                    onEdit({ required: event.target.checked }, true)
+                  }
+                />
+                {t("editor.panel.required")}
+              </label>
             )}
             <BlockMenu actions={actions} />
           </div>

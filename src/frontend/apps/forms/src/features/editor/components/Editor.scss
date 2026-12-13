@@ -377,6 +377,21 @@
     font-size: t.$font-answer;
   }
 
+  &__required {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: auto;
+    color: t.$fg2;
+    font-size: 13px;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+      accent-color: var(--c--contextuals--background--semantic--brand--primary);
+    }
+  }
+
   &__footer {
     display: flex;
     align-items: center;

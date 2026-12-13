@@ -32,6 +32,8 @@ and this project adheres to
 - 🎨(frontend) move the question key into a collapsed "Advanced" section of
   the properties panel
 - 🔥(frontend) remove the information panel from the my forms page
+- 🎨(frontend) make the inline required toggle subtle and focus the title of
+  an empty question when selected
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and
   CVE-2026-124827) and all other python dependencies to their latest versions
