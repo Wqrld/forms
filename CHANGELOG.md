@@ -22,6 +22,7 @@ and this project adheres to
 
 ### Added
 
+- 👷(helm) publish the forms chart to GitHub Pages on changes
 - 🔧(git) add a pre-commit hook (`make install-hooks`) running ruff,
   eslint and the changelog line-length check on staged files
 - 🐛(frontend) hide the hard-coded "space / document" link description of the

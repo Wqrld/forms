@@ -50,8 +50,9 @@ navigation, table row click opens it; print/PDF still P2). Next: pages & conditi
    `bin/start-kind.sh`, `bin/Tiltfile`, `.github/workflows/helm.yml` and
    `docs/installation/kubernetes.md` are written and statically validated (helm lint, template,
    kubeconform, helmfile lint, actionlint) but **never installed on a cluster** (no kind here):
-   still to do are the kind install smoke test in CI, the chart release workflow (GitHub Pages) and
-   the Menshen/Drive env in the chart. Logo design remains.
+   still to do are the kind install smoke test in CI (decided against for now, 2026-12-13; Drive has
+   none either), the Menshen/Drive env in the chart. The release workflow (GitHub Pages, as Drive)
+   is done: `release-helm-chart.yaml`, needs the `gh-pages` branch and Pages enabled in the repo. Logo design remains.
    *Deferred to a later version by the user (2026-12-04).*
 4b. **Security review** (done read-only 2026-12-07; no critical issue, no authz bypass). Fixes
    **done 2026-12-08** (`core/tests/security/`, `test_api_public_forms_{abuse,limits,limit_one}.py`):
