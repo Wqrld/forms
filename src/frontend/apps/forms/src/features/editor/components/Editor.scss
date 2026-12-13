@@ -277,6 +277,20 @@
     gap: 6px;
   }
 
+  &__advanced {
+    color: t.$fg2;
+    font-size: 13px;
+
+    summary {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    &[open] summary {
+      margin-bottom: 8px;
+    }
+  }
+
   &__head {
     display: flex;
     align-items: baseline;

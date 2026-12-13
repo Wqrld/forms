@@ -266,16 +266,6 @@ export const PropertiesPanel = ({
         />
       )}
 
-      {!isBlock && (
-        <KeyField
-          key={question.id}
-          question={question}
-          disabled={readOnly}
-          serverError={keyError}
-          onEdit={onEdit}
-        />
-      )}
-
       {question.type === "short_text" && (
         <ValidationSettings
           question={question}
@@ -458,6 +448,22 @@ export const PropertiesPanel = ({
             }
           />
         </div>
+      )}
+
+      {!isBlock && (
+        <details
+          key={question.id}
+          className="forms__panel__advanced"
+          open={!!keyError || undefined}
+        >
+          <summary>{t("editor.panel.advanced")}</summary>
+          <KeyField
+            question={question}
+            disabled={readOnly}
+            serverError={keyError}
+            onEdit={onEdit}
+          />
+        </details>
       )}
 
       {actions && !readOnly && (

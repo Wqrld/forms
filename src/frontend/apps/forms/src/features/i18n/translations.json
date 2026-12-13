@@ -335,7 +335,8 @@
           "decimals": "Decimals",
           "rating_max": "Number of stars",
           "earliest": "Earliest",
-          "latest": "Latest"
+          "latest": "Latest",
+          "advanced": "Advanced"
         },
         "saving": "Saving…",
         "saved": "Saved",
@@ -1064,7 +1065,8 @@
           "decimals": "Décimales",
           "rating_max": "Nombre d’étoiles",
           "earliest": "Au plus tôt",
-          "latest": "Au plus tard"
+          "latest": "Au plus tard",
+          "advanced": "Avancé"
         },
         "saving": "Enregistrement…",
         "saved": "Enregistré",
@@ -1793,7 +1795,8 @@
           "decimals": "Decimalen",
           "rating_max": "Aantal sterren",
           "earliest": "Vroegst",
-          "latest": "Laatst"
+          "latest": "Laatst",
+          "advanced": "Geavanceerd"
         },
         "saving": "Opslaan…",
         "saved": "Opgeslagen",

@@ -20,6 +20,7 @@ and this project adheres to
 - 🎨(frontend) hide the "accepting responses" badge in the top bar and fade out "Saved"
 - 🎨(frontend) remove the move up and down buttons from the question properties panel
 - 🐛(frontend) stop select menus from being cut off in the question properties panel
+- 🎨(frontend) move the question key into a collapsed "Advanced" section of the properties panel
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
 
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and
