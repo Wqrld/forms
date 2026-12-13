@@ -5,6 +5,7 @@ import {
   ApiForm,
   blocks,
   editorTitle,
+  closePublishedModal,
   isDraftWrite,
   login,
   newAnonymousPage,
@@ -55,9 +56,9 @@ test("author builds and publishes a form, a visitor responds, the author reads t
   const form = (await (await published).json()) as ApiForm;
   expect(form.slug).toBeTruthy();
   expect(form.id).toBe(created.id);
-  // The form is now accepting responses, the copy-link button appears.
-  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
-  await expect(page.getByText("Accepting responses").first()).toBeVisible();
+  // The published modal shows the respond link; once closed, Send is available.
+  await closePublishedModal(page, form.slug);
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
 
   // --- Respond as an anonymous visitor (default response_reach is "public") ------------------
   const { context, page: visitor } = await newAnonymousPage(browser);

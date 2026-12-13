@@ -250,6 +250,19 @@ export const waitForSaved = async (page: Page) => {
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 };
 
+/** The "Your form is published" modal that follows a publish from the UI: returns the link it shows. */
+export const closePublishedModal = async (page: Page, slug?: string) => {
+  const modal = page.getByRole("dialog", { name: "Form published" });
+  await expect(modal).toBeVisible();
+  if (slug) {
+    await expect(modal.getByRole("textbox")).toHaveValue(
+      new RegExp(`/f/${slug}$`),
+    );
+  }
+  await modal.getByRole("button", { name: "Done" }).click();
+  await expect(modal).toBeHidden();
+};
+
 export const isDraftWrite =
   (method: string, pattern: RegExp) =>
   (r: { url(): string; request(): { method(): string } }) =>

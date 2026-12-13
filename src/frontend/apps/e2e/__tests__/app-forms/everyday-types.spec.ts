@@ -6,6 +6,7 @@ import {
   blocks,
   createFormFromUi,
   editorTitle,
+  closePublishedModal,
   isDraftWrite,
   login,
   newAnonymousPage,
@@ -53,6 +54,7 @@ test("number, rating and time questions: build, answer with the keyboard, read t
   );
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   const form = (await (await published).json()) as ApiForm;
+  await closePublishedModal(page, form.slug);
 
   // --- Respond ------------------------------------------------------------------------------
   const { context, page: visitor } = await newAnonymousPage(browser);
