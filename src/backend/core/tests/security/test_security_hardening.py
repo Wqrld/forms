@@ -207,7 +207,8 @@ def test_api_invitations_create_throttled_per_day():
 
     with (
         mock.patch.dict(
-            SimpleRateThrottle.THROTTLE_RATES, {"invitation": "10/hour", "invitation_daily": "2/day"}
+            SimpleRateThrottle.THROTTLE_RATES,
+            {"invitation": "10/hour", "invitation_daily": "2/day"},
         ),
         mock.patch("core.api.viewsets._send_invitation_email"),
     ):

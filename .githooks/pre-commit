@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Fast checks on what is staged, mirroring CI (lint-back, lint-changelog, frontend lint).
+# Enable with `make install-hooks`. Skip once with `git commit --no-verify`.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+staged() { git diff --cached --name-only --diff-filter=ACM -- "$@"; }
+fail=0
+
+# CHANGELOG: CI rejects lines of 80+ columns (links excluded).
+if staged CHANGELOG.md | grep -q .; then
+  max=$(git show :CHANGELOG.md | grep -Ev "^\[.*\]: https://github.com" | wc -L)
+  if [ "$max" -ge 80 ]; then
+    echo "pre-commit: CHANGELOG.md has lines of 80+ characters." >&2
+    fail=1
+  fi
+fi
+
+# Backend: ruff format + check on staged python files.
+py=$(staged 'src/backend/*.py' | sed 's#^src/backend/##')
+if [ -n "$py" ]; then
+  if command -v ruff >/dev/null; then ruff=(ruff)
+  elif command -v uv >/dev/null; then ruff=(uv run --project src/backend ruff)
+  else ruff=(); echo "pre-commit: ruff/uv not found, skipping backend lint." >&2; fi
+  if [ ${#ruff[@]} -gt 0 ]; then
+    (cd src/backend && "${ruff[@]}" format --check $py && "${ruff[@]}" check $py) || fail=1
+  fi
+fi
+
+# Frontend: eslint on staged ts/tsx files when dependencies are installed.
+web=$(staged 'src/frontend/apps/forms/*.ts' 'src/frontend/apps/forms/*.tsx' 'src/frontend/apps/forms/*.mjs' || true)
+if [ -n "$web" ]; then
+  if [ -d src/frontend/node_modules ]; then
+    (cd src/frontend/apps/forms && yarn --silent eslint $(echo "$web" | sed 's#^src/frontend/apps/forms/##')) || fail=1
+  else
+    echo "pre-commit: frontend deps not installed, skipping eslint." >&2
+  fi
+fi
+
+[ "$fail" -eq 0 ] || { echo "pre-commit: fix the issues above (or --no-verify)." >&2; exit 1; }
