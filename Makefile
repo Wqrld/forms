@@ -182,6 +182,10 @@ demo: ## flush db then create a demo for load testing purpose
 	@$(MANAGE) create_demo
 .PHONY: demo
 
+install-hooks: ## enable the git pre-commit hook (.githooks)
+	git config core.hooksPath .githooks
+.PHONY: install-hooks
+
 lint: ## lint back-end python sources
 lint: \
   lint-ruff-format \

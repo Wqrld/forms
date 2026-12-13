@@ -8,8 +8,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and
+  CVE-2026-124827) and all other python dependencies to their latest versions
+- ⬆️(frontend) upgrade the frontend dependencies, move to the flat eslint
+  config of Next 16 and keep jest 29, i18next 25 and eslint 9 for now
+
+### Fixed
+
+- ✅(frontend) pick the visible status badge in the closing date e2e test
+- 🎨(backend) format the invitation throttle test
+
 ### Added
 
+- 🔧(git) add a pre-commit hook (`make install-hooks`) running ruff,
+  eslint and the changelog line-length check on staged files
 - 🐛(frontend) hide the hard-coded "space / document" link description of the
   share modal
 - 💄(frontend) make the form top bar, explorer and respond page responsive on
@@ -107,8 +121,8 @@ and this project adheres to
 
 ### Fixed
 
-- 🐛(backend) stop HTML-escaping the plain text part of the invitation and Drive
-  sync failure emails
+- 🐛(backend) stop HTML-escaping the plain text part of the invitation and
+  Drive sync failure emails
 - 🐛(frontend) fix api contract and draft-saving issues found in review
 - 🐛(backend) rename the respond honeypot field so browsers do not autofill
   it
