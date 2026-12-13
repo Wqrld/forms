@@ -236,3 +236,30 @@ def test_migration_backfill_question_keys():
 
     keys = [models.Question.objects.get(pk=q.pk).key for q in questions]
     assert keys == ["city", "city_2", None, "city"]
+
+
+def test_api_questions_update_placeholder_key_follows_first_title():
+    """A key generated from an empty title is replaced by one from the first real title."""
+    form = factories.FormFactory()
+    question = factories.QuestionFactory(form=form, title="")
+    factories.QuestionFactory(form=form, title="Email")
+    assert question.key == "question"
+    client = get_client("owner", form)
+    url = f"/api/v1.0/forms/{form.id}/questions/{question.id}/"
+
+    assert client.patch(url, {"title": "Email"}, format="json").json()["key"] == "email_2"
+    assert client.patch(url, {"title": "Email address"}, format="json").json()["key"] == "email_2"
+
+
+def test_api_questions_update_placeholder_key_kept_when_published():
+    """A placeholder key frozen by a published version does not change."""
+    form = factories.FormFactory()
+    question = factories.QuestionFactory(form=form, title="")
+    form.publish(form.creator)
+    client = get_client("owner", form)
+
+    response = client.patch(
+        f"/api/v1.0/forms/{form.id}/questions/{question.id}/", {"title": "City"}, format="json"
+    )
+
+    assert response.json()["key"] == "question"

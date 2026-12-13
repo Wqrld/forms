@@ -9,6 +9,8 @@ KEY_MAX_LENGTH = 64
 KEY_PATTERN = r"^[a-z0-9][a-z0-9_-]*$"
 KEY_RE = re.compile(KEY_PATTERN)
 DEFAULT_KEY = "question"
+# What a key looks like when it was generated from an empty title (`question`, `question_2`...).
+PLACEHOLDER_KEY_RE = re.compile(rf"^{DEFAULT_KEY}(_\d+)?$")
 
 
 def generate_key(title, taken=()):

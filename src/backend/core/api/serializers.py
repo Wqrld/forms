@@ -113,6 +113,9 @@ class QuestionSerializer(serializers.ModelSerializer):
                 "config", {key: value for key, value in instance.config.items() if key in known}
             )
             validated_data.setdefault("validation", None)
+        if "key" not in validated_data and "title" in validated_data:
+            if new_key := instance.key_for_new_title(validated_data["title"]):
+                validated_data["key"] = new_key
         return super().update(instance, validated_data)
 
 

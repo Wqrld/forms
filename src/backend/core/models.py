@@ -33,7 +33,7 @@ from pydantic import Field, StringConstraints, field_validator
 from timezone_field import TimeZoneField
 
 from core.fields import EncryptedTextField
-from core.keys import KEY_MAX_LENGTH, KEY_PATTERN, generate_key
+from core.keys import KEY_MAX_LENGTH, KEY_PATTERN, PLACEHOLDER_KEY_RE, generate_key
 from core.questions import QUESTION_TYPES, get_question_type, question_type_choices
 
 # Version of the question type schemas, stored on each FormVersion (see doc 03).
@@ -798,6 +798,31 @@ class Question(BaseModel):
         if self.pk:
             taken = taken.exclude(pk=self.pk)
         return generate_key(self.title, set(taken.values_list("key", flat=True)))
+
+    def key_for_new_title(self, title):
+        """
+        The key to use once the title becomes `title`, or None to keep the current one.
+
+        A key generated from an empty title (`question_3`) is a placeholder: it follows the first
+        real title, as long as no published version has frozen it. Any other key is stable.
+        """
+        if not title.strip() or not self.key or not PLACEHOLDER_KEY_RE.match(self.key):
+            return None
+        version = self.form.current_version
+        if version and any(
+            item["id"] == str(self.id) and item.get("key") == self.key
+            for item in version.schema["questions"]
+        ):
+            return None
+        new_key = generate_key(
+            title,
+            set(
+                Question.objects.filter(form_id=self.form_id, key__isnull=False)
+                .exclude(pk=self.pk)
+                .values_list("key", flat=True)
+            ),
+        )
+        return None if new_key == self.key else new_key
 
     def delete(self, *args, **kwargs):
         """Flag the form draft as changed."""

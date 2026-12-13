@@ -15,6 +15,8 @@ and this project adheres to
 - ✨(frontend) add an inline required switch and a "Required" label on question blocks
 - ✨(frontend) clarify Share vs Send: rename Share to Collaborate, move the response audience and pre-filled link into Send, cross-link both modals
 - 🎨(frontend) size the form title to its content so the status sits next to it
+- 🐛(backend) generate question keys from the first real title instead of leaving question_N
+- 🐛(frontend) make the gaps between questions drop targets when reordering by drag and drop
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
 
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and
