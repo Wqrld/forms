@@ -113,6 +113,9 @@ test.describe("schedule and response limit", () => {
     ).toBeVisible();
     await context.close();
     await page.goto("/forms");
-    await expect(page.getByText(/Closed on Feb 3, 2020/).first()).toBeVisible();
+    // The badge is rendered twice (phone slot hidden on desktop): pick the visible one.
+    await expect(
+      page.getByText(/Closed on Feb 3, 2020/).locator("visible=true").first(),
+    ).toBeVisible();
   });
 });
