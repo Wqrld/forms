@@ -16,6 +16,7 @@ import { useMutationPublishForm, useMutationUpdateForm } from "../api/hooks";
 import { Form } from "../api/types";
 import { FormShareModal } from "@/features/share/components/FormShareModal";
 import { NotificationsMenu } from "@/features/notifications/components/NotificationsMenu";
+import { FormPublishedModal } from "./FormPublishedModal";
 import { FormSendModal } from "@/features/send/components/FormSendModal";
 import { flushPendingEdits } from "@/features/editor/hooks/flushRegistry";
 import { useDraftConflictHandler } from "@/features/editor/hooks/useQuestionDrafts";
@@ -91,6 +92,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
   const [shareOpen, setShareOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [publishedOpen, setPublishedOpen] = useState(false);
 
   const canPublish =
     form.abilities.publish &&
@@ -101,7 +103,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
   const onPublish = () => {
     flushPendingEdits();
     publish.mutate(form.id, {
-      onSuccess: () => toast(t("form.publish.success"), VariantType.SUCCESS),
+      onSuccess: () => setPublishedOpen(true),
     });
   };
 
@@ -241,6 +243,14 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           isOpen={shareOpen}
           onClose={() => setShareOpen(false)}
           form={form}
+        />
+      )}
+      {isPublished && (
+        <FormPublishedModal
+          isOpen={publishedOpen}
+          onClose={() => setPublishedOpen(false)}
+          slug={form.slug}
+          onMoreOptions={() => setSendOpen(true)}
         />
       )}
       {isPublished && (

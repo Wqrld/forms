@@ -200,7 +200,15 @@
         "publish": {
           "label": "Publish",
           "changes": "Publish changes",
-          "success": "Form published."
+          "success": "Form published.",
+        "published_modal": {
+          "title": "Your form is published",
+          "aria_label": "Form published",
+          "description": "Anyone with this link can fill in the form.",
+          "link_label": "Link to the form",
+          "open": "Open form",
+          "more": "More sharing options"
+        }
         },
         "copy_link": {
           "label": "Copy link",
@@ -906,7 +914,15 @@
         "publish": {
           "label": "Publier",
           "changes": "Publier les modifications",
-          "success": "Formulaire publié."
+          "success": "Formulaire publié.",
+        "published_modal": {
+          "title": "Votre formulaire est publié",
+          "aria_label": "Formulaire publié",
+          "description": "Toute personne disposant de ce lien peut remplir le formulaire.",
+          "link_label": "Lien vers le formulaire",
+          "open": "Ouvrir le formulaire",
+          "more": "Plus d’options de partage"
+        }
         },
         "copy_link": {
           "label": "Copier le lien",
@@ -1612,7 +1628,15 @@
         "publish": {
           "label": "Publiceren",
           "changes": "Wijzigingen publiceren",
-          "success": "Formulier gepubliceerd."
+          "success": "Formulier gepubliceerd.",
+        "published_modal": {
+          "title": "Je formulier is gepubliceerd",
+          "aria_label": "Formulier gepubliceerd",
+          "description": "Iedereen met deze link kan het formulier invullen.",
+          "link_label": "Link naar het formulier",
+          "open": "Formulier openen",
+          "more": "Meer deelopties"
+        }
         },
         "copy_link": {
           "label": "Link kopiëren",

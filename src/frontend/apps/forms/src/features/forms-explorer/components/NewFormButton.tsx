@@ -12,6 +12,7 @@ export const NewFormButton = ({ fullWidth }: { fullWidth?: boolean }) => {
   return (
     <Button
       color="brand"
+      className="forms__new-form"
       fullWidth={fullWidth}
       disabled={create.isPending}
       icon={

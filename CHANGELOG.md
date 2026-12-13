@@ -10,6 +10,9 @@ and this project adheres to
 
 ### Changed
 
+- ✨(frontend) show a published modal with the respond link after publishing
+- 🎨(frontend) fix the contrast of the plus icon on the new form button
+
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and
   CVE-2026-124827) and all other python dependencies to their latest versions
 - ⬆️(frontend) upgrade the frontend dependencies, move to the flat eslint

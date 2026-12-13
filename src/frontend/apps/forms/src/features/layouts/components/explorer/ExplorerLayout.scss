@@ -40,3 +40,8 @@
     }
   }
 }
+
+// Keep the "+" readable on the brand button regardless of the icon font's inherited colour.
+.forms__new-form .material-icons {
+  color: t.$on-brand;
+}
