@@ -4,7 +4,7 @@
       "app_title": "Forms",
       "app_description": "Create forms, collect responses and analyse the results.",
       "share": {
-        "button": "Share",
+        "button": "Collaborate",
         "aria_label": "Share form",
         "title": "Share “{{title}}”",
         "search_placeholder": "Name or email address",
@@ -51,7 +51,9 @@
           "invitation_email_already_registered": "This person already has an account: search for them by name or email to add them directly.",
           "invitation_already_exists": "This email address is already invited to this form.",
           "access_already_exists": "This person already has access to this form."
-        }
+        },
+        "send_prompt": "To collect responses, use",
+        "send_action": "Send"
       },
       "login": "Log in",
       "logout": "Log out",
@@ -205,14 +207,14 @@
           "label": "Publish",
           "changes": "Publish changes",
           "success": "Form published.",
-        "published_modal": {
-          "title": "Your form is published",
-          "aria_label": "Form published",
-          "description": "Anyone with this link can fill in the form.",
-          "link_label": "Link to the form",
-          "open": "Open form",
-          "more": "More sharing options"
-        }
+          "published_modal": {
+            "title": "Your form is published",
+            "aria_label": "Form published",
+            "description": "Anyone with this link can fill in the form.",
+            "link_label": "Link to the form",
+            "open": "Open form",
+            "more": "More sharing options"
+          }
         },
         "copy_link": {
           "label": "Copy link",
@@ -601,7 +603,8 @@
         "reach": {
           "public": "Anyone with the link can respond.",
           "authenticated": "Only signed-in users can respond.",
-          "restricted": "Only people with access can respond."
+          "restricted": "Only people with access can respond.",
+          "label": "Who can respond"
         },
         "reset": {
           "button": "Reset link",
@@ -609,7 +612,7 @@
           "description": "The current link and any embed code using it will stop working. Share the new link with your respondents.",
           "success": "The respond link has been reset."
         },
-        "share_hint": "This link is for respondents. To give colleagues access to the form and its responses, use Share.",
+        "share_hint": "This link is for respondents. To give colleagues access to edit the form and its responses, use",
         "embed": {
           "title": "Embed in a website",
           "width": "Width (px)",
@@ -622,14 +625,22 @@
           "label": "Send options",
           "link": "Link",
           "embed": "Embed",
-          "qr": "QR code"
+          "qr": "QR code",
+          "prefill": "Pre-filled"
         },
         "qr": {
           "alt": "QR code of the respond link",
           "png": "Download PNG",
           "svg": "Download SVG",
           "hint": "Print it on posters or show it on slides."
-        }
+        },
+        "collaborate": "Collaborate.",
+        "prefill": {
+          "title": "Pre-filled link",
+          "description": "Open the form with some answers already filled in, e.g. for a known contact. Respondents can still change them.",
+          "button": "Build a pre-filled link"
+        },
+        "unpublished": "Publish the form to get a link to send"
       },
       "notifications": {
         "button": "Email notifications",
@@ -722,7 +733,7 @@
       "app_title": "Forms",
       "app_description": "Créez des formulaires, collectez des réponses et analysez les résultats.",
       "share": {
-        "button": "Partager",
+        "button": "Collaborer",
         "aria_label": "Partager le formulaire",
         "title": "Partager « {{title}} »",
         "search_placeholder": "Nom ou adresse e-mail",
@@ -769,7 +780,9 @@
           "invitation_email_already_registered": "Cette personne a déjà un compte : recherchez-la par nom ou e-mail pour l'ajouter directement.",
           "invitation_already_exists": "Cette adresse e-mail est déjà invitée à ce formulaire.",
           "access_already_exists": "Cette personne a déjà accès à ce formulaire."
-        }
+        },
+        "send_prompt": "Pour recueillir des réponses, utilisez",
+        "send_action": "Envoyer"
       },
       "login": "Se connecter",
       "logout": "Se déconnecter",
@@ -923,14 +936,14 @@
           "label": "Publier",
           "changes": "Publier les modifications",
           "success": "Formulaire publié.",
-        "published_modal": {
-          "title": "Votre formulaire est publié",
-          "aria_label": "Formulaire publié",
-          "description": "Toute personne disposant de ce lien peut remplir le formulaire.",
-          "link_label": "Lien vers le formulaire",
-          "open": "Ouvrir le formulaire",
-          "more": "Plus d’options de partage"
-        }
+          "published_modal": {
+            "title": "Votre formulaire est publié",
+            "aria_label": "Formulaire publié",
+            "description": "Toute personne disposant de ce lien peut remplir le formulaire.",
+            "link_label": "Lien vers le formulaire",
+            "open": "Ouvrir le formulaire",
+            "more": "Plus d’options de partage"
+          }
         },
         "copy_link": {
           "label": "Copier le lien",
@@ -1319,7 +1332,8 @@
         "reach": {
           "public": "Toute personne ayant le lien peut répondre.",
           "authenticated": "Seuls les utilisateurs connectés peuvent répondre.",
-          "restricted": "Seules les personnes ayant accès peuvent répondre."
+          "restricted": "Seules les personnes ayant accès peuvent répondre.",
+          "label": "Qui peut répondre"
         },
         "reset": {
           "button": "Réinitialiser le lien",
@@ -1327,7 +1341,7 @@
           "description": "Le lien actuel et les codes d'intégration qui l'utilisent cesseront de fonctionner. Partagez le nouveau lien avec vos répondants.",
           "success": "Le lien de réponse a été réinitialisé."
         },
-        "share_hint": "Ce lien s'adresse aux répondants. Pour donner accès au formulaire et à ses réponses à des collègues, utilisez Partager.",
+        "share_hint": "Ce lien s’adresse aux répondants. Pour donner à vos collègues l’accès à la modification et aux réponses, utilisez",
         "embed": {
           "title": "Intégrer dans un site web",
           "width": "Largeur (px)",
@@ -1340,14 +1354,22 @@
           "label": "Options d’envoi",
           "link": "Lien",
           "embed": "Intégrer",
-          "qr": "QR code"
+          "qr": "QR code",
+          "prefill": "Pré-rempli"
         },
         "qr": {
           "alt": "QR code du lien de réponse",
           "png": "Télécharger en PNG",
           "svg": "Télécharger en SVG",
           "hint": "Imprimez-le sur des affiches ou affichez-le dans vos présentations."
-        }
+        },
+        "collaborate": "Collaborer.",
+        "prefill": {
+          "title": "Lien pré-rempli",
+          "description": "Ouvrez le formulaire avec certaines réponses déjà remplies, par exemple pour un contact connu. Les répondants peuvent les modifier.",
+          "button": "Créer un lien pré-rempli"
+        },
+        "unpublished": "Publiez le formulaire pour obtenir un lien à envoyer"
       },
       "notifications": {
         "button": "Notifications par e-mail",
@@ -1440,7 +1462,7 @@
       "app_title": "Forms",
       "app_description": "Maak formulieren, verzamel antwoorden en analyseer de resultaten.",
       "share": {
-        "button": "Delen",
+        "button": "Samenwerken",
         "aria_label": "Formulier delen",
         "title": "“{{title}}” delen",
         "search_placeholder": "Naam of e-mailadres",
@@ -1487,7 +1509,9 @@
           "invitation_email_already_registered": "Deze persoon heeft al een account: zoek op naam of e-mailadres om diegene direct toe te voegen.",
           "invitation_already_exists": "Dit e-mailadres is al uitgenodigd voor dit formulier.",
           "access_already_exists": "Deze persoon heeft al toegang tot dit formulier."
-        }
+        },
+        "send_prompt": "Gebruik om antwoorden te verzamelen",
+        "send_action": "Versturen"
       },
       "login": "Inloggen",
       "logout": "Uitloggen",
@@ -1641,14 +1665,14 @@
           "label": "Publiceren",
           "changes": "Wijzigingen publiceren",
           "success": "Formulier gepubliceerd.",
-        "published_modal": {
-          "title": "Je formulier is gepubliceerd",
-          "aria_label": "Formulier gepubliceerd",
-          "description": "Iedereen met deze link kan het formulier invullen.",
-          "link_label": "Link naar het formulier",
-          "open": "Formulier openen",
-          "more": "Meer deelopties"
-        }
+          "published_modal": {
+            "title": "Je formulier is gepubliceerd",
+            "aria_label": "Formulier gepubliceerd",
+            "description": "Iedereen met deze link kan het formulier invullen.",
+            "link_label": "Link naar het formulier",
+            "open": "Formulier openen",
+            "more": "Meer deelopties"
+          }
         },
         "copy_link": {
           "label": "Link kopiëren",
@@ -2037,7 +2061,8 @@
         "reach": {
           "public": "Iedereen met de link kan antwoorden.",
           "authenticated": "Alleen ingelogde gebruikers kunnen antwoorden.",
-          "restricted": "Alleen mensen met toegang kunnen antwoorden."
+          "restricted": "Alleen mensen met toegang kunnen antwoorden.",
+          "label": "Wie kan antwoorden"
         },
         "reset": {
           "button": "Link opnieuw instellen",
@@ -2045,7 +2070,7 @@
           "description": "De huidige link en alle insluitcodes die deze gebruiken, werken niet meer. Deel de nieuwe link met je respondenten.",
           "success": "De antwoordlink is opnieuw ingesteld."
         },
-        "share_hint": "Deze link is voor respondenten. Gebruik Delen om collega's toegang te geven tot het formulier en de antwoorden.",
+        "share_hint": "Deze link is voor respondenten. Gebruik om collega's toegang te geven tot het bewerken en de antwoorden",
         "embed": {
           "title": "Insluiten in een website",
           "width": "Breedte (px)",
@@ -2058,14 +2083,22 @@
           "label": "Verstuuropties",
           "link": "Link",
           "embed": "Insluiten",
-          "qr": "QR-code"
+          "qr": "QR-code",
+          "prefill": "Vooraf ingevuld"
         },
         "qr": {
           "alt": "QR-code van de antwoordlink",
           "png": "Downloaden als PNG",
           "svg": "Downloaden als SVG",
           "hint": "Print hem op posters of toon hem in presentaties."
-        }
+        },
+        "collaborate": "Samenwerken.",
+        "prefill": {
+          "title": "Vooraf ingevulde link",
+          "description": "Open het formulier met enkele antwoorden al ingevuld, bijvoorbeeld voor een bekende contactpersoon. Respondenten kunnen ze nog wijzigen.",
+          "button": "Maak een vooraf ingevulde link"
+        },
+        "unpublished": "Publiceer het formulier om een link te krijgen"
       },
       "notifications": {
         "button": "E-mailmeldingen",

@@ -123,6 +123,9 @@ const FormRowMenu = ({ form }: { form: FormListItem }) => {
           isOpen
           onClose={() => setSendOpen(false)}
           formId={form.id}
+          onPrefill={() =>
+            window.open(`/forms/${form.id}/preview?prefill=1`, "_blank")
+          }
         />
       )}
       {shareOpen && (

@@ -40,6 +40,8 @@ type FormShareModalProps = {
   isOpen: boolean;
   onClose: () => void;
   form: Pick<FormListItem, "id" | "title" | "abilities">;
+  /** Opens the Send modal; omitted while the form is a draft. */
+  onSend?: () => void;
 };
 
 /**
@@ -51,6 +53,7 @@ export const FormShareModal = ({
   isOpen,
   onClose,
   form,
+  onSend,
 }: FormShareModalProps) => {
   const { t } = useTranslation();
   const { toast } = useToastProvider();
@@ -279,6 +282,21 @@ export const FormShareModal = ({
             <p className="forms__share__link-hint">{t("share.link.hint")}</p>
           )}
           <p className="forms__share__link-hint">{t("share.link_hint")}</p>
+          {onSend && (
+            <p className="forms__share__link-hint">
+              {t("share.send_prompt")}{" "}
+              <button
+                type="button"
+                className="forms__send__linkbtn"
+                onClick={() => {
+                  onClose();
+                  onSend();
+                }}
+              >
+                {t("share.send_action")}
+              </button>
+            </p>
+          )}
           <ShareModalCopyLinkFooter
             onCopyLink={copyEditorLink}
             onOk={onClose}

@@ -1,10 +1,4 @@
-import {
-  Badge,
-  Button,
-  DropdownMenu,
-  useToastProvider,
-  VariantType,
-} from "@gouvfr-lasuite/ui-components";
+import { Badge, Button } from "@gouvfr-lasuite/ui-components";
 import { useIsMutating } from "@tanstack/react-query";
 import clsx from "clsx";
 import Link from "next/link";
@@ -66,6 +60,7 @@ const FormTitleInput = ({ form }: { form: Form }) => {
   return (
     <input
       className="forms__form-topbar__title"
+      style={{ width: `${Math.min(Math.max(value.length, 8), 40) + 2}ch` }}
       value={value}
       readOnly={!canEdit}
       placeholder={t("form.untitled")}
@@ -86,12 +81,10 @@ const FormTitleInput = ({ form }: { form: Form }) => {
 export const FormTopBar = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
   const { pathname } = useRouter();
-  const { toast } = useToastProvider();
   const publish = useMutationPublishForm();
   const saving = useIsMutating() > 0;
   const [shareOpen, setShareOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [publishedOpen, setPublishedOpen] = useState(false);
 
   const canPublish =
@@ -118,13 +111,6 @@ export const FormTopBar = ({ form }: { form: Form }) => {
     } else {
       window.open(url, "_blank");
     }
-  };
-
-  const copyLink = async () => {
-    await navigator.clipboard.writeText(
-      `${window.location.origin}/f/${form.slug}`,
-    );
-    toast(t("form.copy_link.success"), VariantType.SUCCESS);
   };
 
   return (
@@ -162,53 +148,18 @@ export const FormTopBar = ({ form }: { form: Form }) => {
               {t("form.preview.label")}
             </span>
           </Button>
-          {isPublished && (
-            <Button
-              variant="tertiary"
-              color="neutral"
-              icon={<Icon name="link" />}
-              title={t("form.copy_link.label")}
-              onClick={copyLink}
-            >
-              <span className="forms__form-topbar__label">
-                {t("form.copy_link.label")}
-              </span>
-            </Button>
-          )}
-          {isPublished && (
-            <Button
-              variant="tertiary"
-              color="neutral"
-              icon={<Icon name="send" />}
-              title={t("send.button")}
-              onClick={() => setSendOpen(true)}
-            >
-              <span className="forms__form-topbar__label">
-                {t("send.button")}
-              </span>
-            </Button>
-          )}
-          {isPublished && (
-            <DropdownMenu
-              isOpen={moreOpen}
-              onOpenChange={setMoreOpen}
-              options={[
-                {
-                  label: t("prefill.menu"),
-                  icon: <Icon name="edit_note" />,
-                  callback: () => openPreview(true),
-                },
-              ]}
-            >
-              <Button
-                variant="tertiary"
-                color="neutral"
-                aria-label={t("prefill.more")}
-                icon={<Icon name="more_horiz" />}
-                onClick={() => setMoreOpen((open) => !open)}
-              />
-            </DropdownMenu>
-          )}
+          <Button
+            variant="tertiary"
+            color="neutral"
+            icon={<Icon name="send" />}
+            title={isPublished ? t("send.button") : t("send.unpublished")}
+            disabled={!isPublished}
+            onClick={() => setSendOpen(true)}
+          >
+            <span className="forms__form-topbar__label">
+              {t("send.button")}
+            </span>
+          </Button>
           {form.abilities.notifications_subscribe && (
             <NotificationsMenu formId={form.id} />
           )}
@@ -216,7 +167,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
             <Button
               variant="tertiary"
               color="neutral"
-              icon={<Icon name="person_add" />}
+              icon={<Icon name="group_add" />}
               title={t("share.button")}
               onClick={() => setShareOpen(true)}
             >
@@ -243,6 +194,7 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           isOpen={shareOpen}
           onClose={() => setShareOpen(false)}
           form={form}
+          onSend={isPublished ? () => setSendOpen(true) : undefined}
         />
       )}
       {isPublished && (
@@ -258,6 +210,10 @@ export const FormTopBar = ({ form }: { form: Form }) => {
           isOpen={sendOpen}
           onClose={() => setSendOpen(false)}
           formId={form.id}
+          onPrefill={() => openPreview(true)}
+          onCollaborate={
+            form.abilities.accesses_view ? () => setShareOpen(true) : undefined
+          }
         />
       )}
       <div className="forms__form-topbar__tabs" role="tablist">

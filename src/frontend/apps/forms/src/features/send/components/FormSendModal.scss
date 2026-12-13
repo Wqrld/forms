@@ -104,3 +104,13 @@
     color: t.$fg3;
   }
 }
+
+.forms__send__linkbtn {
+  padding: 0;
+  color: t.$brand-text;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

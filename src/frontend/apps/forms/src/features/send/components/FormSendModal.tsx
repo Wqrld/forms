@@ -3,19 +3,24 @@ import {
   Input,
   Modal,
   ModalSize,
+  Select,
   useModals,
   useToastProvider,
   VariantType,
 } from "@gouvfr-lasuite/ui-components";
-import Link from "next/link";
 import clsx from "clsx";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useForm, useMutationRegenerateSlug } from "@/features/forms/api/hooks";
+import {
+  useForm,
+  useMutationRegenerateSlug,
+  useMutationUpdateForm,
+} from "@/features/forms/api/hooks";
 import {
   formatDateTime,
   readState,
 } from "@/features/forms/utils/responseState";
+import { ResponseReach } from "@/features/forms/api/types";
 import {
   buildEmbedSnippet,
   clampDimension,
@@ -27,7 +32,8 @@ import {
 } from "../utils";
 
 const QR_OPTIONS = { errorCorrectionLevel: "M", margin: 4 } as const;
-const TABS = ["link", "embed", "qr"] as const;
+const TABS = ["link", "embed", "qr", "prefill"] as const;
+const REACHES: ResponseReach[] = ["public", "authenticated", "restricted"];
 type Tab = (typeof TABS)[number];
 
 const triggerDownload = (href: string, filename: string) => {
@@ -43,6 +49,10 @@ type FormSendModalProps = {
   isOpen: boolean;
   onClose: () => void;
   formId: string;
+  /** Opens the pre-filled link builder (the preview page). */
+  onPrefill: () => void;
+  /** Opens the collaborators modal; omitted when the user cannot see accesses. */
+  onCollaborate?: () => void;
 };
 
 const Icon = ({ name }: { name: string }) => (
@@ -59,11 +69,14 @@ export const FormSendModal = ({
   isOpen,
   onClose,
   formId,
+  onPrefill,
+  onCollaborate,
 }: FormSendModalProps) => {
   const { t, i18n } = useTranslation();
   const { toast } = useToastProvider();
   const modals = useModals();
   const regenerate = useMutationRegenerateSlug();
+  const updateForm = useMutationUpdateForm();
   const { data: form } = useForm(isOpen ? formId : undefined);
   const [width, setWidth] = useState(String(EMBED_DEFAULT_WIDTH));
   const [height, setHeight] = useState(String(EMBED_DEFAULT_HEIGHT));
@@ -221,15 +234,39 @@ export const FormSendModal = ({
                   {t("send.copy")}
                 </Button>
               </div>
+              <Select
+                clearable={false}
+                label={t("send.reach.label")}
+                disabled={!form.abilities.update}
+                value={form.response_reach}
+                options={REACHES.map((reach) => ({
+                  value: reach,
+                  label: t(`settings.responses.reaches.${reach}`),
+                }))}
+                onChange={(event) =>
+                  updateForm.mutate({
+                    id: form.id,
+                    response_reach: String(event.target.value) as ResponseReach,
+                  })
+                }
+                fullWidth
+              />
+              <p className="forms__send__hint">{sendStatus}</p>
               <p className="forms__send__hint">
-                {sendStatus} {t(`send.reach.${form.response_reach}`)}{" "}
-                {form.abilities.update && (
-                  <Link href={`/forms/${form.id}/settings`} onClick={onClose}>
-                    {t("send.change")}
-                  </Link>
+                {t("send.share_hint")}{" "}
+                {onCollaborate && (
+                  <button
+                    type="button"
+                    className="forms__send__linkbtn"
+                    onClick={() => {
+                      onClose();
+                      onCollaborate();
+                    }}
+                  >
+                    {t("send.collaborate")}
+                  </button>
                 )}
               </p>
-              <p className="forms__send__hint">{t("send.share_hint")}</p>
               {form.abilities.accesses_manage && (
                 <div>
                   <Button
@@ -244,6 +281,31 @@ export const FormSendModal = ({
                   </Button>
                 </div>
               )}
+            </div>
+          )}
+          {tab === "prefill" && (
+            <div
+              className="forms__send__section"
+              role="tabpanel"
+              id="forms-send-panel-prefill"
+              aria-labelledby="forms-send-tab-prefill"
+            >
+              <h3 className="forms__send__title">{t("send.prefill.title")}</h3>
+              <p className="forms__send__hint">
+                {t("send.prefill.description")}
+              </p>
+              <div>
+                <Button
+                  variant="secondary"
+                  icon={<Icon name="edit_note" />}
+                  onClick={() => {
+                    onClose();
+                    onPrefill();
+                  }}
+                >
+                  {t("send.prefill.button")}
+                </Button>
+              </div>
             </div>
           )}
           {tab === "embed" && (
