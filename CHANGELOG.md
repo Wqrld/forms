@@ -18,6 +18,7 @@ and this project adheres to
 - 🐛(backend) generate question keys from the first real title instead of leaving question_N
 - 🐛(frontend) make the gaps between questions drop targets when reordering by drag and drop
 - 🎨(frontend) hide the "accepting responses" badge in the top bar and fade out "Saved"
+- 🎨(frontend) remove the move up and down buttons from the question properties panel
 - 🎨(frontend) fix the contrast of the plus icon on the new form button
 
 - ⬆️(backend) upgrade Django to 6.1.4 (fixes CVE-2026-132092 and

@@ -465,32 +465,6 @@ export const PropertiesPanel = ({
           <Button
             variant="tertiary"
             size="small"
-            disabled={!actions.onMoveUp}
-            onClick={actions.onMoveUp}
-            icon={
-              <span className="material-icons" aria-hidden="true">
-                arrow_upward
-              </span>
-            }
-          >
-            {t("editor.actions.move_up")}
-          </Button>
-          <Button
-            variant="tertiary"
-            size="small"
-            disabled={!actions.onMoveDown}
-            onClick={actions.onMoveDown}
-            icon={
-              <span className="material-icons" aria-hidden="true">
-                arrow_downward
-              </span>
-            }
-          >
-            {t("editor.actions.move_down")}
-          </Button>
-          <Button
-            variant="tertiary"
-            size="small"
             onClick={actions.onDuplicate}
             icon={
               <span className="material-icons" aria-hidden="true">
