@@ -5,7 +5,9 @@ import {
   moveItem,
   newOptionId,
   normalizeChoiceConfig,
+  insertOptions,
   questionNumbers,
+  splitPastedOptions,
 } from "../utils/questions";
 
 const q = (id: string, type: Question["type"]): Question => ({
@@ -110,5 +112,36 @@ describe("isSavable / moveItem / questionNumbers", () => {
         q("c", "date"),
       ]),
     ).toEqual({ a: 1, c: 2 });
+  });
+});
+
+describe("splitPastedOptions", () => {
+  it("returns null for a single line", () => {
+    expect(splitPastedOptions("Paris")).toBeNull();
+    expect(splitPastedOptions("Paris\n\n")).toBeNull();
+  });
+
+  it("splits lines, dropping blanks and list bullets", () => {
+    expect(
+      splitPastedOptions("- Paris\r\n\n* Lyon\n• Lille\n1. Nice\nb) Metz\n  Brest  "),
+    ).toEqual(["Paris", "Lyon", "Lille", "Nice", "Metz", "Brest"]);
+  });
+
+  it("keeps words that only look like a letter", () => {
+    expect(splitPastedOptions("a bit\nI. Roman")).toEqual(["a bit", "Roman"]);
+  });
+});
+
+describe("insertOptions", () => {
+  it("inserts after the index with fresh unique ids", () => {
+    const options = [
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+    ];
+    const result = insertOptions(options, 0, ["X", "Y"]);
+    expect(result.options.map((o) => o.label)).toEqual(["A", "X", "Y", "B"]);
+    expect(result.ids).toHaveLength(2);
+    expect(new Set(result.options.map((o) => o.id)).size).toBe(4);
+    expect(result.options.slice(1, 3).map((o) => o.id)).toEqual(result.ids);
   });
 });

@@ -73,23 +73,125 @@ test.describe("editor", () => {
     expect(titles).toContain("Charlie");
   });
 
-  test("deletes a question and persists the deletion", async ({ page }) => {
+  test("deletes a question at once and persists the deletion when the undo toast is gone", async ({
+    page,
+  }) => {
     await login(page);
     const form = await apiCreateForm(page, { questions: threeQuestions });
     await page.goto(`/forms/${form.id}/edit`);
     await expect(blocks(page)).toHaveCount(3);
 
-    // No confirmation while the form has no response.
+    // No confirmation: the block goes away and the API call waits for the toast to close.
     const deleted = page.waitForResponse(
       isDraftWrite("DELETE", /\/questions\/[^/]+\/$/),
     );
     await blockMenu(page, 1, "Delete");
-    await deleted;
     await expect(blocks(page)).toHaveCount(2);
+    await expect(page.getByText("Question deleted")).toBeVisible();
+    await deleted;
 
     await page.reload();
     await expect(blocks(page)).toHaveCount(2);
     expect(await blockTitles(page)).toEqual(["Alpha", "Charlie"]);
+  });
+
+  test("undoes a deletion from the toast", async ({ page }) => {
+    await login(page);
+    const form = await apiCreateForm(page, { questions: threeQuestions });
+    await page.goto(`/forms/${form.id}/edit`);
+    await expect(blocks(page)).toHaveCount(3);
+
+    let deleteCalls = 0;
+    page.on("request", (request) => {
+      if (request.method() === "DELETE" && /\/questions\//.test(request.url())) {
+        deleteCalls += 1;
+      }
+    });
+    await blockMenu(page, 1, "Delete");
+    await expect(blocks(page)).toHaveCount(2);
+    await page.getByRole("button", { name: "Undo" }).click();
+    expect(await blockTitles(page)).toEqual(["Alpha", "Bravo", "Charlie"]);
+    await expect(blocks(page).nth(1)).toHaveClass(/forms__block--active/);
+
+    await page.reload();
+    await expect(blocks(page)).toHaveCount(3);
+    expect(deleteCalls).toBe(0);
+  });
+
+  test("edits options with the keyboard: Enter inserts below, Backspace removes an empty one, a multi-line paste adds one per line", async ({
+    page,
+  }) => {
+    await login(page);
+    const form = await apiCreateForm(page, {
+      questions: [
+        {
+          title: "Pick",
+          type: "single_choice",
+          config: {
+            options: [
+              { id: "a", label: "A" },
+              { id: "b", label: "B" },
+            ],
+          },
+        },
+      ],
+    });
+    await page.goto(`/forms/${form.id}/edit`);
+    await selectBlock(page, 0);
+    const option = (n: number) => page.getByLabel(`Option ${n}`, { exact: true });
+    const labels = () =>
+      page
+        .locator(".forms__choice-editor input")
+        .evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value));
+
+    // Enter in the first option inserts a new one right below it, its label selected.
+    await option(1).click();
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Between");
+    await expect.poll(labels).toEqual(["A", "Between", "B"]);
+
+    // Emptying it and pressing Backspace once more removes it, caret back in "A".
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Backspace");
+    await expect.poll(labels).toEqual(["A", "B"]);
+    await expect(option(1)).toBeFocused();
+
+    // A paste of several lines fills this option and adds the others below.
+    await option(2).fill("");
+    await option(2).evaluate((input) => {
+      const data = new DataTransfer();
+      data.setData("text/plain", "- Red\n- Green\n\n- Blue");
+      input.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }),
+      );
+    });
+    await expect.poll(labels).toEqual(["A", "Red", "Green", "Blue"]);
+    await expect(option(4)).toBeFocused();
+  });
+
+  test("navigates questions with Escape and the arrow keys", async ({ page }) => {
+    await login(page);
+    const form = await apiCreateForm(page, { questions: threeQuestions });
+    await page.goto(`/forms/${form.id}/edit`);
+    await selectBlock(page, 0);
+    await page.getByLabel("Question title").click();
+
+    // First Escape leaves the title, the question stays selected.
+    await page.keyboard.press("Escape");
+    await expect(page.getByLabel("Question title")).not.toBeFocused();
+    await expect(blocks(page).nth(0)).toHaveClass(/forms__block--active/);
+
+    await page.keyboard.press("ArrowDown");
+    await expect(blocks(page).nth(1)).toHaveClass(/forms__block--active/);
+    await page.keyboard.press("ArrowDown");
+    await expect(blocks(page).nth(2)).toHaveClass(/forms__block--active/);
+    await page.keyboard.press("ArrowUp");
+    await expect(blocks(page).nth(1)).toHaveClass(/forms__block--active/);
+
+    // Second Escape deselects.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".forms__block--active")).toHaveCount(0);
   });
 
   test("changes the type of a question from the properties panel", async ({

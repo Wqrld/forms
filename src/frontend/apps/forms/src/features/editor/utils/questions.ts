@@ -47,6 +47,40 @@ export const newOptionId = (
   }
 };
 
+/**
+ * Lines of a paste into an option, or null when it is a single line (a plain paste). Blank
+ * lines and list bullets ("- ", "* ", "• ", "1. ", "a) ") are dropped.
+ */
+export const splitPastedOptions = (text: string): string[] | null => {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)]|[a-z][.)])\s+/i, "").trim())
+    .filter((line) => line !== "");
+  return lines.length > 1 ? lines : null;
+};
+
+/** `labels` as new options after `index` (with fresh ids), and the ids they got. */
+export const insertOptions = (
+  options: ChoiceOption[],
+  index: number,
+  labels: string[],
+): { options: ChoiceOption[]; ids: string[] } => {
+  const taken = options.map((o) => o.id);
+  const added = labels.map((label) => {
+    const id = newOptionId(taken);
+    taken.push(id);
+    return { id, label };
+  });
+  return {
+    options: [
+      ...options.slice(0, index + 1),
+      ...added,
+      ...options.slice(index + 1),
+    ],
+    ids: added.map((o) => o.id),
+  };
+};
+
 export const getOptions = (config: QuestionConfig): ChoiceOption[] =>
   Array.isArray(config.options) ? (config.options as ChoiceOption[]) : [];
 

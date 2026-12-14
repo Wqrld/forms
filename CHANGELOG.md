@@ -10,6 +10,11 @@ and this project adheres to
 
 ### Changed
 
+- ✨(frontend) edit options faster: Enter inserts below, Backspace removes an
+  empty option, a multi-line paste adds one option per line
+- ✨(frontend) navigate questions with Escape and the arrow keys
+- ✨(frontend) delete a question at once with an undo toast instead of a
+  confirmation
 - 🎨(frontend) select the whole title when a question is selected by clicking
   its title
 - ✨(frontend) show a published modal with the respond link after publishing

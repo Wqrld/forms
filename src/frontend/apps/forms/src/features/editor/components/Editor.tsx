@@ -1,10 +1,15 @@
-import { Button, useModals } from "@gouvfr-lasuite/ui-components";
+import {
+  Button,
+  useToastProvider,
+  VariantType,
+} from "@gouvfr-lasuite/ui-components";
 import {
   DragEvent,
   Fragment,
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -42,10 +47,18 @@ const OUTLINE_MIN_WIDTH = 1100;
 const parseOutlineOpen = (raw: string | null) =>
   raw === null ? window.innerWidth >= OUTLINE_MIN_WIDTH : raw === "1";
 
+/** Keyboard shortcuts leave these alone: they handle their own keys. */
+const OWN_KEYS = '[role="dialog"], [role="menu"], [role="listbox"]';
+
+const isTextField = (element: Element | null) =>
+  !!element &&
+  (element.matches("input, textarea, select") ||
+    (element as HTMLElement).isContentEditable);
+
 /** Docs-like editor: form header, one block per question, properties panel on the right. */
 export const Editor = ({ form }: { form: Form }) => {
   const { t } = useTranslation();
-  const modals = useModals();
+  const { toast, dismissToast } = useToastProvider();
   const readOnly = !form.abilities.update;
   const { edit, merge, discard, errors, keyErrors } = useQuestionDrafts(
     form.id,
@@ -61,7 +74,16 @@ export const Editor = ({ form }: { form: Form }) => {
     parseOutlineOpen,
     (open) => (open ? "1" : "0"),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedIdState] = useState<string | null>(null);
+  // Selected with the arrow keys: its title is not focused, so the arrows keep navigating.
+  const [selectedByKeys, setSelectedByKeys] = useState(false);
+  const setSelectedId = useCallback((id: string | null) => {
+    setSelectedIdState(id);
+    setSelectedByKeys(false);
+  }, []);
+  // Deleted questions stay hidden here for a few seconds, while the toast offers to undo.
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const pendingDeletes = useRef(new Map<string, () => void>());
   const [focusId, setFocusId] = useState<string | null>(null);
   const clearFocus = useCallback(() => setFocusId(null), []);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -70,8 +92,11 @@ export const Editor = ({ form }: { form: Form }) => {
 
   const questions = useMemo(
     () =>
-      [...form.questions].sort((a, b) => a.position - b.position).map(merge),
-    [form.questions, merge],
+      [...form.questions]
+        .filter((q) => !hidden.has(q.id))
+        .sort((a, b) => a.position - b.position)
+        .map(merge),
+    [form.questions, merge, hidden],
   );
   const numbers = useMemo(() => questionNumbers(questions), [questions]);
   const outline = useMemo(
@@ -115,7 +140,7 @@ export const Editor = ({ form }: { form: Form }) => {
         event.key !== "Enter" ||
         event.repeat ||
         create.isPending ||
-        (event.target as Element).closest?.('[role="dialog"], [role="menu"]')
+        (event.target as Element).closest?.(OWN_KEYS)
       ) {
         return;
       }
@@ -132,6 +157,64 @@ export const Editor = ({ form }: { form: Form }) => {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   });
+
+  // Escape leaves the field being edited (the question stays selected), then deselects it.
+  // With a question selected and no field focused, Up/Down select the previous/next one.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        !selectedId ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        (event.target as Element).closest?.(OWN_KEYS)
+      ) {
+        return;
+      }
+      const focused = document.activeElement;
+      const block = document.querySelector(
+        `[data-question-id="${selectedId}"]`,
+      );
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (focused instanceof HTMLElement && block?.contains(focused)) {
+          focused.blur();
+          setSelectedByKeys(true);
+        } else {
+          setSelectedId(null);
+        }
+        return;
+      }
+      if (
+        (event.key !== "ArrowUp" && event.key !== "ArrowDown") ||
+        isTextField(focused)
+      ) {
+        return;
+      }
+      const index = questions.findIndex((q) => q.id === selectedId);
+      const next = questions[index + (event.key === "ArrowUp" ? -1 : 1)];
+      event.preventDefault();
+      if (next) {
+        setSelectedIdState(next.id);
+        setSelectedByKeys(true);
+        document
+          .querySelector(`[data-question-id="${next.id}"]`)
+          ?.scrollIntoView({ block: "nearest" });
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  });
+
+  // Leaving the editor carries out the deletions still waiting for their undo delay.
+  useEffect(() => {
+    const pending = pendingDeletes.current;
+    return () => {
+      pending.forEach((commit) => commit());
+    };
+  }, []);
 
   const moveTo = (id: string, to: number) => {
     const ids = questions.map((q) => q.id);
@@ -155,23 +238,54 @@ export const Editor = ({ form }: { form: Form }) => {
     }
   };
 
-  const doDelete = async (question: Question) => {
-    if (form.response_count > 0) {
-      const decision = await modals.deleteConfirmationModal({
-        title: t("editor.delete.title"),
-        children: t("editor.delete.description"),
-      });
-      if (decision !== "delete") {
-        return;
-      }
-    }
-    if (selectedId === question.id) {
+  const unhide = (id: string) =>
+    setHidden((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+
+  // The question disappears at once; the API call waits until the undo toast is gone, so an
+  // undo keeps the same question (and the answers keyed by its id).
+  const doDelete = (question: Question) => {
+    const id = question.id;
+    if (selectedId === id) {
       setSelectedId(null);
     }
-    discard(question.id);
-    remove.mutate(
-      { formId: form.id, questionId: question.id },
-      { onError: onConflict },
+    setHidden((current) => new Set(current).add(id));
+    const commit = () => {
+      if (!pendingDeletes.current.delete(id)) {
+        return;
+      }
+      discard(id);
+      remove.mutate(
+        { formId: form.id, questionId: id },
+        {
+          onSettled: () => unhide(id),
+          onError: onConflict,
+        },
+      );
+    };
+    pendingDeletes.current.set(id, commit);
+    const toastId = toast(
+      form.response_count > 0
+        ? t("editor.delete.done_with_answers")
+        : t("editor.delete.done"),
+      VariantType.NEUTRAL,
+      {
+        actions: [
+          {
+            label: t("editor.delete.undo"),
+            onClick: () => {
+              pendingDeletes.current.delete(id);
+              unhide(id);
+              setSelectedId(id);
+              dismissToast(toastId);
+            },
+          },
+        ],
+        onDelete: commit,
+      },
     );
   };
 
@@ -330,6 +444,7 @@ export const Editor = ({ form }: { form: Form }) => {
                   number={numbers[question.id]}
                   active={question.id === selectedId}
                   focusTitle={question.id === focusId}
+                  autoFocusTitle={!selectedByKeys}
                   onTitleFocused={clearFocus}
                   readOnly={readOnly}
                   saveError={errors[question.id]}

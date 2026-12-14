@@ -265,8 +265,9 @@
           "delete": "Delete"
         },
         "delete": {
-          "title": "Delete this question?",
-          "description": "The answers already collected for this question are kept in the responses."
+          "done": "Question deleted",
+          "done_with_answers": "Question deleted. Answers already collected stay in the responses.",
+          "undo": "Undo"
         },
         "validation": {
           "none": "None",
@@ -972,8 +973,9 @@
           "delete": "Supprimer"
         },
         "delete": {
-          "title": "Supprimer cette question ?",
-          "description": "Les réponses déjà collectées pour cette question sont conservées dans les réponses."
+          "done": "Question supprimée",
+          "done_with_answers": "Question supprimée. Les réponses déjà collectées restent dans les réponses.",
+          "undo": "Annuler"
         },
         "validation": {
           "none": "Aucune",
@@ -1679,8 +1681,9 @@
           "delete": "Verwijderen"
         },
         "delete": {
-          "title": "Deze vraag verwijderen?",
-          "description": "De antwoorden die al voor deze vraag zijn verzameld, blijven bewaard in de antwoorden."
+          "done": "Vraag verwijderd",
+          "done_with_answers": "Vraag verwijderd. Al verzamelde antwoorden blijven bij de reacties.",
+          "undo": "Ongedaan maken"
         },
         "validation": {
           "none": "Geen",

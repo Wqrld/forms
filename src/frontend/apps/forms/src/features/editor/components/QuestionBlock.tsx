@@ -32,6 +32,8 @@ type Props = {
   /** Put the cursor in the title (the question was just added). */
   focusTitle: boolean;
   onTitleFocused: () => void;
+  /** Selecting an empty question focuses its title (not when selected with the arrow keys). */
+  autoFocusTitle: boolean;
   readOnly: boolean;
   actions: BlockActions;
   drag: DragProps;
@@ -88,6 +90,7 @@ export const QuestionBlock = ({
   active,
   focusTitle,
   onTitleFocused,
+  autoFocusTitle,
   readOnly,
   saveError,
   actions,
@@ -121,12 +124,14 @@ export const QuestionBlock = ({
   const titleRef = useRef(question.title);
   titleRef.current = question.title;
   const titleClicked = useRef(false);
+  const autoFocusRef = useRef(autoFocusTitle);
+  autoFocusRef.current = autoFocusTitle;
   useEffect(() => {
     const clicked = titleClicked.current;
     titleClicked.current = false;
     if (
       !editing ||
-      (!clicked && titleRef.current !== "") ||
+      (!clicked && (titleRef.current !== "" || !autoFocusRef.current)) ||
       ref.current?.contains(document.activeElement)
     ) {
       return;
