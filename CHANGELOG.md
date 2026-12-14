@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Changed
 
+- 🎨(frontend) select the whole title when a question is selected by clicking
+  its title
 - ✨(frontend) show a published modal with the respond link after publishing
 - ✨(frontend) configure the gaufre through the theme customization file and
   hide it by default

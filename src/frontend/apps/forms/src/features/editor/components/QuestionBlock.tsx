@@ -116,20 +116,26 @@ export const QuestionBlock = ({
   }, [focusTitle, editing, onTitleFocused]);
 
   // Selecting an empty question puts the cursor in its title, so typing can start at once.
-  // A filled title is left alone: the click may have been aimed at an option or a label.
+  // Selecting a question by clicking its title selects the whole title, ready to be replaced.
+  // Any other click on a filled question is left alone: it may have aimed at an option.
   const titleRef = useRef(question.title);
   titleRef.current = question.title;
+  const titleClicked = useRef(false);
   useEffect(() => {
+    const clicked = titleClicked.current;
+    titleClicked.current = false;
     if (
       !editing ||
-      titleRef.current !== "" ||
+      (!clicked && titleRef.current !== "") ||
       ref.current?.contains(document.activeElement)
     ) {
       return;
     }
-    ref.current
-      ?.querySelector<HTMLTextAreaElement>("textarea.forms__block__title")
-      ?.focus({ preventScroll: true });
+    const title = ref.current?.querySelector<HTMLTextAreaElement>(
+      "textarea.forms__block__title",
+    );
+    title?.focus({ preventScroll: true });
+    title?.select();
   }, [editing]);
 
   return (
@@ -199,7 +205,12 @@ export const QuestionBlock = ({
               onChange={(event) => onEdit({ title: event.target.value })}
             />
           ) : (
-            <span className="forms__block__title">
+            <span
+              className="forms__block__title"
+              onClick={() => {
+                titleClicked.current = !readOnly;
+              }}
+            >
               {question.title ||
                 (isBlock
                   ? t("editor.title_placeholder")
