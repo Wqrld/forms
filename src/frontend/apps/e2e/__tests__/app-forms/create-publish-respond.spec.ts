@@ -38,13 +38,10 @@ test("author builds and publishes a form, a visitor responds, the author reads t
   await page.getByLabel("Option 1", { exact: true }).fill("Red");
   await page.getByRole("button", { name: "Add option" }).click();
   await page.getByLabel("Option 2", { exact: true }).fill("Blue");
-  // The native checkbox of the switch is visually hidden: click its visible label. The block
-  // footer has the same switch, so scope it to the properties panel.
+  // The native checkbox of the switch is visually hidden: click its visible label. The panel
+  // is scoped because the block footer also has a Required checkbox.
   const panel = page.getByRole("complementary", { name: "Question" });
-  await panel
-    .locator("label")
-    .filter({ has: panel.getByLabel("Required") })
-    .click();
+  await panel.locator("label", { hasText: "Required" }).click();
   await expect(panel.getByLabel("Required")).toBeChecked();
 
   await waitForSaved(page);
